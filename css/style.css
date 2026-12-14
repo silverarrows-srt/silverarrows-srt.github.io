@@ -214,7 +214,14 @@ button { font: inherit; color: inherit; }
 .hero .label { margin-bottom: 20px; color: #c9ccd1; }
 .hero-lead { margin-top: 22px; max-width: 34em; color: #d0d2d6; font-size: 18px; }
 .cta { margin-top: 30px; display: flex; flex-wrap: wrap; }
-.cta .btn { width: 100%; margin: 0 0 12px; } /* phones: two equal, full-width buttons */
+.cta .btn { width: 100%; margin: 0 0 12px; } /* phones: one full-width main button */
+/* Real partners right under the main button: proof, not promises */
+.backed { margin-top: 20px; }
+.backed-label { font-size: 11px; font-weight: 700; font-stretch: 112%; letter-spacing: 0.14em; text-transform: uppercase; color: #9a9da3; margin-bottom: 12px; }
+.backed ul { display: flex; flex-wrap: wrap; align-items: center; list-style: none; margin: 0 -14px -12px 0; padding: 0; }
+.backed li { margin: 0 14px 12px 0; } /* margins, not flex gap, for iOS 12 */
+@media (min-width: 400px) { .backed ul { margin-right: -24px; } .backed li { margin-right: 24px; } }
+.backed img { display: block; height: auto; max-width: none; /* size set per logo in the HTML so they look balanced */ -webkit-filter: grayscale(1) brightness(2.8); filter: grayscale(1) brightness(2.8); opacity: 0.75; }
 @media (min-width: 520px) { .cta .btn { width: auto; margin: 0 12px 12px 0; } }
 .nowrap { white-space: nowrap; }
 .hero-note { margin-top: 6px; font-size: 13px; color: var(--muted-dark-bg); letter-spacing: 0.02em; }
@@ -640,7 +647,7 @@ button { font: inherit; color: inherit; }
   .timeline li.is-latest { margin: 0 !important; padding: 16px 0 !important; background: #fff !important; color: #000 !important; }
   @page { margin: 14mm; }
   html, body, .dark, .light, .paper, .hero, .tier, .exposure, .form { background: #fff !important; color: #000 !important; }
-  .nav, .skip, .menu-btn, .to-top, .lightbox, .stripes, .hero-arrow, .hero-grid-bg, .cta, .gallery, .sponsor-banner picture,
+  .nav, .skip, .menu-btn, .to-top, .lightbox, .stripes, .hero-arrow, .hero-grid-bg, .cta, .backed, .gallery, .sponsor-banner picture,
   .sponsor-banner::after, .form, .copy-btn, .footer-mark, .tier .btn, .prospectus { display: none !important; }
   .js .reveal { opacity: 1 !important; -webkit-transform: none !important; transform: none !important; }
   .section, .hero { padding: 16px 0 !important; min-height: 0 !important; }
