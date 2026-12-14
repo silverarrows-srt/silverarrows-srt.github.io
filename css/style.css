@@ -221,6 +221,10 @@ button { font: inherit; color: inherit; }
 .backed ul { display: flex; flex-wrap: wrap; align-items: center; list-style: none; margin: 0 -14px -12px 0; padding: 0; }
 .backed li { margin: 0 14px 12px 0; } /* margins, not flex gap, for iOS 12 */
 @media (min-width: 400px) { .backed ul { margin-right: -24px; } .backed li { margin-right: 24px; } }
+@media (max-width: 359px) { /* smallest phones: 80% size so all four stay on one line */
+  .backed li:nth-child(1) img { width: 54px; } .backed li:nth-child(2) img { width: 87px; }
+  .backed li:nth-child(3) img { width: 57px; } .backed li:nth-child(4) img { width: 35px; }
+}
 .backed img { display: block; height: auto; max-width: none; /* size set per logo in the HTML so they look balanced */ -webkit-filter: grayscale(1) brightness(2.8); filter: grayscale(1) brightness(2.8); opacity: 0.75; }
 @media (min-width: 520px) { .cta .btn { width: auto; margin: 0 12px 12px 0; } }
 .nowrap { white-space: nowrap; }

@@ -104,8 +104,8 @@ When something changes (a decision, a status, a filled-in detail), update this f
 - Needs facts from the team: "Since YEAR" and a website link for each partner, and one real quote from a named member.
 
 ## Premium tips applied (14 Dec 2026, from the user's pasted videos)
-- The hero has one button only ("Become a sponsor"). "Meet the SA-X" was removed; the menu covers it.
-- A "Backed by" row of the 4 real partner logos sits right under that button as proof, not promises.
+- The hero has one button only ("Sponsor us", same words as the nav). "Meet the SA-X" was removed; the menu covers it.
+- A "Partners" row of the 4 real partner logos (not "Backed by": Tempest is a media partner) sits right under that button as proof, not promises.
 - Not applied: scroll or mouse animations, orange accents, "most popular" packages and proof numbers (the team has no results or packages yet).
 
 ## UX rules applied (Nov 2026, from the user's pasted tips)
