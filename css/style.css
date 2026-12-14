@@ -280,8 +280,56 @@ button { font: inherit; color: inherit; }
   color: #d6d7da; letter-spacing: -0.02em; pointer-events: none;
   -webkit-user-select: none; user-select: none; white-space: nowrap;
 }
-.car-stage picture { position: relative; max-width: 980px; margin: 0 auto; }
+.car-stage picture { position: relative; }
 .car-stage img { width: 100%; }
+.car-figure { position: relative; max-width: 980px; margin: 0 auto; }
+
+/* Blueprint callouts: technical-drawing shape, silver material. A leader line runs from a point
+   on the car down to a label under it. The lines draw in when the car scrolls into view. */
+.car-stage { padding-bottom: 72px; }
+.bp { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; text-align: left; }
+.bp-ground { /* datum line under the wheels, with end ticks */
+  position: absolute; left: 0; right: 0; top: 100%; height: 9px; margin-top: 2px;
+  border-left: 1px solid #9a9da3; border-right: 1px solid #9a9da3;
+  background: linear-gradient(90deg, #8a8d93, #d4d6da 30%, #8a8d93 50%, #d4d6da 70%, #8a8d93) center / 100% 1px no-repeat;
+}
+.co { position: absolute; bottom: -58px; width: 0; }
+.co i { /* the leader line, brushed-silver */
+  position: absolute; top: 0; bottom: 0; left: 0; width: 1px;
+  background: linear-gradient(180deg, #6b6e73, #c4c6ca 45%, #8a8d93);
+  -webkit-transform-origin: 50% 0; transform-origin: 50% 0;
+}
+.co::before { /* the point on the car */
+  content: ""; position: absolute; z-index: 1; top: -4px; left: -4px; width: 7px; height: 7px;
+  border: 1px solid #55585d; background: var(--paper); -webkit-transform: rotate(45deg); transform: rotate(45deg);
+}
+.co-t {
+  position: absolute; bottom: 0; left: 8px; white-space: nowrap;
+  font-size: 15px; font-weight: 700; line-height: 1.1; color: var(--text-light-bg);
+}
+.co-r .co-t { left: auto; right: 8px; text-align: right; }
+.co-l { left: 5%; top: 72%; }     /* front wing */
+.co-c { left: 46%; top: 66%; }    /* side pod */
+.co-r { left: 96.5%; top: 40%; }  /* gas cartridge chamber at the back */
+@media (max-width: 399px) { /* small phones: the middle label drops to a second row so none touch */
+  .car-stage { padding-bottom: 106px; }
+  .co-c { bottom: -96px; }
+}
+.co-t b { display: block; margin-bottom: 3px; font-size: 10px; font-weight: 700; font-stretch: 112%; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted-light-bg); }
+@media (min-width: 768px) { .co-t { font-size: 18px; } .co-t b { font-size: 11px; } }
+/* Draw-in on scroll (only when JS runs; without it everything shows at once) */
+.js .bp .co i { -webkit-transform: scaleY(0); transform: scaleY(0); transition: -webkit-transform 700ms var(--ease-std); transition: transform 700ms var(--ease-std); }
+.js .bp .co::before, .js .bp .co-t, .js .bp-ground { opacity: 0; transition: opacity 500ms var(--ease-std); }
+.js .car-stage.in .bp .co i { -webkit-transform: none; transform: none; }
+.js .car-stage.in .bp .co::before, .js .car-stage.in .bp .co-t, .js .car-stage.in .bp-ground { opacity: 1; }
+.js .car-stage.in .bp-ground { transition-delay: 500ms; }
+.js .car-stage.in .co-l i, .js .car-stage.in .co-l::before { transition-delay: 700ms; }
+.js .car-stage.in .co-l .co-t { transition-delay: 1200ms; }
+.js .car-stage.in .co-c i, .js .car-stage.in .co-c::before { transition-delay: 900ms; }
+.js .car-stage.in .co-c .co-t { transition-delay: 1400ms; }
+.js .car-stage.in .co-r i, .js .car-stage.in .co-r::before { transition-delay: 1100ms; }
+.js .car-stage.in .co-r .co-t { transition-delay: 1600ms; }
+
 
 .spec-list { margin: 0 0 64px; border-top: 1px solid var(--line-light); }
 .spec-list > div { padding: 16px 0; border-bottom: 1px solid var(--line-light); }
@@ -642,6 +690,8 @@ button { font: inherit; color: inherit; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { -webkit-animation-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
   .js .reveal { -webkit-transform: none; transform: none; }
+  .js .bp .co i { -webkit-transform: none; transform: none; }
+  .js .bp .co::before, .js .bp .co-t, .js .bp-ground { opacity: 1; }
 }
 
 /* ==========================================================================
@@ -654,6 +704,8 @@ button { font: inherit; color: inherit; }
   .nav, .skip, .menu-btn, .to-top, .lightbox, .stripes, .hero-arrow, .hero-grid-bg, .cta, .backed, .gallery, .sponsor-banner picture,
   .sponsor-banner::after, .form, .copy-btn, .footer-mark, .tier .btn, .prospectus { display: none !important; }
   .js .reveal { opacity: 1 !important; -webkit-transform: none !important; transform: none !important; }
+  .js .bp .co i { -webkit-transform: none !important; transform: none !important; }
+  .js .bp .co::before, .js .bp .co-t, .js .bp-ground { opacity: 1 !important; }
   .section, .hero { padding: 16px 0 !important; min-height: 0 !important; }
   .sponsor-banner { height: auto !important; min-height: 0 !important; margin: 0 !important; }
   .banner-copy { position: static !important; }

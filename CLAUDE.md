@@ -108,6 +108,18 @@ When something changes (a decision, a status, a filled-in detail), update this f
 - A "Partners" row of the 4 real partner logos (not "Backed by": Tempest is a media partner) sits right under that button as proof, not promises.
 - Not applied: scroll or mouse animations, orange accents, "most popular" packages and proof numbers (the team has no results or packages yet).
 
+## Design tips round (14 Dec 2026, council v4 on the user's pasted videos)
+- Applied:
+  - Mixed aesthetics: blueprint shape + brushed-silver material. In the car section, leader lines run from the car to its real specs (drag, weight, top speed) over a datum line, and draw in when the car scrolls into view. Reduced motion, print and no-JS show them at once.
+  - Hero copy says what the SA-X is: "a miniature race car".
+  - `llms.txt`: a plain-text copy of the facts for AI search. **Any fact change must be made in both `index.html` and `llms.txt`.**
+- Skipped on purpose (council, 5 of 5 or 4 of 5):
+  - Fibonacci HSV colours (adds colour), iOS-style rounded corners (sharp corners rule), Fibonacci spacing (breaks the shared key column).
+  - Motion blur on the car (a transparent render goes mushy), full-screen hero image (no photo exists).
+  - One-question-at-a-time form (the 3-field form already works offline and blocks double sends; there is no WhatsApp number).
+  - Parallax, cursor reveal, 3D fly-through and exploded view (banned, need WebGL, or need part renders that don't exist).
+  - User-agent detection to serve AI a different page (GitHub Pages can't, and cloaking hurts search).
+
 ## UX rules applied (Nov 2026, from the user's pasted tips)
 - Dark sections use near-black `#0e0f10` and soft white `#f0f0f0`, not pure `#000`/`#fff`, so text does not glow. Cards are one step lighter.
 - Package bars are monochrome: grey, silver, white. No bronze or gold colours.
