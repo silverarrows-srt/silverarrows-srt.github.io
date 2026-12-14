@@ -103,6 +103,11 @@ When something changes (a decision, a status, a filled-in detail), update this f
   - moving the car or the buttons so the stats show on the first phone screen
 - Needs facts from the team: "Since YEAR" and a website link for each partner, and one real quote from a named member.
 
+## Premium tips applied (14 Dec 2026, from the user's pasted videos)
+- The hero has one button only ("Become a sponsor"). "Meet the SA-X" was removed; the menu covers it.
+- A "Backed by" row of the 4 real partner logos sits right under that button as proof, not promises.
+- Not applied: scroll or mouse animations, orange accents, "most popular" packages and proof numbers (the team has no results or packages yet).
+
 ## UX rules applied (Nov 2026, from the user's pasted tips)
 - Dark sections use near-black `#0e0f10` and soft white `#f0f0f0`, not pure `#000`/`#fff`, so text does not glow. Cards are one step lighter.
 - Package bars are monochrome: grey, silver, white. No bronze or gold colours.

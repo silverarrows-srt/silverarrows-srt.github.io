@@ -14,6 +14,8 @@ Ask the team captain these questions, then send the answers to Claude.
 6. The original logo files (SVG) and bigger car renders (2000 px wide or more).
 7. A sponsorship PDF. Upload it as `docs/silver-arrows-sponsorship.pdf`, then find `class="prospectus" hidden` in `index.html` and delete the word `hidden`.
 8. Official sponsor logos (a white PNG or SVG from each sponsor).
+9. A real team photo (all five, with the car if possible), with permission from everyone and their parents. Sponsors trust real faces more than renders.
+10. Any real result, once there is one (placing, award, fastest lap). It goes right under the "Sponsor us" button as proof.
 
 ## Confirmed and on the site
 - Car SA-X: drag force 0.33 N (including all variables), weight 64 g, best lap time 1.371 s. Top speed 80 km/h comes from Instagram. Race number 1 (confirmed 4 Dec 2026).
