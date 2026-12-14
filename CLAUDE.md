@@ -100,7 +100,6 @@ When something changes (a decision, a status, a filled-in detail), update this f
   - a sponsor credit row in the footer of every page
   - a ghost "1" behind the hero car
   - a header that hides on scroll
-  - moving the car or the buttons so the stats show on the first phone screen
 - Needs facts from the team: "Since YEAR" and a website link for each partner, and one real quote from a named member.
 
 ## Premium tips applied (14 Dec 2026, from the user's pasted videos)
@@ -119,6 +118,12 @@ When something changes (a decision, a status, a filled-in detail), update this f
   - One-question-at-a-time form (the 3-field form already works offline and blocks double sends; there is no WhatsApp number).
   - Parallax, cursor reveal, 3D fly-through and exploded view (banned, need WebGL, or need part renders that don't exist).
   - User-agent detection to serve AI a different page (GitHub Pages can't, and cloaking hurts search).
+
+## Car-led hero (14 Dec 2026, council v5, user said "use the car")
+- Phones: headline, car, specs on the first screen; the copy, button and partner row follow ("Sponsor us" is always in the top bar).
+- Desktop: copy left, car right, up to its own 770px (never upscaled, so it stays sharp). Faint silver edge light on the car. The car drives in once from the left; no motion under reduced motion.
+- Skipped on purpose: blurred speed streaks (template trope), scroll-linked car movement (parallax), Fibonacci colours, rounded corners, cursor effects, 3D. 60-30-10 is already the palette (black, white, silver for numbers and the button).
+- Ask the team for a large render (3000px+) or a real photo of the car; only then can the car go bigger.
 
 ## UX rules applied (Nov 2026, from the user's pasted tips)
 - Dark sections use near-black `#0e0f10` and soft white `#f0f0f0`, not pure `#000`/`#fff`, so text does not glow. Cards are one step lighter.

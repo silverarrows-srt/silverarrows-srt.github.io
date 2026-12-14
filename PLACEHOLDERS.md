@@ -11,7 +11,7 @@ Ask the team captain these questions, then send the answers to Claude.
 ## Nice to have
 4. A WhatsApp or phone number for sponsors (optional).
 5. The next event and its date, if there is one.
-6. The original logo files (SVG) and bigger car renders (2000 px wide or more).
+6. The original logo files (SVG) and bigger car renders (3000 px wide or more, the 3/4 front view on a transparent background), or a real photo of the SA-X (for example in someone's hand, to show its size). The hero car can only get bigger once this exists.
 7. A sponsorship PDF. Upload it as `docs/silver-arrows-sponsorship.pdf`, then find `class="prospectus" hidden` in `index.html` and delete the word `hidden`.
 8. Official sponsor logos (a white PNG or SVG from each sponsor).
 9. A real team photo (all five, with the car if possible), with permission from everyone and their parents. Sponsors trust real faces more than renders.

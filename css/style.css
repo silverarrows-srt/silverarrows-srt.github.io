@@ -190,7 +190,7 @@ button { font: inherit; color: inherit; }
 /* ---------- Hero ---------- */
 .hero {
   position: relative; overflow: hidden;
-  padding: 56px 0 40px;
+  padding: 28px 0 40px;
   min-height: calc(100vh - 64px);
   background: var(--black);
   background: radial-gradient(70% 60% at 72% 42%, #2c2f35 0%, #16171a 45%, #0e0f10 80%);
@@ -209,10 +209,18 @@ button { font: inherit; color: inherit; }
   fill: #fff; opacity: 0.035; pointer-events: none;
   -webkit-transform: rotate(90deg); transform: rotate(90deg);
 }
-.hero-title { position: relative; }
-.hero-grid { position: relative; display: grid; grid-template-columns: 1fr; grid-row-gap: 24px; }
+/* Car-led hero. Phones: headline, car, specs on the first screen, then the copy and button
+   ("Sponsor us" also sits in the top bar on every screen). Desktop: copy left, car right. */
+.hero-grid {
+  position: relative; display: grid; grid-template-columns: 100%;
+  grid-template-areas: "title" "car" "specs" "copy";
+}
+.hero-title { grid-area: title; position: relative; }
+.hero-copy { grid-area: copy; }
+.hero-car { grid-area: car; }
+.hero-grid .specs { grid-area: specs; margin-top: 16px; }
 .hero .label { margin-bottom: 20px; color: #c9ccd1; }
-.hero-lead { margin-top: 22px; max-width: 34em; color: #d0d2d6; font-size: 18px; }
+.hero-lead { margin-top: 28px; max-width: 34em; color: #d0d2d6; font-size: 18px; }
 .cta { margin-top: 30px; display: flex; flex-wrap: wrap; }
 .cta .btn { width: 100%; margin: 0 0 12px; } /* phones: one full-width main button */
 /* Real partners right under the main button: proof, not promises */
@@ -229,12 +237,20 @@ button { font: inherit; color: inherit; }
 @media (min-width: 520px) { .cta .btn { width: auto; margin: 0 12px 12px 0; } }
 .nowrap { white-space: nowrap; }
 .hero-note { margin-top: 6px; font-size: 13px; color: var(--muted-dark-bg); letter-spacing: 0.02em; }
-.hero-car { position: relative; margin: 8px -8% 0 -4%; }
+.hero-car { position: relative; margin: 12px -8% 0 -8%; }
 .hero-car::after { /* soft floor line under the car */
   content: ""; position: absolute; left: 8%; right: 8%; bottom: 6%; height: 1px;
   background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.35), rgba(255,255,255,0));
 }
-.hero-car img { width: 100%; }
+.hero-car img { /* never wider than the render itself (770px), so it stays sharp */
+  width: 100%; max-width: 770px;
+  /* faint silver edge light so the black car does not sink into the black background */
+  -webkit-filter: drop-shadow(0 0 1px rgba(214,217,222,0.45)) drop-shadow(0 -4px 22px rgba(190,195,202,0.14));
+  filter: drop-shadow(0 0 1px rgba(214,217,222,0.45)) drop-shadow(0 -4px 22px rgba(190,195,202,0.14));
+}
+/* The car drives in once from the left, the first time the hero shows. */
+.js .hero-car.reveal { -webkit-transform: translateX(-64px); transform: translateX(-64px); transition-duration: 700ms; }
+.js .hero-car.reveal.in { -webkit-transform: none; transform: none; }
 
 .specs {
   position: relative; display: grid; grid-template-columns: repeat(2, 1fr);
@@ -636,12 +652,14 @@ button { font: inherit; color: inherit; }
   .tier-media .logo img { max-height: 56px; max-width: 140px; }
   .brand-word { width: 170px; }
 
-  .hero { min-height: calc(100vh - 72px); padding: 72px 0 48px; display: flex; flex-direction: column; justify-content: center; }
-  .hero-grid { grid-template-columns: 5fr 7fr; grid-column-gap: 32px; align-items: center; margin-top: -24px; }
+  .hero { min-height: calc(100vh - 72px); padding: 52px 0 40px; display: flex; flex-direction: column; justify-content: center; }
+  .hero-grid { grid-template-columns: 5fr 7fr; grid-template-areas: "title title" "copy car" "specs specs"; grid-column-gap: 32px; align-items: center; }
   .hero-copy { padding-bottom: 24px; }
-  .hero-car { margin: 0 -4% 0 0; }
+  .hero-lead { margin-top: 0; }
+  .hero-car { margin: -8px calc(-1 * var(--pad)) 0 0; }
+  .hero-car img { width: auto; max-width: 100%; margin: 0 auto; }
   .hero-arrow { right: -18%; width: 90%; }
-  .specs { margin-top: 48px; }
+  .hero-grid .specs { margin-top: 24px; }
 
   .cols { grid-template-columns: 7fr 5fr; grid-column-gap: 64px; }
   .process { grid-template-columns: repeat(4, 1fr); }
@@ -689,7 +707,7 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { -webkit-animation-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
-  .js .reveal { -webkit-transform: none; transform: none; }
+  .js .reveal, .js .hero-car.reveal { -webkit-transform: none; transform: none; }
   .js .bp .co i { -webkit-transform: none; transform: none; }
   .js .bp .co::before, .js .bp .co-t, .js .bp-ground { opacity: 1; }
 }
@@ -717,4 +735,7 @@ button { font: inherit; color: inherit; }
   .partners .logo img { -webkit-filter: invert(1) grayscale(1); filter: invert(1) grayscale(1); }
   .faq summary::after { display: none; }
   a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 11px; font-weight: 400; }
+}
+@media screen and (min-width: 1280px) { /* wide screens: the car may use the page margin, up to its own 770px */
+  .hero-car { margin-right: calc(-1 * var(--pad) - (100vw - 1280px) / 4); }
 }
