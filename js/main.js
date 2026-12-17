@@ -236,6 +236,177 @@
     openedForPrint = [];
   });
 
+  /* ---------- Motion (council v6) ---------- */
+  var docEl = document.documentElement;
+  var canIO = 'IntersectionObserver' in window;
+  var motionOK = !reduceMotion;
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function setX(el, t) { el.style.webkitTransform = t; el.style.transform = t; }
+  function onSeen(el, fn) {
+    if (!el) return;
+    if (!canIO) { fn(); return; }
+    var o = new IntersectionObserver(function (en) {
+      if (en[0].isIntersecting) { o.disconnect(); fn(); }
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.2 });
+    o.observe(el);
+  }
+
+  // Spec strip: the digits roll like a timing board and stop on the real value.
+  // The real number stays in the page (screen readers, no-JS, print); a rolling copy sits on top, then is removed.
+  var odoDds = [];
+  if (motionOK && canIO) {
+    each(document.querySelectorAll('.specs dd'), function (dd) {
+      var t = dd.firstChild;
+      if (!t || t.nodeType !== 3) return;
+      var val = t.nodeValue.replace(/\s+/g, '');
+      if (!/^[\d.]+$/.test(val)) return;
+      var real = document.createElement('span');
+      real.className = 'odo-real';
+      real.appendChild(document.createTextNode(val));
+      dd.replaceChild(real, t);
+      var odo = document.createElement('span');
+      odo.className = 'odo';
+      odo.setAttribute('aria-hidden', 'true');
+      var cols = [];
+      for (var i = 0; i < val.length; i++) {
+        var ch = val.charAt(i), c = document.createElement('span');
+        if (ch === '.') { c.className = 'odo-x'; c.appendChild(document.createTextNode('.')); }
+        else {
+          c.className = 'odo-c';
+          var strip = document.createElement('span'), html = '';
+          strip.className = 'odo-s';
+          for (var n = 0; n < 30; n++) html += '<span>' + (n % 10) + '</span>';
+          strip.innerHTML = html;
+          c.appendChild(strip);
+          cols.push({ el: strip, to: 20 + parseInt(ch, 10) });
+        }
+        odo.appendChild(c);
+      }
+      dd.insertBefore(odo, real);
+      dd.classList.add('odo-on');
+      odoDds.push({ dd: dd, odo: odo, cols: cols });
+    });
+    onSeen(document.querySelector('.specs'), function () {
+      setTimeout(function () {
+        each(odoDds, function (o, k) {
+          var longest = 0;
+          each(o.cols, function (col, i) {
+            var ms = 1200 + i * 160 + k * 140;
+            longest = Math.max(longest, ms);
+            col.el.style.webkitTransitionDuration = ms + 'ms';
+            col.el.style.transitionDuration = ms + 'ms';
+            setX(col.el, 'translateY(' + (-col.to) + 'em)');
+          });
+          setTimeout(function () {
+            o.dd.classList.remove('odo-on');
+            if (o.odo.parentNode) o.odo.parentNode.removeChild(o.odo);
+          }, longest + 80);
+        });
+      }, 450);
+    });
+  }
+
+  // The car (02): the stage pins while you scroll; the car drives in, then each spec line draws in turn.
+  var pin = document.querySelector('.car-pin');
+  var stage = pin && pin.querySelector('.car-stage');
+  var canSticky = !!(window.CSS && CSS.supports && (CSS.supports('position', 'sticky') || CSS.supports('position', '-webkit-sticky')));
+  var pinOn = !!(motionOK && stage && canSticky);
+  var fig, cos, ground, pinTop = 0, pinDist = 1, lastW = 0;
+  function sizePin() {
+    var vh = window.innerHeight, navH = nav.offsetHeight;
+    var sh = stage.offsetHeight;
+    pinTop = Math.max(navH + 8, Math.round(navH + (vh - navH - sh) / 2));
+    pinDist = Math.round(vh * 0.9);
+    stage.style.top = pinTop + 'px';
+    pin.style.height = (sh + pinDist) + 'px';
+  }
+  function updPin(vh) {
+    var r = pin.getBoundingClientRect();
+    var start = vh * 0.85;                       // the drive-in starts as the stage comes up the screen
+    var p = clamp((start - r.top) / (start - pinTop + pinDist), 0, 1);
+    var e = clamp(p / 0.42, 0, 1);
+    e = 1 - Math.pow(1 - e, 3);
+    setX(fig, 'translate3d(' + Math.round((e - 1) * window.innerWidth * 0.85) + 'px,0,0)');
+    ground.classList.toggle('on', p > 0.44);
+    cos[0].classList.toggle('on', p > 0.55);
+    cos[1].classList.toggle('on', p > 0.7);
+    cos[2].classList.toggle('on', p > 0.85);
+  }
+  if (pinOn) {
+    stage.classList.remove('reveal');
+    docEl.classList.add('pin');
+    fig = stage.querySelector('.car-figure');
+    cos = stage.querySelectorAll('.co');
+    ground = stage.querySelector('.bp-ground');
+    var pinImg = stage.querySelector('img');
+    if (pinImg && !pinImg.complete) pinImg.addEventListener('load', function () { sizePin(); motionFrame(); });
+    lastW = window.innerWidth;
+    sizePin();
+  }
+
+  // Season: a line fills down the timeline as you scroll; the race at the end inverts when the line reaches it.
+  var tl = document.querySelector('.timeline');
+  var tlItems = tl ? tl.querySelectorAll('li') : [];
+  var beamOn = !!(motionOK && tl);
+  if (beamOn) docEl.classList.add('beam');
+  function updBeam(vh) {
+    var r = tl.getBoundingClientRect(), line = vh * 0.62;
+    tl.style.setProperty('--p', clamp((line - r.top) / r.height, 0, 1).toFixed(4));
+    each(tlItems, function (li) { li.classList.toggle('lit', line - li.getBoundingClientRect().top > 30); });
+  }
+
+  var motionTicking = false;
+  function motionFrame() {
+    motionTicking = false;
+    var vh = window.innerHeight;
+    if (pinOn) updPin(vh);
+    if (beamOn) updBeam(vh);
+  }
+  function motionReq() {
+    if (motionTicking) return;
+    motionTicking = true;
+    window.requestAnimationFrame(motionFrame);
+  }
+  if (pinOn || beamOn) {
+    window.addEventListener('scroll', motionReq, { passive: true });
+    window.addEventListener('resize', function () {
+      // Only a width change re-sizes the pin, so the phone toolbar sliding in and out does not make it jump.
+      if (pinOn && window.innerWidth !== lastW) { lastW = window.innerWidth; sizePin(); }
+      motionReq();
+    });
+    window.addEventListener('load', function () { if (pinOn) sizePin(); motionReq(); });
+    motionFrame();
+  }
+
+  // Gallery on phones: a swipe strip with a counter and a bar.
+  var gal = document.querySelector('.gallery');
+  var meter = document.querySelector('.g-meter');
+  if (gal && meter) {
+    var gCount = meter.querySelector('.g-count'), gBar = meter.querySelector('.g-bar i');
+    var gTotal = gal.children.length, gTick = false;
+    var two = function (n) { return (n < 10 ? '0' : '') + n; };
+    var updGal = function () {
+      gTick = false;
+      var max = gal.scrollWidth - gal.clientWidth;
+      var p = max > 0 ? clamp(gal.scrollLeft / max, 0, 1) : 0;
+      gCount.textContent = two(Math.round(p * (gTotal - 1)) + 1) + ' / ' + two(gTotal);
+      setX(gBar, 'scaleX(' + (1 / gTotal + p * (1 - 1 / gTotal)).toFixed(4) + ')');
+    };
+    gal.addEventListener('scroll', function () {
+      if (gTick) return;
+      gTick = true;
+      window.requestAnimationFrame(updGal);
+    }, { passive: true });
+    updGal();
+  }
+
+  // Footer: the page lifts away to show it, but only when the whole footer fits on the screen.
+  var foot = document.querySelector('.footer');
+  function fitFoot() { if (foot) docEl.classList.toggle('reveal-foot', foot.offsetHeight <= window.innerHeight - nav.offsetHeight); }
+  fitFoot();
+  window.addEventListener('resize', fitFoot);
+  window.addEventListener('load', fitFoot);
+
   var year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
 })();

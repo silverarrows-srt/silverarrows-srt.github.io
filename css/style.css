@@ -267,7 +267,7 @@ button { font: inherit; color: inherit; }
   font-weight: 800; font-stretch: 70%; line-height: 1; letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums; padding-bottom: 10px;
 }
-.specs dd span { font-size: 0.42em; font-stretch: 100%; font-weight: 600; margin-left: 6px; color: var(--muted-dark-bg); }
+.specs dd > span:last-child { font-size: 0.42em; font-stretch: 100%; font-weight: 600; margin-left: 6px; color: var(--muted-dark-bg); }
 
 /* Hazard stripes: the team's signature band */
 .stripes {
@@ -293,6 +293,7 @@ button { font: inherit; color: inherit; }
   color: #d6d7da; letter-spacing: -0.02em; pointer-events: none;
   -webkit-user-select: none; user-select: none; white-space: nowrap;
 }
+.car-word::before { content: attr(data-w); }
 .car-stage picture { position: relative; }
 .car-stage img { width: 100%; }
 .car-figure { position: relative; max-width: 980px; margin: 0 auto; }
@@ -333,15 +334,15 @@ button { font: inherit; color: inherit; }
 /* Draw-in on scroll (only when JS runs; without it everything shows at once) */
 .js .bp .co i { -webkit-transform: scaleY(0); transform: scaleY(0); transition: -webkit-transform 700ms var(--ease-std); transition: transform 700ms var(--ease-std); }
 .js .bp .co::before, .js .bp .co-t, .js .bp-ground { opacity: 0; transition: opacity 500ms var(--ease-std); }
-.js .car-stage.in .bp .co i { -webkit-transform: none; transform: none; }
-.js .car-stage.in .bp .co::before, .js .car-stage.in .bp .co-t, .js .car-stage.in .bp-ground { opacity: 1; }
-.js .car-stage.in .bp-ground { transition-delay: 500ms; }
-.js .car-stage.in .co-l i, .js .car-stage.in .co-l::before { transition-delay: 700ms; }
-.js .car-stage.in .co-l .co-t { transition-delay: 1200ms; }
-.js .car-stage.in .co-c i, .js .car-stage.in .co-c::before { transition-delay: 900ms; }
-.js .car-stage.in .co-c .co-t { transition-delay: 1400ms; }
-.js .car-stage.in .co-r i, .js .car-stage.in .co-r::before { transition-delay: 1100ms; }
-.js .car-stage.in .co-r .co-t { transition-delay: 1600ms; }
+.js:not(.pin) .car-stage.in .bp .co i { -webkit-transform: none; transform: none; }
+.js:not(.pin) .car-stage.in .bp .co::before, .js:not(.pin) .car-stage.in .bp .co-t, .js:not(.pin) .car-stage.in .bp-ground { opacity: 1; }
+.js:not(.pin) .car-stage.in .bp-ground { transition-delay: 500ms; }
+.js:not(.pin) .car-stage.in .co-l i, .js:not(.pin) .car-stage.in .co-l::before { transition-delay: 700ms; }
+.js:not(.pin) .car-stage.in .co-l .co-t { transition-delay: 1200ms; }
+.js:not(.pin) .car-stage.in .co-c i, .js:not(.pin) .car-stage.in .co-c::before { transition-delay: 900ms; }
+.js:not(.pin) .car-stage.in .co-c .co-t { transition-delay: 1400ms; }
+.js:not(.pin) .car-stage.in .co-r i, .js:not(.pin) .car-stage.in .co-r::before { transition-delay: 1100ms; }
+.js:not(.pin) .car-stage.in .co-r .co-t { transition-delay: 1600ms; }
 
 
 .spec-list { margin: 0 0 64px; border-top: 1px solid var(--line-light); }
@@ -700,6 +701,121 @@ button { font: inherit; color: inherit; }
   .car-stage { padding-top: 172px; }
 }
 
+/* ==========================================================================
+   Motion (council v6, Dec 2026). Everything is visible by default: start
+   states are hidden only under html.js, or under classes main.js adds
+   (.pin, .beam, .reveal-foot) when the browser can run them.
+   ========================================================================== */
+
+/* Headlines: each line slides up out of its own mask (replaces the fade-up on headlines) */
+.lines .ln { display: block; overflow: hidden; padding: 0.04em 0 0.08em; margin: -0.04em 0 -0.08em; }
+.lines .ln > span { display: inline-block; }
+.js .reveal.lines { opacity: 1; -webkit-transform: none; transform: none; }
+.js .lines .ln > span { -webkit-transform: translateY(112%); transform: translateY(112%); transition: -webkit-transform 950ms var(--ease-out); transition: transform 950ms var(--ease-out); }
+.js .lines.in .ln > span { -webkit-transform: none; transform: none; }
+.js .lines.in .ln + .ln > span { transition-delay: 120ms; }
+
+/* Hero: "ENGINEERED." in brushed silver, with one sheen across it after it lands */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .chrome {
+    background-image: linear-gradient(105deg, rgba(255,255,255,0) 40%, rgba(255,255,255,0.95) 50%, rgba(255,255,255,0) 60%),
+                      linear-gradient(180deg, #f6f6f7 0%, #d5d7da 44%, #8d9096 52%, #c6c8cc 60%, #eceef0 100%);
+    background-size: 250% 100%, 100% 100%; background-repeat: no-repeat;
+    background-position: 160% 0, 0 0;
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent; -webkit-text-fill-color: transparent;
+  }
+  .js .lines.in .chrome { -webkit-animation: sheen 1400ms var(--ease-std) 900ms 1 both; animation: sheen 1400ms var(--ease-std) 900ms 1 both; }
+}
+@-webkit-keyframes sheen { from { background-position: 160% 0, 0 0; } to { background-position: -60% 0, 0 0; } }
+@keyframes sheen { from { background-position: 160% 0, 0 0; } to { background-position: -60% 0, 0 0; } }
+/* a silver hairline draws under the hero headline */
+.display.lines { position: relative; }
+.display.lines::after {
+  content: ""; position: absolute; left: 0; bottom: -0.16em; width: 100%; height: 1px;
+  background: linear-gradient(90deg, #c4c6ca, rgba(196,198,202,0) 85%);
+  -webkit-transform-origin: 0 50%; transform-origin: 0 50%;
+}
+.js .display.lines::after { -webkit-transform: scaleX(0); transform: scaleX(0); transition: -webkit-transform 1200ms var(--ease-out) 450ms; transition: transform 1200ms var(--ease-out) 450ms; }
+.js .display.lines.in::after { -webkit-transform: none; transform: none; }
+
+/* Spec strip: digits roll like a timing board and stop on the real value.
+   The real number stays in the page; the rolling copy sits on top of it, then is removed. */
+.specs dd { position: relative; }
+.odo { position: absolute; top: 0; left: 0; height: 1em; line-height: 1; white-space: nowrap; pointer-events: none; }
+.odo-c, .odo-x { display: inline-block; height: 1em; line-height: 1; vertical-align: top; overflow: hidden; }
+.odo-c { -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 86%, transparent); mask-image: linear-gradient(180deg, transparent, #000 12%, #000 86%, transparent); }
+.odo-s { display: block; transition-property: -webkit-transform; transition-property: transform; transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+.odo-s span { display: block; height: 1em; line-height: 1; }
+.odo-on .odo-real { color: transparent; }
+
+/* The car (02): the stage pins while you scroll. The car drives in, then each spec line draws in turn. */
+.pin .car-stage { position: -webkit-sticky; position: sticky; margin-bottom: 0; }
+.pin .car-figure { will-change: transform; }
+.js .bp .co.on i { -webkit-transform: none; transform: none; }
+.js .bp .co.on::before, .js .bp .co.on .co-t, .js .bp-ground.on { opacity: 1; }
+.js .bp .co.on .co-t { transition-delay: 300ms; }
+.pin .car-pin { margin-bottom: 48px; }
+
+/* Season: a line fills down the timeline as you scroll; the race at the end inverts when it arrives */
+.timeline { position: relative; }
+.timeline::before, .timeline::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -11px; width: 1px; z-index: 1; pointer-events: none;
+}
+.timeline::before { background: rgba(0, 0, 0, 0.14); }
+.timeline::after { background: var(--black); -webkit-transform-origin: 50% 0; transform-origin: 50% 0; }
+.beam .timeline::after { -webkit-transform: scaleY(0); transform: scaleY(0); -webkit-transform: scaleY(var(--p, 0)); transform: scaleY(var(--p, 0)); }
+.timeline li { position: relative; z-index: 0; }
+.timeline li::before { /* a diamond on the line, like the leader-line ends */
+  content: ""; position: absolute; left: -15px; top: 29px; width: 7px; height: 7px; z-index: 2;
+  border: 1px solid var(--black); background: var(--black);
+  -webkit-transform: rotate(45deg); transform: rotate(45deg);
+  transition: background-color 300ms var(--ease-std), border-color 300ms var(--ease-std);
+}
+.timeline li.is-latest::before { left: 5px; border-color: var(--text-dark-bg); background: var(--text-dark-bg); }
+.beam .timeline li:not(.lit)::before { background: var(--white); border-color: #8a8d93; }
+.beam .timeline li.is-latest { background: transparent; color: inherit; transition: color 300ms var(--ease-std) 250ms; }
+.beam .timeline li.is-latest time, .beam .timeline li.is-latest .tl-tag { color: var(--muted-light-bg); transition: color 300ms var(--ease-std) 250ms; }
+.beam .timeline li.is-latest::after {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: -1; background: var(--black);
+  -webkit-transform: scaleX(0); transform: scaleX(0); -webkit-transform-origin: 0 50%; transform-origin: 0 50%;
+  transition: -webkit-transform 800ms var(--ease-out); transition: transform 800ms var(--ease-out);
+}
+.beam .timeline li.is-latest.lit { color: var(--text-dark-bg); }
+.beam .timeline li.is-latest.lit time, .beam .timeline li.is-latest.lit .tl-tag { color: var(--muted-dark-bg); }
+.beam .timeline li.is-latest.lit::after { -webkit-transform: none; transform: none; }
+@media (min-width: 640px) {
+  .timeline::before, .timeline::after { left: -17px; }
+  .timeline li::before { left: -21px; }
+  .timeline li.is-latest::before { left: -1px; }
+}
+
+/* Gallery on phones: a swipe strip with a counter and a bar */
+.g-meter { display: none; }
+@media (max-width: 639px) {
+  .gallery {
+    display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+    overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
+    -webkit-scroll-snap-type: x mandatory; scroll-snap-type: x mandatory;
+    margin: 48px calc(-1 * var(--pad)) 0; padding: 0 var(--pad) 6px; scroll-padding: 0 var(--pad);
+    scrollbar-width: none;
+  }
+  .gallery::-webkit-scrollbar { display: none; }
+  .gallery > * { -webkit-box-flex: 0; -webkit-flex: 0 0 84%; flex: 0 0 84%; margin-right: 12px; scroll-snap-align: start; }
+  .gallery > .g-item { padding-bottom: 47.25%; } /* 16:9 of an item that is 84% wide */
+  .gallery > .g-rear { padding-top: 0; margin-right: 0; }
+  .gallery::after { content: ""; -webkit-flex: 0 0 8px; flex: 0 0 8px; height: 1px; }
+  .js .gallery > .reveal { opacity: 1; -webkit-transform: none; transform: none; } /* items off to the side are never "seen" */
+  .js .g-meter { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center; margin-top: 18px; }
+  .g-count { font-size: 12px; font-weight: 700; font-stretch: 112%; letter-spacing: 0.14em; font-variant-numeric: tabular-nums; color: var(--muted-light-bg); margin-right: 16px; }
+  .g-bar { position: relative; -webkit-box-flex: 1; -webkit-flex: 1 1 auto; flex: 1 1 auto; height: 1px; background: rgba(0, 0, 0, 0.14); }
+  .g-bar i { position: absolute; top: 0; left: 0; width: 100%; height: 1px; background: var(--black); -webkit-transform-origin: 0 50%; transform-origin: 0 50%; -webkit-transform: scaleX(0.25); transform: scaleX(0.25); }
+}
+
+/* Footer: the page lifts away to show it (only when the footer fits the screen; set by main.js) */
+.reveal-foot main { position: relative; z-index: 1; background: var(--black); }
+.reveal-foot .footer { position: -webkit-sticky; position: sticky; bottom: 0; z-index: 0; }
+
 /* Respect reduced motion: no movement, instant fades. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -707,6 +823,8 @@ button { font: inherit; color: inherit; }
   .js .reveal, .js .hero-car.reveal { -webkit-transform: none; transform: none; }
   .js .bp .co i { -webkit-transform: none; transform: none; }
   .js .bp .co::before, .js .bp .co-t, .js .bp-ground { opacity: 1; }
+  .js .lines .ln > span, .js .display.lines::after { -webkit-transform: none; transform: none; }
+  .js .lines.in .chrome { -webkit-animation: none; animation: none; }
 }
 
 /* ==========================================================================
@@ -715,6 +833,7 @@ button { font: inherit; color: inherit; }
 @media print {
   .timeline li.is-latest { margin: 0 !important; padding: 16px 0 !important; background: #fff !important; color: #000 !important; }
   @page { margin: 14mm; }
+  *, *::before, *::after { -webkit-transition: none !important; transition: none !important; -webkit-animation: none !important; animation: none !important; }
   html, body, .dark, .light, .paper, .hero, .tier, .exposure, .form { background: #fff !important; color: #000 !important; }
   .nav, .skip, .menu-btn, .to-top, .lightbox, .stripes, .hero-arrow, .hero-grid-bg, .cta, .backed, .gallery, .sponsor-banner picture,
   .sponsor-banner::after, .form, .copy-btn, .footer-mark, .tier .btn, .prospectus { display: none !important; }
@@ -724,7 +843,7 @@ button { font: inherit; color: inherit; }
   .section, .hero { padding: 16px 0 !important; min-height: 0 !important; }
   .sponsor-banner { height: auto !important; min-height: 0 !important; margin: 0 !important; }
   .banner-copy { position: static !important; }
-  .label, .muted, .specs dt, .specs dd span, .tier-name, .tag, .partner-tier, .partner-row li p, .exposure h3, .faq details p, .timeline time { color: #333 !important; }
+  .label, .muted, .specs dt, .specs dd > span:last-child, .tier-name, .tag, .partner-tier, .partner-row li p, .exposure h3, .faq details p, .timeline time { color: #333 !important; }
   .hero-car img, .car-stage img { max-width: 60%; margin: 0 auto; }
   .car-word { display: none; }
   .specs, .specs > div, .tier, .tier ul, .tier li, .partners, .partner-row, .faq-list, .faq details, .timeline, .timeline li, .process, .process li, .team, .team li { border-color: #bbb !important; }
@@ -732,6 +851,16 @@ button { font: inherit; color: inherit; }
   .partners .logo img { -webkit-filter: invert(1) grayscale(1); filter: invert(1) grayscale(1); }
   .faq summary::after { display: none; }
   a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 11px; font-weight: 400; }
+  .js .lines .ln > span { -webkit-transform: none !important; transform: none !important; }
+  .chrome { background: none !important; color: #000 !important; -webkit-text-fill-color: #000 !important; }
+  .display.lines::after, .odo, .g-meter, .timeline::before, .timeline::after, .timeline li::before, .timeline li::after { display: none !important; }
+  .odo-on .odo-real { color: inherit !important; }
+  .car-pin { height: auto !important; }
+  .car-stage { position: static !important; }
+  .car-figure { -webkit-transform: none !important; transform: none !important; }
+  .js .bp .co.on .co-t { opacity: 1 !important; }
+  .reveal-foot .footer { position: static !important; }
+  .hero-lead, .footer-cols a, .footer-row, .footer-row a, .fine { color: #333 !important; }
 }
 @media screen and (min-width: 1280px) { /* wide screens: the car may use the page margin, up to its own 770px */
   .hero-car { margin-right: calc(-1 * var(--pad) - (100vw - 1280px) / 4); }

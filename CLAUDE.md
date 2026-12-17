@@ -121,9 +121,22 @@ When something changes (a decision, a status, a filled-in detail), update this f
 
 ## Car-led hero (14 Dec 2026, council v5, user said "use the car")
 - Phones: headline, car, specs on the first screen; the copy, button and partner row follow ("Sponsor us" is always in the top bar).
-- Desktop: copy left, car right, up to its own 770px (never upscaled, so it stays sharp). Faint silver edge light on the car. The car drives in once from the left; no motion under reduced motion.
+- Desktop: copy left, car right, up to its own 770px (never upscaled, so it stays sharp). No edge light on the car (removed 17 Dec). The car drives in once from the left; no motion under reduced motion.
 - Skipped on purpose: blurred speed streaks (template trope), scroll-linked car movement (parallax), Fibonacci colours, rounded corners, cursor effects, 3D. 60-30-10 is already the palette (black, white, silver for numbers and the button).
 - Ask the team for a large render (3000px+) or a real photo of the car; only then can the car go bigger.
+
+## Animation round (17 Dec 2026, council v6, user: "it looks the same, change it up")
+- Removed the white edge light on the hero car (user disliked the outline).
+- Added (all on real content, nothing invented):
+  - headlines slide up out of a line mask (replaces the fade-up on headlines); "ENGINEERED." is brushed silver with one sheen after it lands, plus a hairline that draws under the hero headline
+  - spec numbers roll like a timing board and stop on the real values
+  - the car section pins while you scroll: the car drives in, then the datum line and the three spec lines draw in one by one
+  - the season timeline runs oldest to newest; a line fills down it and the race inverts when the line reaches it
+  - phone gallery is a swipe strip with a "01 / 04" counter and bar
+  - the page lifts away to reveal the footer (only when the footer fits the screen)
+- Rules kept: everything shows at once under reduced motion, without JS and in print. Old iOS (no IntersectionObserver or sticky) gets the static page.
+- Skipped on purpose: start-light preloader (makes people wait, F1 cue), squircles, AI video, confetti, cursor effects, liquid metal, CRT, glows, 8-bit look, cover flow, stacking cards, pinned horizontal scroll (judders on iOS 12), turntable crossfade, middle truncation.
+- CSS/JS/og image links carry `?v=7`. Bump it on every change so phones do not show the old file.
 
 ## UX rules applied (Nov 2026, from the user's pasted tips)
 - Dark sections use near-black `#0e0f10` and soft white `#f0f0f0`, not pure `#000`/`#fff`, so text does not glow. Cards are one step lighter.
@@ -140,6 +153,7 @@ When something changes (a decision, a status, a filled-in detail), update this f
 
 ## Status (update this)
 - The redesign is live on `main` (PR #3, merged 1 Dec 2026). New work goes on branch `claude/laughing-curie-1nayu5`, then a pull request.
+- PR #5 (car-led hero, blueprint lines, partners row, animation round) is open and NOT merged, so the live site still shows the older version. Merge only with the user's yes.
 - PR #2 (Claude skills, `claude/add-claude-skills`) is open.
 - Contact form is live on Formspree `mrpqvndo` (own fetch code, no Formspree script, so no third-party load).
 - Taken off on 30 Nov 2026 because the team had not confirmed them: the package prices and cards, the Team section and its roles, the season goals, the process steps, the FAQ, the reply promise and the "what happens next" steps.
