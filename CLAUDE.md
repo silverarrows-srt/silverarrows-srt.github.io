@@ -138,6 +138,16 @@ When something changes (a decision, a status, a filled-in detail), update this f
 - Skipped on purpose: start-light preloader (makes people wait, F1 cue), squircles, AI video, confetti, cursor effects, liquid metal, CRT, glows, 8-bit look, cover flow, stacking cards, pinned horizontal scroll (judders on iOS 12), turntable crossfade, middle truncation.
 - CSS/JS/og image links carry `?v=7`. Bump it on every change so phones do not show the old file.
 
+## Next round (planned 17 Dec 2026, waiting for the user's picks)
+- User feedback on the animation round: likes it, but the pinned car "reverses" when scrolling back up (scroll-linked). Fix: the car drives in once and stays.
+- Asked for: wind-tunnel airflow lines over the car, better car image quality, a colour accent, more micro-interactions, testing on iPhone, iPad, Mac and Windows.
+- Colour: the team likes black, white, silver and copper (copper was removed before because it looked "kids"; if it returns, accent only). The user also liked "aqua, ultramarine, black (space age)" but "make it look like silver". Plan: show both options in one preview, user picks.
+- Micro-interaction shortlist (each needs the user's yes): send button turns into a progress bar, origin-aware mobile menu, sliding nav pill, dot-matrix reveal of the hero car, shimmer handoff on photos, magnetic "Sponsor us" on laptops (cursor effects were banned before).
+- Skipped (no fit on a one-page sponsor site): hold or slide to confirm, search expand, liquid heart, toggle, velocity tilt, liquid distortion, particle morph, record wall, floral scramble (text scramble is banned).
+- Car quality: best fix is full-size renders from the team (the current renders also show race number 7; the real number is 1). AI upscaling may warp small logos.
+- Testing: add WebKit (Safari engine) and Firefox to the Playwright tests; emulate iPhone, iPad, Mac Safari, Windows Chrome/Edge/Firefox, Android. Real devices: the user checks.
+- Credits are tight: one task per block, preview link after each.
+
 ## UX rules applied (Nov 2026, from the user's pasted tips)
 - Dark sections use near-black `#0e0f10` and soft white `#f0f0f0`, not pure `#000`/`#fff`, so text does not glow. Cards are one step lighter.
 - Package bars are monochrome: grey, silver, white. No bronze or gold colours.
