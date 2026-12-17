@@ -244,9 +244,6 @@ button { font: inherit; color: inherit; }
 }
 .hero-car img { /* never wider than the render itself (770px), so it stays sharp */
   width: 100%; max-width: 770px;
-  /* faint silver edge light so the black car does not sink into the black background */
-  -webkit-filter: drop-shadow(0 0 1px rgba(214,217,222,0.45)) drop-shadow(0 -4px 22px rgba(190,195,202,0.14));
-  filter: drop-shadow(0 0 1px rgba(214,217,222,0.45)) drop-shadow(0 -4px 22px rgba(190,195,202,0.14));
 }
 /* The car drives in once from the left, the first time the hero shows. */
 .js .hero-car.reveal { -webkit-transform: translateX(-64px); transform: translateX(-64px); transition-duration: 700ms; }
