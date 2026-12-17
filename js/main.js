@@ -306,12 +306,14 @@
     });
   }
 
-  // The car (02): the stage pins while you scroll; the car drives in, then each spec line draws in turn.
+  // The car (02): the stage pins while you scroll. The car drives in once, nose first (it points left, so it comes
+  // from the right), then the datum line, the airflow and each spec line draw in. Nothing runs backwards on scroll up.
   var pin = document.querySelector('.car-pin');
   var stage = pin && pin.querySelector('.car-stage');
   var canSticky = !!(window.CSS && CSS.supports && (CSS.supports('position', 'sticky') || CSS.supports('position', '-webkit-sticky')));
   var pinOn = !!(motionOK && stage && canSticky);
-  var fig, cos, ground, pinTop = 0, pinDist = 1, lastW = 0;
+  var figEl, cos, ground, pinTop = 0, pinDist = 1, lastW = 0, driven = false, arrived = false;
+  var airSvg = stage && stage.querySelector('.air'), airBase = [];
   function sizePin() {
     var vh = window.innerHeight, navH = nav.offsetHeight;
     var sh = stage.offsetHeight;
@@ -320,28 +322,54 @@
     stage.style.top = pinTop + 'px';
     pin.style.height = (sh + pinDist) + 'px';
   }
+  function startAir() {
+    if (!airBase.length) return;
+    stage.classList.add('air-on');
+    each(airBase, function (b, i) {
+      b.style.webkitTransitionDelay = b.style.transitionDelay = (i * 90) + 'ms';
+      b.style.strokeDashoffset = '0px';
+    });
+  }
   function updPin(vh) {
+    if (!driven && figEl.getBoundingClientRect().top < vh * 0.78) {
+      driven = true;
+      stage.classList.add('driven');
+      setTimeout(function () { arrived = true; ground.classList.add('on'); startAir(); motionReq(); }, 1050);
+    }
+    if (!arrived) return;
     var r = pin.getBoundingClientRect();
-    var start = vh * 0.85;                       // the drive-in starts as the stage comes up the screen
+    var start = vh * 0.85;
     var p = clamp((start - r.top) / (start - pinTop + pinDist), 0, 1);
-    var e = clamp(p / 0.42, 0, 1);
-    e = 1 - Math.pow(1 - e, 3);
-    setX(fig, 'translate3d(' + Math.round((e - 1) * window.innerWidth * 0.85) + 'px,0,0)');
-    ground.classList.toggle('on', p > 0.44);
-    cos[0].classList.toggle('on', p > 0.55);
-    cos[1].classList.toggle('on', p > 0.7);
-    cos[2].classList.toggle('on', p > 0.85);
+    if (p > 0.55) cos[0].classList.add('on');
+    if (p > 0.7) cos[1].classList.add('on');
+    if (p > 0.85) cos[2].classList.add('on');
   }
   if (pinOn) {
     stage.classList.remove('reveal');
     docEl.classList.add('pin');
-    fig = stage.querySelector('.car-figure');
+    figEl = stage.querySelector('.car-figure');
     cos = stage.querySelectorAll('.co');
     ground = stage.querySelector('.bp-ground');
     var pinImg = stage.querySelector('img');
     if (pinImg && !pinImg.complete) pinImg.addEventListener('load', function () { sizePin(); motionFrame(); });
     lastW = window.innerWidth;
     sizePin();
+    // Airflow: each line draws in from the nose, then a pulse copy of it runs nose to tail.
+    if (airSvg && airSvg.querySelector('path').getTotalLength) {
+      each(airSvg.querySelectorAll('.air-b'), function (b) {
+        var pulse = b.cloneNode(false);
+        pulse.setAttribute('class', 'air-p');
+        airSvg.appendChild(pulse);
+        var L = Math.ceil(b.getTotalLength());
+        b.style.strokeDasharray = L + 'px ' + L + 'px';
+        b.style.strokeDashoffset = L + 'px';
+        airBase.push(b);
+      });
+      stage.classList.add('air-draw');
+      if (canIO) {
+        new IntersectionObserver(function (en) { stage.classList.toggle('air-vis', en[0].isIntersecting); }).observe(stage);
+      } else stage.classList.add('air-vis');
+    }
   }
 
   // Season: a line fills down the timeline as you scroll; the race at the end inverts when the line reaches it.

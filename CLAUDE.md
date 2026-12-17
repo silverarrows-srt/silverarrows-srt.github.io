@@ -121,7 +121,7 @@ When something changes (a decision, a status, a filled-in detail), update this f
 
 ## Car-led hero (14 Dec 2026, council v5, user said "use the car")
 - Phones: headline, car, specs on the first screen; the copy, button and partner row follow ("Sponsor us" is always in the top bar).
-- Desktop: copy left, car right, up to its own 770px (never upscaled, so it stays sharp). No edge light on the car (removed 17 Dec). The car drives in once from the left; no motion under reduced motion.
+- Desktop: copy left, car right, up to its own 770px (never upscaled, so it stays sharp). No edge light on the car (removed 17 Dec). The car drives in once from the right (its nose points left, so it moves forward); no motion under reduced motion.
 - Skipped on purpose: blurred speed streaks (template trope), scroll-linked car movement (parallax), Fibonacci colours, rounded corners, cursor effects, 3D. 60-30-10 is already the palette (black, white, silver for numbers and the button).
 - Ask the team for a large render (3000px+) or a real photo of the car; only then can the car go bigger.
 
@@ -136,10 +136,10 @@ When something changes (a decision, a status, a filled-in detail), update this f
   - the page lifts away to reveal the footer (only when the footer fits the screen)
 - Rules kept: everything shows at once under reduced motion, without JS and in print. Old iOS (no IntersectionObserver or sticky) gets the static page.
 - Skipped on purpose: start-light preloader (makes people wait, F1 cue), squircles, AI video, confetti, cursor effects, liquid metal, CRT, glows, 8-bit look, cover flow, stacking cards, pinned horizontal scroll (judders on iOS 12), turntable crossfade, middle truncation.
-- CSS/JS/og image links carry `?v=7`. Bump it on every change so phones do not show the old file.
+- CSS/JS links carry `?v=8` (og image `?v=7`). Bump it on every change so phones do not show the old file.
 
 ## Next round (planned 17 Dec 2026, waiting for the user's picks)
-- User feedback on the animation round: likes it, but the pinned car "reverses" when scrolling back up (scroll-linked). Fix: the car drives in once and stays.
+- Step 1 DONE (17 Dec): the cars drove in from the left while their noses point left, so they looked like they reversed. Both now arrive from the right, once, and nothing runs backwards on scroll up. Wind-tunnel airflow lines (traced from the car's outline with Python, animated with SVG/JS) sit behind the side-view car; pulses run nose to tail, paused off screen; static under reduced motion/no-JS, hidden in print. `.car-stage` clips its content.
 - Asked for: wind-tunnel airflow lines over the car, better car image quality, a colour accent, more micro-interactions, testing on iPhone, iPad, Mac and Windows.
 - Colour: the team likes black, white, silver and copper (copper was removed before because it looked "kids"; if it returns, accent only). The user also liked "aqua, ultramarine, black (space age)" but "make it look like silver". Plan: show both options in one preview, user picks.
 - Micro-interaction shortlist (each needs the user's yes): send button turns into a progress bar, origin-aware mobile menu, sliding nav pill, dot-matrix reveal of the hero car, shimmer handoff on photos, magnetic "Sponsor us" on laptops (cursor effects were banned before).
