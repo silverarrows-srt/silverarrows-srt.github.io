@@ -318,7 +318,7 @@
     var vh = window.innerHeight, navH = nav.offsetHeight;
     var sh = stage.offsetHeight;
     pinTop = Math.max(navH + 8, Math.round(navH + (vh - navH - sh) / 2));
-    pinDist = Math.round(vh * 0.9);
+    pinDist = Math.round(vh * 1.5);
     stage.style.top = pinTop + 'px';
     pin.style.height = (sh + pinDist) + 'px';
   }
@@ -334,15 +334,94 @@
     if (!driven && figEl.getBoundingClientRect().top < vh * 0.78) {
       driven = true;
       stage.classList.add('driven');
-      setTimeout(function () { arrived = true; ground.classList.add('on'); startAir(); motionReq(); }, 1050);
+      setTimeout(function () { arrived = true; ground.classList.add('on'); startAir(); if (dial) dial.intro(); motionReq(); }, 1050);
     }
     if (!arrived) return;
-    var r = pin.getBoundingClientRect();
-    var start = vh * 0.85;
-    var p = clamp((start - r.top) / (start - pinTop + pinDist), 0, 1);
-    if (p > 0.55) cos[0].classList.add('on');
-    if (p > 0.7) cos[1].classList.add('on');
-    if (p > 0.85) cos[2].classList.add('on');
+    // p: 0 when the stage pins (fully on screen), 1 when it lets go
+    var p = clamp((pinTop - pin.getBoundingClientRect().top) / pinDist, 0, 1);
+    if (dial) dial.set(0.45 + 0.55 * clamp(p / 0.4, 0, 1));
+    if (p > 0.5) cos[0].classList.add('on');
+    if (p > 0.62) cos[1].classList.add('on');
+    if (p > 0.74) cos[2].classList.add('on');
+  }
+
+  // The instrument over the car (like animejs.com: one object that changes as you scroll), built with anime.js v3.
+  // Scroll builds it: the arch draws, the ticks stagger in, the needle sweeps to the real top speed (80 km/h).
+  // Then the ticks light in real time, once, over the real best lap (1.371 s) while the timer counts.
+  // It only ever moves forward. Without anime.js, JS, motion or sticky support it simply shows complete.
+  var dial = null;
+  var DCX = 369.5, DCY = 279, DR = 420;
+  function dialPt(v, r) { var t = Math.PI * (1 - v / 100); return [DCX + r * Math.cos(t), DCY - r * Math.sin(t)]; }
+  function dialArc(v1) {
+    var a = dialPt(0, DR), b = dialPt(v1, DR);
+    return 'M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + ' A' + DR + ' ' + DR + ' 0 0 1 ' + b[0].toFixed(1) + ' ' + b[1].toFixed(1);
+  }
+  function makeDial(svg) {
+    var A = window.anime;
+    var arch = svg.querySelector('.d-arch'), fill = svg.querySelector('.d-fill'), needle = svg.querySelector('.d-needle');
+    var ticks = svg.querySelectorAll('.d-ticks line');
+    var labs = stage.querySelectorAll('.dl'), lapBox = stage.querySelector('.d-lap'), lapT = lapBox.querySelector('.d-t');
+    var st = { arch: 0, v: 0 }, lap = { t: 0 }, lapDone = false;
+    var lapG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    lapG.setAttribute('class', 'd-lap-g');
+    each(ticks, function (t) { var c = t.cloneNode(false); c.removeAttribute('class'); c.style.opacity = 0; lapG.appendChild(c); });
+    svg.appendChild(lapG);
+    function render() {
+      arch.setAttribute('d', st.arch > 0.002 ? dialArc(st.arch * 100) : 'M0 0');
+      fill.setAttribute('d', st.v > 0.05 ? dialArc(st.v) : 'M0 0');
+      var n0 = dialPt(st.v, DR - 30), n1 = dialPt(st.v, DR + 4);
+      needle.setAttribute('x1', n0[0].toFixed(1)); needle.setAttribute('y1', n0[1].toFixed(1));
+      needle.setAttribute('x2', n1[0].toFixed(1)); needle.setAttribute('y2', n1[1].toFixed(1));
+      needle.style.opacity = st.v > 0.05 ? 1 : 0;
+      // only the label the needle has most recently passed is lit, so it ends on 80 alone
+      each(labs, function (l) { var v = +l.getAttribute('data-v'); l.classList.toggle('lit', st.v >= v - 0.25 && st.v < v + 19.75); });
+    }
+    each(ticks, function (t) { t.style.opacity = 0; });
+    each(labs, function (l) { l.style.opacity = 0; });
+    lapBox.style.opacity = 0;
+    lapT.textContent = '0.000';
+    render();
+    var tl = A.timeline({ autoplay: false, easing: 'linear', update: render });
+    tl.add({ targets: st, arch: [0, 1], duration: 320, easing: 'easeInOutSine' }, 0)
+      .add({ targets: ticks, opacity: [0, 1], duration: 90, delay: A.stagger(4.4) }, 40)
+      .add({ targets: labs, opacity: [0, 1], duration: 140, delay: A.stagger(40) }, 260)
+      .add({ targets: st, v: [0, 80], duration: 420, easing: 'easeInOutCubic' }, 480)
+      .add({ targets: lapBox, opacity: [0, 1], duration: 120 }, 880);
+    function runLap() {
+      lapDone = true;
+      lapBox.classList.add('run');
+      A.timeline({ easing: 'linear' })
+        .add({ targets: lapG.childNodes, opacity: [{ value: 1, duration: 30 }, { value: 0, duration: 520, easing: 'easeOutQuad' }], delay: A.stagger(1371 / 50) }, 0)
+        .add({ targets: lap, t: [0, 1.371], duration: 1371,
+          update: function () { lapT.textContent = lap.t.toFixed(3); },
+          complete: function () { lapT.textContent = '1.371'; lapBox.classList.remove('run'); } }, 0);
+    }
+    // Scroll sets a target; the dial eases toward it and never goes back.
+    var qT = 0, qC = 0, running = false, dur = tl.duration;
+    function step() {
+      qC += (qT - qC) * 0.14;
+      if (qT - qC < 0.001) qC = qT;
+      tl.seek(qC * dur);
+      if (qC >= 0.999 && !lapDone) runLap();
+      if (qC < qT) window.requestAnimationFrame(step); else running = false;
+    }
+    return {
+      // the car has arrived: the arch and ticks draw in by themselves (about a second)
+      intro: function () {
+        var io = { q: qC };
+        A({ targets: io, q: 0.45, duration: 1100, easing: 'easeInOutSine', update: function () {
+          if (io.q <= qC) return;
+          qC = io.q; if (qT < qC) qT = qC;
+          tl.seek(qC * dur);
+        } });
+      },
+      // scrolling sweeps the needle to 80, then the lap runs
+      set: function (q) {
+        if (q <= qT) return;
+        qT = q;
+        if (!running) { running = true; window.requestAnimationFrame(step); }
+      }
+    };
   }
   if (pinOn) {
     stage.classList.remove('reveal');
@@ -350,6 +429,8 @@
     figEl = stage.querySelector('.car-figure');
     cos = stage.querySelectorAll('.co');
     ground = stage.querySelector('.bp-ground');
+    var dialSvg = stage.querySelector('.dial');
+    if (dialSvg && window.anime && window.anime.timeline) dial = makeDial(dialSvg);
     var pinImg = stage.querySelector('img');
     if (pinImg && !pinImg.complete) pinImg.addEventListener('load', function () { sizePin(); motionFrame(); });
     lastW = window.innerWidth;

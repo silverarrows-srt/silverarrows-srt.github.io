@@ -136,7 +136,7 @@ When something changes (a decision, a status, a filled-in detail), update this f
   - the page lifts away to reveal the footer (only when the footer fits the screen)
 - Rules kept: everything shows at once under reduced motion, without JS and in print. Old iOS (no IntersectionObserver or sticky) gets the static page.
 - Skipped on purpose: start-light preloader (makes people wait, F1 cue), squircles, AI video, confetti, cursor effects, liquid metal, CRT, glows, 8-bit look, cover flow, stacking cards, pinned horizontal scroll (judders on iOS 12), turntable crossfade, middle truncation.
-- CSS/JS links carry `?v=8` (og image `?v=7`). Bump it on every change so phones do not show the old file.
+- CSS/JS links carry `?v=9` (og image `?v=7`). Bump it on every change so phones do not show the old file.
 
 ## Next round (planned 17 Dec 2026, waiting for the user's picks)
 - Step 1 DONE (17 Dec): the cars drove in from the left while their noses point left, so they looked like they reversed. Both now arrive from the right, once, and nothing runs backwards on scroll up. Wind-tunnel airflow lines (traced from the car's outline with Python, animated with SVG/JS) sit behind the side-view car; pulses run nose to tail, paused off screen; static under reduced motion/no-JS, hidden in print. `.car-stage` clips its content.
@@ -148,11 +148,12 @@ When something changes (a decision, a status, a filled-in detail), update this f
 - Testing: add WebKit (Safari engine) and Firefox to the Playwright tests; emulate iPhone, iPad, Mac Safari, Windows Chrome/Edge/Firefox, Android. Real devices: the user checks.
 - Credits are tight: one task per block, preview link after each.
 
-## Council v7 (18 Dec 2026, user's new resources; PROPOSED, waiting for the user's yes)
+## Council v7 (18 Dec 2026, user's new resources; step 1 approved and built)
 - Downloaded (scratchpad only, not in the repo): anime.js v5.1, react-bits, motion-primitives, watermelon-platform, ECharts, awesome-design-md, img2threejs, chrome-devtools-mcp, Republish fonts.
 - Skills in `.claude/skills/`: ux-principles (user's own), web-design-guidelines (Vercel, MIT), make-interfaces-feel-better (Watermelon, MIT). impeccable is already an org plugin. img2threejs and the Chrome DevTools MCP are installed for the session only.
 - Verdict:
   - Car "like animejs.com" = one pinned car as the instrument: gauge rings and tick marks for the real specs, synced to scroll. Use anime.js v3 (ES5, about 7 KB gzip) for it. v5 does not parse on iOS 12–13.3.
+  - Step 1 BUILT (18 Dec): `js/vendor/anime.min.js` (v3.2.2, MIT). A speed dial (arch, 51 ticks, labels 20 to 80) sits over the pinned side-view car with a ghost "SA-X" inside it. On scroll the needle sweeps to the real 80 km/h, then the ticks light round the arch in the real 1.371 s while the "Best lap" timer counts. Monotonic (never runs back). Static end state under reduced motion, no-JS, old iOS and print hides it. Dial colour: copper by default; `data-accent="space"` on `<html>` gives space-age silver. User picks.
   - Keep Archivo. Necto Mono (Collletttivo, OFL, credit needed) is optional for labels only, shown in the preview.
   - Micro-interactions: yes to the send button turning into a progress bar (5 of 5) and to the magnetic "Sponsor us" (pointer devices only, 6px). The origin-aware menu is the chairman's call. The dot-matrix hero car reveal comes only after a sharper render. No sliding pill, no photo shimmer.
   - Inspiration used: era-residence (magazine spacing) and terminal-industries (trailer-paced hero). All 3D, WebGL, cloth and cursor sites are skipped.
