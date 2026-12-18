@@ -604,7 +604,7 @@
   function loadCad() {
     if (!window.anime || !window.XMLHttpRequest) return;
     var x = new XMLHttpRequest();
-    x.open('GET', 'images/sa-x-lines.svg?v=17');
+    x.open('GET', 'images/sa-x-lines.svg?v=18');
     x.onload = function () { if (x.status === 200) buildCad(x.responseText); };
     x.send();
   }
@@ -691,6 +691,38 @@
       window.requestAnimationFrame(updGal);
     }, { passive: true });
     updGal();
+  }
+
+  // Magnetic "Sponsor us": on laptops and desktops the button leans toward the cursor when it comes close,
+  // at most 6px, and settles back when it leaves. Off on touch screens and under reduced motion.
+  var mags = document.querySelectorAll('.mag');
+  if (mags.length && !reduceMotion && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    var mx = 0, my = 0, mTick = false, R = 28, MAX = 6;
+    function magFrame() {
+      mTick = false;
+      each(mags, function (el) {
+        var r = el.getBoundingClientRect();
+        var hw = r.width / 2 + R, hh = r.height / 2 + R;
+        var dx = mx - (r.left + r.width / 2), dy = my - (r.top + r.height / 2);
+        var tx = 0, ty = 0, near = r.width > 0 && Math.abs(dx) < hw && Math.abs(dy) < hh;
+        if (near) {
+          tx = dx / hw * MAX; ty = dy / hh * MAX * 0.6;
+          var d = Math.sqrt(tx * tx + ty * ty);
+          if (d > MAX) { tx = tx / d * MAX; ty = ty / d * MAX; }
+        }
+        var v = tx.toFixed(1) + 'px|' + ty.toFixed(1) + 'px';
+        if (el._mag === v) return;
+        el._mag = v;
+        el.classList.toggle('near', near);
+        el.style.setProperty('--mx', tx.toFixed(1) + 'px');
+        el.style.setProperty('--my', ty.toFixed(1) + 'px');
+      });
+    }
+    document.addEventListener('mousemove', function (e) {
+      mx = e.clientX; my = e.clientY;
+      if (!mTick) { mTick = true; window.requestAnimationFrame(magFrame); }
+    }, { passive: true });
+    document.addEventListener('mouseleave', function () { mx = my = -9999; magFrame(); });
   }
 
   // Footer: the page lifts away to show it, but only when the whole footer fits on the screen.

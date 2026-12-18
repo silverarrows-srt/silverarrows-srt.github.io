@@ -132,6 +132,11 @@ button { font: inherit; color: inherit; }
   .btn { background-repeat: no-repeat; background-size: 204% 100%; background-position: 100% 0;
          transition: background-position 250ms var(--ease-std), color 250ms var(--ease-std), border-color 250ms var(--ease-std), transform 120ms var(--ease-out); }
   .btn:hover { background-position: 0 0; }
+  /* "Sponsor us" leans up to 6px toward the cursor (main.js sets --mx/--my; laptops and desktops only) */
+  .mag { -webkit-transform: translate(var(--mx, 0px), var(--my, 0px)); transform: translate(var(--mx, 0px), var(--my, 0px));
+         transition: background-position 250ms var(--ease-std), color 250ms var(--ease-std), border-color 250ms var(--ease-std), transform 350ms var(--ease-out); }
+  .mag.near { transition: background-position 250ms var(--ease-std), color 250ms var(--ease-std), border-color 250ms var(--ease-std), transform 120ms var(--ease-out); }
+  .mag:active { -webkit-transform: translate(var(--mx, 0px), var(--my, 0px)) scale(0.97); transform: translate(var(--mx, 0px), var(--my, 0px)) scale(0.97); }
   .btn:hover .ic { transform: translateX(4px); }
   .btn-light { background-image: linear-gradient(90deg, #c9ccd1 50%, #fff 50%); }
   .btn-dark { background-image: linear-gradient(90deg, #2e3034 50%, #000 50%); }

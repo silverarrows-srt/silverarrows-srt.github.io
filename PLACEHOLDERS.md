@@ -39,3 +39,8 @@ Ask the team captain these questions, then send the answers to Claude.
 - [ ] Test on a real iPhone and a real Android phone after it goes live.
 
 - Car mechanics for the drawing: does the SA-X have tether-line guides (eyelets) and wheel bearings? Where are they? The drawing shows only parts we know (wheels, front axle, hubs, CO2 cartridge).
+- **Race number (urgent, 18 Dec).** The team's new track photos and the renders show **7** on the nose. The site and `llms.txt` say **1** (from the user, 4 Dec). Which is right? If 7, change it in `index.html`, `llms.txt` and `CLAUDE.md`.
+- **Real photos (sent 18 Dec, not on the site yet).** Can we use them? Please send the original files (not WhatsApp/Instagram copies). Track photos show another team's car (#02) and the official STEM Racing banner: OK to use cropped? Who took them? The jersey picture is a mockup: is the jersey printed yet?
+- **CAD exports.** Can bringCAD export the SA-X from CAD: side, top and front 3/4 renders at 3000 px or wider on a transparent background with the right number, and a side line drawing (SVG or DXF)?
+- **Car length.** How long is the SA-X in mm? (Only 64 g is confirmed.)
+- **TR Colossum Motorsport** logo is not visible on the car in the photos. Is it on the car somewhere?
