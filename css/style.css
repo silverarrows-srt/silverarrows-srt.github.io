@@ -803,8 +803,25 @@ button { font: inherit; color: inherit; }
 /* Assembly axes: dash-dot centre lines each part slides along; they fade as the car comes together */
 .cad-ax { opacity: 0; }
 .cad-ax path { stroke-width: 0.9; stroke-opacity: 0.5; stroke-dasharray: 10 4 2 4; stroke-linecap: butt; }
-@media (min-width: 640px) { .cad-p .s { stroke-width: 1.6; } .cad-p .m { stroke-width: 1.05; } .cad-p .d { stroke-width: 0.75; } .cad-ax path { stroke-width: 0.7; } }
-@media (min-width: 1024px) { .cad-p .s { stroke-width: 1.25; } .cad-p .m { stroke-width: 0.8; } .cad-p .d { stroke-width: 0.5; } .cad-ax path { stroke-width: 0.55; } }
+/* Centre lines through the wheels and the cartridge (drafting convention, dash-dot) */
+.cad-p .c { stroke-width: 0.9; stroke-opacity: 0.45; stroke-dasharray: 12 3 2 3; stroke-linecap: butt; opacity: 0; }
+/* Labels, like the animejs.com engine: real part names, elbow leader lines, a square on each part */
+.cad .tag { fill: var(--paper); stroke: var(--text-light-bg); stroke-width: 1; opacity: 0; }
+.cad .tag.home { fill: var(--text-light-bg); }
+.cad .lead { fill: none; stroke: var(--grey-2); stroke-width: 0.6; }
+.cad .lab { fill: var(--text-light-bg); font-size: 8.5px; font-weight: 600; font-stretch: 112%; letter-spacing: 0.14em; opacity: 0; }
+.cad .lab-n { fill: var(--grey-2); font-weight: 500; }
+.cad:not(.wide) .lead, .cad:not(.wide) .lab { display: none; }
+/* Phones: one caption under the car names the part that is moving */
+.cad-cap {
+  position: absolute; left: 0; top: 100%; margin-top: 14px; font-size: 11px; font-weight: 600; font-stretch: 112%;
+  letter-spacing: 0.14em; text-transform: uppercase; white-space: pre; color: var(--text-light-bg); opacity: 0;
+  pointer-events: none; -webkit-transition: opacity 200ms var(--ease-std); transition: opacity 200ms var(--ease-std);
+}
+/* The grey copy of the render: the car fills in grey, then the colour copy fades in over it */
+.car-figure .grey { position: absolute; top: 0; left: 0; width: 100%; opacity: 0; }
+@media (min-width: 640px) { .cad-p .s { stroke-width: 1.6; } .cad-p .m { stroke-width: 1.05; } .cad-p .d { stroke-width: 0.75; } .cad-ax path { stroke-width: 0.7; } .cad-p .c { stroke-width: 0.7; } }
+@media (min-width: 1024px) { .cad-p .s { stroke-width: 1.25; } .cad-p .m { stroke-width: 0.8; } .cad-p .d { stroke-width: 0.5; } .cad-ax path { stroke-width: 0.55; } .cad-p .c { stroke-width: 0.5; } .cad .lead { stroke-width: 0.5; } }
 
 /* Season: a line fills down the timeline as you scroll; the race at the end inverts when it arrives */
 .timeline { position: relative; }
@@ -908,7 +925,7 @@ button { font: inherit; color: inherit; }
   .car-stage { position: static !important; }
   .car-figure, .car-stage picture { -webkit-transform: none !important; transform: none !important; }
   .car-stage { overflow: visible !important; }
-  .air, .cad-w { display: none !important; }
+  .air, .cad-w, .cad-cap, .car-figure .grey { display: none !important; }
   .car-stage picture { opacity: 1 !important; -webkit-filter: none !important; filter: none !important; }
   .js .bp .co.on .co-t { opacity: 1 !important; }
   .reveal-foot .footer { position: static !important; }

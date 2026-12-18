@@ -37,3 +37,5 @@ Ask the team captain these questions, then send the answers to Claude.
 - [x] Privacy and terms pages.
 - [x] Custom 404 page.
 - [ ] Test on a real iPhone and a real Android phone after it goes live.
+
+- Car mechanics for the drawing: does the SA-X have tether-line guides (eyelets) and wheel bearings? Where are they? The drawing shows only parts we know (wheels, front axle, hubs, CO2 cartridge).

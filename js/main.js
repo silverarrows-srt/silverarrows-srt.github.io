@@ -391,29 +391,94 @@
     cw.className = 'cad-w';
     cw.appendChild(svg);
     figEl.insertBefore(cw, pic.nextSibling);
+    // A grey copy of the render sits under it: the car fills in grey first, then the colour copy fades in over it
+    var grey = pic.cloneNode(true), gImg = grey.querySelector('img'), gSrc = grey.querySelector('source');
+    grey.className = 'grey';
+    if (gSrc) gSrc.setAttribute('srcset', 'images/sa-x-side-grey.webp');
+    gImg.setAttribute('src', 'images/sa-x-side-grey.png');
+    gImg.setAttribute('alt', '');
+    gImg.removeAttribute('loading');
+    grey.setAttribute('aria-hidden', 'true');
+    figEl.insertBefore(grey, pic);
     var sil = svg.querySelectorAll('.cad-p .s'), lines = svg.querySelectorAll('.cad-p .m'),
-      fine = svg.querySelectorAll('.cad-p .d');
+      fine = svg.querySelectorAll('.cad-p .d'), cls = svg.querySelectorAll('.cad-p .c');
     var fill = svg.querySelector('.cad-fill'), axG = svg.querySelector('.cad-ax'), axes = [];
     var parts = svg.querySelectorAll('.cad-p');
-    // Exploded view: everything but the fill sits in one group that grows from 80% as the parts come home
-    var NS = 'http://www.w3.org/2000/svg', all = document.createElementNS(NS, 'g');
+    // Exploded view: the parts sit in one group that grows from 80% as they come home; the labels stay put
+    var NS = 'http://www.w3.org/2000/svg', all = document.createElementNS(NS, 'g'), labG = document.createElementNS(NS, 'g');
     svg.insertBefore(all, axG);
     all.appendChild(axG);
     each(parts, function (g) { all.appendChild(g); });
-    var c = { drawn: false, dT: 0, dC: 0, aC: 0, kx: 1 };
-    // Assembly axes: a dash-dot centre line along each part's path, a little past both ends
+    labG.setAttribute('class', 'cad-lab');
+    svg.appendChild(labG);
+    var c = { drawn: false, dT: 0, dC: 0, aC: 0, kx: 1, sc: 0.8, wide: true, lab: { v: 0 } };
     function dxOf(g) { return g.getAttribute('data-dx') * c.kx; }
+    function el(tag, cl, parent) {
+      var e = document.createElementNS(NS, tag);
+      if (cl) e.setAttribute('class', cl);
+      parent.appendChild(e);
+      return e;
+    }
+    // Assembly axes: a dash-dot centre line along each part's path, a little past both ends
     each(parts, function (g, i) {
-      var a = g.getAttribute('data-ax');
-      if (!a) return;
-      var l = document.createElementNS(NS, 'path');
+      if (!g.getAttribute('data-ax')) return;
+      var l = el('path', '', axG);
       l.setAttribute('data-i', i);
-      axG.appendChild(l);
       axes.push(l);
     });
+    // Labels, like the animejs.com engine: a stack top right, above the car, with elbow leader lines down to a small
+    // square on each part (hollow while it is apart, filled once home). Phones get one caption under the car instead.
+    var labs = [];
+    each(parts, function (g) {
+      var lp = g.getAttribute('data-lp').split(' ');
+      var L = { g: g, n: g.getAttribute('data-n'), name: g.getAttribute('data-name'), x: +lp[0], y: +lp[1], k: 1 };
+      L.tag = el('rect', 'tag', g);
+      L.line = el('path', 'lead', labG);
+      L.text = el('text', 'lab', labG);
+      el('tspan', 'lab-n', L.text).appendChild(document.createTextNode(L.n + ' '));
+      L.text.appendChild(document.createTextNode(L.name.toUpperCase()));
+      L.text.setAttribute('text-anchor', 'end');
+      labs.push(L);
+    });
+    var cap = document.createElement('span');
+    cap.className = 'cad-cap';
+    cap.setAttribute('aria-hidden', 'true');
+    figEl.appendChild(cap);
+    var capText = '';
+    // Where a part's label point is on screen (SVG units), with its slide and the group's scale
+    function pt(L) {
+      var x = L.x + dxOf(L.g) * L.k, y = L.y + L.g.getAttribute('data-dy') * L.k;
+      return [369.5 + (x - 369.5) * c.sc, 137 + (y - 137) * c.sc];
+    }
+    function drawLabs() {
+      var v = c.lab.v;
+      each(labs, function (L) {
+        L.tag.style.opacity = clamp(v * 2, 0, 1).toFixed(3);
+        L.tag.setAttribute('class', L.k > 0 ? 'tag' : 'tag home');
+        if (!c.wide) return;
+        // Horizontal from the label, then 45 degrees down to the part
+        var a = pt(L), sx = L.sx, ex = Math.min(a[0] + (a[1] - L.ly), sx);
+        var P = [[sx, L.ly], [ex, L.ly], a], seg = [], tot = 0, i;
+        for (i = 1; i < 3; i++) { seg.push(Math.sqrt(Math.pow(P[i][0] - P[i - 1][0], 2) + Math.pow(P[i][1] - P[i - 1][1], 2))); tot += seg[i - 1]; }
+        var left = tot * v, d = 'M' + P[0][0].toFixed(1) + ' ' + P[0][1].toFixed(1);
+        for (i = 1; i < 3 && left > 0; i++) {
+          var t = Math.min(1, left / (seg[i - 1] || 1));
+          d += 'L' + (P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t).toFixed(1) + ' ' + (P[i - 1][1] + (P[i][1] - P[i - 1][1]) * t).toFixed(1);
+          left -= seg[i - 1];
+        }
+        L.line.setAttribute('d', v > 0 ? d : '');
+        L.text.style.opacity = clamp(v * 2 - 0.3, 0, 1).toFixed(3);
+      });
+    }
     c.size = function () {
-      // When the car fills the width (phones, tablets) the parts spread less sideways, so the front wing stays on screen
-      c.kx = figEl.offsetWidth > stage.offsetWidth * 0.8 ? 0.55 : 1;
+      // When the car fills the width (phones, tablets) the parts spread less sideways, so the front wing stays on screen;
+      // the label columns need room each side of the car, about 150 SVG units
+      var fw = figEl.offsetWidth, sw = stage.offsetWidth, u = 739 / fw;
+      c.kx = fw > sw * 0.8 ? 0.55 : 1;
+      // The stack needs the car to be big enough and room above it (the stage's top padding)
+      var room = parseFloat(window.getComputedStyle(stage).paddingTop) || 0;
+      c.wide = fw >= 700 && room >= 6 * 15 + 40;
+      svg.setAttribute('class', c.wide ? 'cad wide' : 'cad');
       each(axes, function (l) {
         var g = parts[l.getAttribute('data-i')], a = g.getAttribute('data-ax').split(' ');
         var x = +a[0], y = +a[1], dx = dxOf(g), dy = +g.getAttribute('data-dy');
@@ -421,36 +486,70 @@
         l.setAttribute('d', 'M' + (x - ux).toFixed(1) + ' ' + (y - uy).toFixed(1) + 'L' + (x + dx + ux).toFixed(1) + ' ' +
           (y + dy + uy).toFixed(1));
       });
+      var ts = c.wide ? 6 : 11;
+      each(labs, function (L) {
+        L.tag.setAttribute('x', L.x - ts / 2); L.tag.setAttribute('y', L.y - ts / 2);
+        L.tag.setAttribute('width', ts); L.tag.setAttribute('height', ts);
+      });
+      // Text stays 11px on screen. The stack sits right-aligned to the stage edge, ending 18px above the car.
+      // Leaders do not cross if the labels go top to bottom in the order of x + y of their parts (exploded).
+      var xr = 739 + ((sw - fw) / 2 - 2) * u, gap = 15 * u;
+      each(labs, function (L) {
+        L.text.style.fontSize = (11 * u).toFixed(2) + 'px';
+        var k = L.k, sc = c.sc; L.k = 1; c.sc = 0.8; var e = pt(L); L.k = k; c.sc = sc;
+        L.ord = e[0] + e[1];
+      });
+      var stack = labs.slice().sort(function (p, q) { return p.ord - q.ord; });
+      each(stack, function (L, i) {
+        L.ly = -18 * u - (stack.length - 1 - i) * gap;
+        L.text.setAttribute('x', xr);
+        L.text.setAttribute('y', L.ly + 3.8 * u);
+        var tw = 0;
+        try { tw = L.text.getComputedTextLength(); } catch (e) {}
+        L.sx = xr - tw - 8 * u;
+      });
       c.asm(c.aC);
     };
     function smooth(t) { return t * t * (3 - 2 * t); }
     // Order (data-st in the SVG): chassis and sidepod first, then the wheels, then the wings, the CO2 cartridge last
     function stOf(g) { return parseFloat(g.getAttribute('data-st')) || 0; }
     c.asm = function (a) {
-      each(parts, function (g, i) {
-        var k = 1 - smooth(clamp((a - stOf(g)) / 0.7, 0, 1));
-        g.setAttribute('transform', k ? 'translate(' + (dxOf(g) * k).toFixed(2) + ' ' +
-          (g.getAttribute('data-dy') * k).toFixed(2) + ')' : '');
+      var moving = null;
+      each(labs, function (L) {
+        var g = L.g, t = clamp((a - stOf(g)) / 0.7, 0, 1);
+        L.k = 1 - smooth(t);
+        if (t > 0 && t < 1 && (!moving || stOf(g) >= stOf(moving.g))) moving = L;
+        g.setAttribute('transform', L.k ? 'translate(' + (dxOf(g) * L.k).toFixed(2) + ' ' +
+          (g.getAttribute('data-dy') * L.k).toFixed(2) + ')' : '');
       });
-      var s = 0.8 + 0.2 * smooth(a);
-      all.setAttribute('transform', a < 1 ? 'translate(369.5 137) scale(' + s.toFixed(4) + ') translate(-369.5 -137)' : '');
+      c.sc = 0.8 + 0.2 * smooth(a);
+      all.setAttribute('transform', a < 1 ? 'translate(369.5 137) scale(' + c.sc.toFixed(4) + ') translate(-369.5 -137)' : '');
       each(axes, function (l) {
         l.style.opacity = (1 - smooth(clamp((a - stOf(parts[l.getAttribute('data-i')])) / 0.5, 0, 1))).toFixed(3);
       });
       fill.style.opacity = a >= 1 ? '1' : '0';
+      // Phones: one caption under the car names the part that is moving now
+      var txt = moving ? moving.n + ' / 07  ' + moving.name : (a <= 0 ? labs.length + ' parts' : '');
+      if (txt !== capText) { capText = txt; cap.textContent = txt; }
+      cap.style.opacity = !c.wide && txt && c.lab.v > 0 ? '1' : '0';
+      drawLabs();
     };
     c.size();
     // Then the render fills in under the lines in grey, its colour comes up, and the lines fade away
     c.dev = function (d) {
       var tone = smooth(clamp(d / 0.45, 0, 1)), col = smooth(clamp((d - 0.35) / 0.5, 0, 1));
       var ink = 1 - smooth(clamp((d - 0.6) / 0.4, 0, 1));
-      var f = col < 1 ? 'grayscale(' + (1 - col).toFixed(3) + ')' : '';
-      pic.style.opacity = tone < 1 ? tone.toFixed(3) : '';
-      pic.style.webkitFilter = pic.style.filter = f;
+      grey.style.opacity = tone.toFixed(3);
+      grey.style.display = col < 1 ? '' : 'none';
+      pic.style.opacity = col < 1 ? col.toFixed(3) : '';
       cw.style.opacity = ink.toFixed(3);
-      // The drawing's paper fill (it hides what is behind the lines) clears as the render comes in
-      if (d > 0) fill.style.opacity = (1 - tone).toFixed(3);
       cw.style.visibility = ink > 0 ? '' : 'hidden';
+      // The drawing's paper fill (it hides what is behind the lines) clears as the render comes in
+      if (d > 0) {
+        fill.style.opacity = labG.style.opacity = (1 - tone).toFixed(3);
+        cap.style.opacity = '0';
+        each(labs, function (L) { L.tag.style.opacity = (1 - tone).toFixed(3); });
+      }
     };
     c.dev(0);
     function markX(l) {
@@ -461,18 +560,22 @@
     each(sil, markX);
     each(lines, markX);
     each(fine, markX);
-    // Like a technical drawing being made: outline first, then the main parts, then the hairline detail
+    // Like a technical drawing being made: outline first, then the main parts, the hairline detail, then the labels
     function byX(base, span) {
-      return function (el) { return base + parseFloat(el.getAttribute('data-x')) / 739 * span; };
+      return function (e) { return base + parseFloat(e.getAttribute('data-x')) / 739 * span; };
     }
-    c.draw = A.timeline({ autoplay: false, complete: function () { c.drawn = true; motionReq(); } })
+    var guides = [axG];
+    each(cls, function (l) { guides.push(l); });
+    c.draw = A.timeline({ autoplay: false, update: function () { c.asm(c.aC); },
+      complete: function () { c.drawn = true; motionReq(); } })
       .add({ targets: sil, strokeDashoffset: [A.setDashoffset, 0], duration: 1100, easing: 'easeInOutSine',
         delay: byX(0, 600) }, 0)
       .add({ targets: lines, strokeDashoffset: [A.setDashoffset, 0], duration: 600, easing: 'easeOutSine',
         delay: byX(250, 1100) }, 0)
       .add({ targets: fine, strokeDashoffset: [A.setDashoffset, 0], duration: 500, easing: 'easeOutSine',
         delay: byX(650, 1100) }, 0)
-      .add({ targets: axG, opacity: [0, 1], duration: 700, easing: 'linear' }, 900);
+      .add({ targets: guides, opacity: [0, 1], duration: 700, easing: 'linear' }, 900)
+      .add({ targets: c.lab, v: [0, 1], duration: 1000, easing: 'easeInOutSine' }, 1300);
     c.draw.seek(0);
     stage.classList.add('cad-on');
     cad = c;
@@ -481,7 +584,7 @@
   function loadCad() {
     if (!window.anime || !window.XMLHttpRequest) return;
     var x = new XMLHttpRequest();
-    x.open('GET', 'images/sa-x-lines.svg?v=14');
+    x.open('GET', 'images/sa-x-lines.svg?v=15');
     x.onload = function () { if (x.status === 200) buildCad(x.responseText); };
     x.send();
   }

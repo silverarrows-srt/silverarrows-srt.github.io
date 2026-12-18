@@ -146,14 +146,26 @@ for cls, ds in (('s', [cr(up), cr(lo)]), ('m', L), ('d', D)):
             groups[name] += [(cls, P) for P in pieces(ln.intersection(r)) if LineString(P).length > 2]
         groups['body'] += [(cls, P) for P in pieces(ln.difference(taken)) if LineString(P).length > 2]
 groups['co2'] += [(c, sample(d)) for c, d in CO2]
+# Labels (real part names only) and the point each leader line ends on
+LABEL = {'body': ('01', 'Chassis', (300, 118)), 'pod': ('02', 'Sidepod', (470, 236)),
+         'fwheel': ('03', 'Front wheels', (201, 208)), 'rwheel': ('04', 'Rear wheels', (580, 187)),
+         'fwing': ('05', 'Front wing', (70, 214)), 'rwing': ('06', 'Rear wing', (624, 30)),
+         'co2': ('07', 'CO2 cartridge', (726, 101.5))}
+# Drafting centre lines (dash-dot): through each wheel centre and along the cartridge axis
+CL = {'fwheel': [poly([(141, 208), (261, 208)]), poly([(201, 148), (201, 268)])],
+      'rwheel': [poly([(520, 187), (640, 187)]), poly([(580, 127), (580, 247)])],
+      'co2': [poly([(584, 101.5), (742, 101.5)])]}
 body = []
 for name, r, off, anc, st in [('body', None, (0, 0), None, 0)] + regs:
     items = sorted(groups[name], key=lambda it: ('smd'.index(it[0]), min(x for x, _ in it[1])))
     ps = ''.join('<path class="%s" d="%s"/>' % (c, out(P)) for c, P in items if out(P))
+    ps += ''.join('<path class="c" d="%s"/>' % d for d in CL.get(name, []))
+    n, nm, lp = LABEL[name]
     # data-ax: where the part's assembly axis (a dash-dot centre line, drawn by main.js) runs through
     ax = ' data-ax="%s %s"' % (f(anc[0]), f(anc[1])) if anc else ''
     # data-st: when the part starts to move home (0 to 1 of the assembly); the cartridge goes in last
-    body.append('<g class="cad-p" data-dx="%s" data-dy="%s" data-st="%s"%s>%s</g>' % (f(off[0]), f(off[1]), st, ax, ps))
+    body.append('<g class="cad-p" data-dx="%s" data-dy="%s" data-st="%s"%s data-n="%s" data-name="%s" data-lp="%s %s">%s</g>' % (
+        f(off[0]), f(off[1]), st, ax, n, nm, f(lp[0]), f(lp[1]), ps))
 svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 739 274">\n'
        '<!-- SA-X line drawing from images/sa-x-side.png (outline from its alpha edge, inside lines placed by hand, '
        'livery left out), cut into parts for the exploded view. Made by .claude/tools/car-lines/draw.py, put together by js/main.js. -->\n'
