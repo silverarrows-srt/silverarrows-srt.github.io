@@ -15,7 +15,7 @@ const yFor=q=>Math.round(g.pinDoc-g.pinTop+q*g.pinDist);
 const fh=await p.evaluate(()=>document.querySelector('.car-figure').offsetHeight);await p.evaluate(y=>scrollTo(0,y),Math.round(g.figDoc+fh-h*0.9));
 for (const t of [400,900,2200]){await p.waitForTimeout(t===400?400:(t===900?500:1300));
   await (await p.$('.car-stage')).screenshot({path:`${out}${w}-d${t}.png`});}
-for (const q of [0,0.12,0.24,0.36,0.46,0.6,0.75,0.97]){await p.evaluate(y=>scrollTo(0,y),yFor(q));await p.waitForTimeout(1300);
+for (const q of [0,0.12,0.24,0.36,0.46,0.56,0.64,0.72,0.97]){await p.evaluate(y=>scrollTo(0,y),yFor(q));await p.waitForTimeout(1300);
   await (await p.$('.car-stage')).screenshot({path:`${out}${w}-q${q}.png`});}
 console.log(w,'errors',errs);await ctx.close();}
 await b.close();})();

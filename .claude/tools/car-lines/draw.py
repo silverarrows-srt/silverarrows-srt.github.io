@@ -97,6 +97,15 @@ D += [poly([(628, 100), (689, 100)])]
 L += [poly([(588, 22), (617, 33), (659, 34)]), poly([(645, 50), (667, 72), (713, 69)])]
 D += [poly([(667, 72), (667, 97)])]
 
+# mechanics (real parts only: the car runs on a CO2 cartridge, so no gearbox): wheel hubs and the front axle,
+# seen through the body like an x-ray (detail weight)
+D += [arc(201, 208, 7, 7, -90, 270), arc(580, 187, 7, 7, -90, 270), arc(150, 178, 6, 6, -90, 270),
+      poly([(148.5, 180.6), (199.5, 210.6)]), poly([(151.5, 175.4), (202.5, 205.4)])]
+# CO2 cartridge, in its own part: the end that shows at the back of the car (main), the rest inside the body (detail)
+CO2 = [('m', poly([(690, 89), (724, 89)])), ('m', poly([(690, 114), (724, 114)])), ('m', arc(724, 101.5, 4, 12.5, -90, 90)),
+       ('d', poly([(600, 89), (690, 89)])), ('d', poly([(600, 114), (690, 114)])), ('d', arc(600, 101.5, 10, 12.5, 90, 270)),
+       ('d', arc(724, 101.5, 4, 12.5, 90, 270))]
+
 def bx(d):
     nums = [float(v) for v in __import__('re').findall(r'-?\d+\.?\d*', d)]
     return min(nums[0::2]) if nums else 0
@@ -108,11 +117,12 @@ from shapely.geometry import LineString, Polygon, Point
 from shapely.ops import unary_union
 from svgpathtools import parse_path
 PARTS = [
-    ('fwheel', unary_union([Point(201, 208).buffer(54), Point(150, 178).buffer(55)]), (-58, 84), (201, 208)),
-    ('rwheel', Point(580, 187).buffer(54), (58, 84), (580, 187)),
-    ('fwing', Polygon([(0, 150), (150, 150), (150, 274), (0, 274)]), (-118, 26), (80, 210)),
-    ('rwing', Polygon([(580, -5), (745, -5), (745, 97), (662, 97), (642, 58), (580, 42)]), (64, -62), (650, 45)),
-    ('pod', Polygon([(250, 140), (526, 140), (526, 250), (250, 250)]), (0, 96), (390, 200)),
+    ('co2', Polygon([(688, 84), (745, 84), (745, 120), (688, 120)]), (120, 0), (662, 101.5), 0.3),
+    ('fwheel', unary_union([Point(201, 208).buffer(54), Point(150, 178).buffer(55)]), (-58, 84), (201, 208), 0.12),
+    ('rwheel', Point(580, 187).buffer(54), (58, 84), (580, 187), 0.12),
+    ('fwing', Polygon([(0, 150), (150, 150), (150, 274), (0, 274)]), (-118, 26), (80, 210), 0.24),
+    ('rwing', Polygon([(580, -5), (745, -5), (745, 97), (662, 97), (642, 58), (580, 42)]), (64, -62), (650, 45), 0.24),
+    ('pod', Polygon([(250, 140), (526, 140), (526, 250), (250, 250)]), (0, 96), (390, 200), 0),
 ]
 def sample(d):
     P = parse_path(d); n = max(8, int(P.length() / 1.5))
@@ -125,23 +135,25 @@ def out(P):
     P = simp(np.array(P), 0.3)
     return poly(P) if len(P) > 1 else None
 taken, regs = None, []
-for name, reg, off, anc in PARTS:
-    regs.append((name, reg if taken is None else reg.difference(taken), off, anc))
+for name, reg, off, anc, st in PARTS:
+    regs.append((name, reg if taken is None else reg.difference(taken), off, anc, st))
     taken = reg if taken is None else taken.union(reg)
-groups = {n: [] for n, _, _, _ in regs}; groups['body'] = []
+groups = {r[0]: [] for r in regs}; groups['body'] = []
 for cls, ds in (('s', [cr(up), cr(lo)]), ('m', L), ('d', D)):
     for d in ds:
         ln = LineString(sample(d))
-        for name, r, _, _ in regs:
+        for name, r, _, _, _ in regs:
             groups[name] += [(cls, P) for P in pieces(ln.intersection(r)) if LineString(P).length > 2]
         groups['body'] += [(cls, P) for P in pieces(ln.difference(taken)) if LineString(P).length > 2]
+groups['co2'] += [(c, sample(d)) for c, d in CO2]
 body = []
-for name, r, off, anc in [('body', None, (0, 0), None)] + regs:
+for name, r, off, anc, st in [('body', None, (0, 0), None, 0)] + regs:
     items = sorted(groups[name], key=lambda it: ('smd'.index(it[0]), min(x for x, _ in it[1])))
     ps = ''.join('<path class="%s" d="%s"/>' % (c, out(P)) for c, P in items if out(P))
     # data-ax: where the part's assembly axis (a dash-dot centre line, drawn by main.js) runs through
     ax = ' data-ax="%s %s"' % (f(anc[0]), f(anc[1])) if anc else ''
-    body.append('<g class="cad-p" data-dx="%s" data-dy="%s"%s>%s</g>' % (f(off[0]), f(off[1]), ax, ps))
+    # data-st: when the part starts to move home (0 to 1 of the assembly); the cartridge goes in last
+    body.append('<g class="cad-p" data-dx="%s" data-dy="%s" data-st="%s"%s>%s</g>' % (f(off[0]), f(off[1]), st, ax, ps))
 svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 739 274">\n'
        '<!-- SA-X line drawing from images/sa-x-side.png (outline from its alpha edge, inside lines placed by hand, '
        'livery left out), cut into parts for the exploded view. Made by .claude/tools/car-lines/draw.py, put together by js/main.js. -->\n'
