@@ -200,6 +200,7 @@
         label.textContent = 'Sent';
         barTimer = setTimeout(function () {
           done.hidden = false;
+          done.focus(); // the panel covers the button: move focus to it so screen readers read it out
           bar.style.opacity = '0';
           barTimer = setTimeout(function () { barTo(0, 0); ready(); }, 220);
         }, 700);
@@ -604,7 +605,7 @@
   function loadCad() {
     if (!window.anime || !window.XMLHttpRequest) return;
     var x = new XMLHttpRequest();
-    x.open('GET', 'images/sa-x-lines.svg?v=18');
+    x.open('GET', 'images/sa-x-lines.svg?v=19');
     x.onload = function () { if (x.status === 200) buildCad(x.responseText); };
     x.send();
   }
@@ -700,8 +701,11 @@
     var mx = 0, my = 0, mTick = false, R = 28, MAX = 6;
     function magFrame() {
       mTick = false;
-      each(mags, function (el) {
-        var r = el.getBoundingClientRect();
+      // read every box first, then write, so the browser lays out once
+      var rs = [];
+      each(mags, function (el) { rs.push(el.getBoundingClientRect()); });
+      each(mags, function (el, i) {
+        var r = rs[i];
         var hw = r.width / 2 + R, hh = r.height / 2 + R;
         var dx = mx - (r.left + r.width / 2), dy = my - (r.top + r.height / 2);
         var tx = 0, ty = 0, near = r.width > 0 && Math.abs(dx) < hw && Math.abs(dy) < hh;
@@ -710,7 +714,7 @@
           var d = Math.sqrt(tx * tx + ty * ty);
           if (d > MAX) { tx = tx / d * MAX; ty = ty / d * MAX; }
         }
-        var v = tx.toFixed(1) + 'px|' + ty.toFixed(1) + 'px';
+        var v = tx.toFixed(1) + '|' + ty.toFixed(1);
         if (el._mag === v) return;
         el._mag = v;
         el.classList.toggle('near', near);

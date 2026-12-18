@@ -136,7 +136,7 @@ When something changes (a decision, a status, a filled-in detail), update this f
   - the page lifts away to reveal the footer (only when the footer fits the screen)
 - Rules kept: everything shows at once under reduced motion, without JS and in print. Old iOS (no IntersectionObserver or sticky) gets the static page.
 - Skipped on purpose: start-light preloader (makes people wait, F1 cue), squircles, AI video, confetti, cursor effects, liquid metal, CRT, glows, 8-bit look, cover flow, stacking cards, pinned horizontal scroll (judders on iOS 12), turntable crossfade, middle truncation.
-- CSS/JS links carry `?v=18` (og image `?v=7`; the car drawing `images/sa-x-lines.svg?v=18` in main.js). Bump it on every change so phones do not show the old file.
+- CSS/JS links carry `?v=19` (og image `?v=7`; the car drawing `images/sa-x-lines.svg?v=19` in main.js). Bump it on every change so phones do not show the old file.
 
 ## Next round (planned 17 Dec 2026, waiting for the user's picks)
 - Step 1 DONE (17 Dec): the cars drove in from the left while their noses point left, so they looked like they reversed. Both now arrive from the right, once, and nothing runs backwards on scroll up. Wind-tunnel airflow lines (traced from the car's outline with Python, animated with SVG/JS) sit behind the side-view car; pulses run nose to tail, paused off screen; static under reduced motion/no-JS, hidden in print. `.car-stage` clips its content.
@@ -169,6 +169,7 @@ When something changes (a decision, a status, a filled-in detail), update this f
   - Inspiration used: era-residence (magazine spacing) and terminal-industries (trailer-paced hero). All 3D, WebGL, cloth and cursor sites are skipped.
   - Not used: ECharts, img2threejs, DESIGN.md copies (they break our own identity), Republish and Death of Typography fonts.
   - Gate before merge: impeccable audit, web-design-guidelines, Lighthouse (DevTools MCP), WebKit and Firefox runs.
+    - 18 Dec: Lighthouse (npm, local) desktop 100/100/100/100, mobile 92/100/100/100 (left-over hints are gzip/caching, which GitHub Pages does). Partner logos now lossless WebP in `<picture>` (same pixels, about half the size). Web-design-guidelines review: the magnet reads all boxes before writing; the "Message sent" panel takes focus (tabindex -1) so screen readers read it. WebKit and Firefox: blocked, the network does not allow cdn.playwright.dev; the user checks on real devices. Impeccable audit: not run yet.
 
 ## UX rules applied (Nov 2026, from the user's pasted tips)
 - Dark sections use near-black `#0e0f10` and soft white `#f0f0f0`, not pure `#000`/`#fff`, so text does not glow. Cards are one step lighter.
