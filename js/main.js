@@ -321,8 +321,10 @@
     var vh = window.innerHeight, navH = nav.offsetHeight;
     var sh = stage.offsetHeight;
     pinTop = Math.max(navH + 8, Math.round(navH + (vh - navH - sh) / 2));
-    pinDist = Math.round(vh * 1.2);
+    // The exploded view needs more scroll: parts come together, then the render develops
+    pinDist = Math.round(vh * (cad ? 2.1 : 1.2));
     stage.style.top = pinTop + 'px';
+    if (cad) cad.size();
     pin.style.height = (sh + pinDist) + 'px';
   }
   function startAir() {
@@ -339,30 +341,39 @@
     var start = vh * 0.85;
     // p: 0 when the stage starts to come up, about 0.3 when it pins, 1 when it lets go
     var p = clamp((start - r.top) / (start - pinTop + pinDist), 0, 1);
+    // q: 0 when the stage pins, 1 when it lets go
+    var pS = (start - pinTop) / (start - pinTop + pinDist), q = clamp((p - pS) / (1 - pS), 0, 1);
     // Start once the car is on screen: the whole car when it can draw itself, or its top for the drive-in
     var fr = figEl.getBoundingClientRect();
     if (!driven && (cad ? (fr.bottom < vh * 0.96 || p > 0.3) : fr.top < vh * 0.78)) {
       driven = true;
       if (cad) {
-        if (p >= 1) { cad.draw.seek(cad.draw.duration); cad.drawn = true; cad.dT = cad.dC = 1; }
+        if (p >= 1) { cad.draw.seek(cad.draw.duration); cad.drawn = true; cad.asm(cad.aC = 1); cad.dT = 1; }
         else cad.draw.play();
       } else {
         stage.classList.add('driven');
         setTimeout(arrive, 1050);
       }
     }
-    if (cad && cad.drawn && !arrived) {
-      // The render develops behind the scan line as you scroll; smoothed, never faster than about 0.8 s, never backwards
-      cad.dT = Math.max(cad.dT, clamp((p - 0.36) / 0.3, 0, 1));
+    if (cad && driven && !arrived) {
+      // The parts come together as you scroll (and apart again if you scroll back) until the render starts to develop
+      if (cad.dC === 0 && cad.dT === 0) {
+        var aT = clamp(q / 0.42, 0, 1), d = aT - cad.aC;
+        cad.aC = Math.abs(d) < 0.002 ? aT : cad.aC + d * 0.14;
+        cad.asm(cad.aC);
+        if (cad.aC !== aT) motionReq();
+      }
+      // Then the render develops behind the scan line; smoothed, never faster than about 0.8 s, never backwards
+      if (cad.drawn && cad.aC >= 1) cad.dT = Math.max(cad.dT, clamp((q - 0.48) / 0.24, 0, 1));
       var gap = cad.dT - cad.dC;
       if (gap > 0) cad.dC = Math.min(cad.dT, cad.dC + clamp(gap * 0.12, 0.003, 0.02));
-      cad.dev(cad.dC);
+      if (cad.dC > 0) cad.dev(cad.dC);
       if (cad.dC >= 1) arrive(); else if (gap > 0) motionReq();
     }
     if (!arrived) return;
-    if (p > 0.72) cos[0].classList.add('on');
-    if (p > 0.81) cos[1].classList.add('on');
-    if (p > 0.9) cos[2].classList.add('on');
+    // The spec lines come in one by one
+    var t = cad ? [q > 0.78, q > 0.85, q > 0.92] : [p > 0.72, p > 0.81, p > 0.9];
+    each(cos, function (co, i) { if (t[i]) co.classList.add('on'); });
   }
   function buildCad(svgText) {
     var A = window.anime;
@@ -389,12 +400,59 @@
     var scan = document.createElement('span');
     scan.className = 'scan';
     figEl.insertBefore(scan, dw.nextSibling);
-    var sil = svg.querySelectorAll('.cad-sil path'), lines = svg.querySelectorAll('.cad-in path'),
-      fine = svg.querySelectorAll('.cad-d path');
-    var fill = svg.querySelector('.cad-fill');
-    var c = { drawn: false, dT: 0, dC: 0 };
+    var sil = svg.querySelectorAll('.cad-p .s'), lines = svg.querySelectorAll('.cad-p .m'),
+      fine = svg.querySelectorAll('.cad-p .d');
+    var fill = svg.querySelector('.cad-fill'), axG = svg.querySelector('.cad-ax'), axes = [];
+    var parts = svg.querySelectorAll('.cad-p');
+    // Exploded view: everything but the fill sits in one group that grows from 80% as the parts come home
+    var NS = 'http://www.w3.org/2000/svg', all = document.createElementNS(NS, 'g');
+    svg.insertBefore(all, axG);
+    all.appendChild(axG);
+    each(parts, function (g) { all.appendChild(g); });
+    var c = { drawn: false, dT: 0, dC: 0, aC: 0, kx: 1 };
+    // Assembly axes: a dash-dot centre line along each part's path, a little past both ends
+    function dxOf(g) { return g.getAttribute('data-dx') * c.kx; }
+    each(parts, function (g, i) {
+      var a = g.getAttribute('data-ax');
+      if (!a) return;
+      var l = document.createElementNS(NS, 'path');
+      l.setAttribute('data-i', i);
+      axG.appendChild(l);
+      axes.push(l);
+    });
+    c.size = function () {
+      // When the car fills the width (phones, tablets) the parts spread less sideways, so the front wing stays on screen
+      c.kx = figEl.offsetWidth > stage.offsetWidth * 0.8 ? 0.55 : 1;
+      each(axes, function (l) {
+        var g = parts[l.getAttribute('data-i')], a = g.getAttribute('data-ax').split(' ');
+        var x = +a[0], y = +a[1], dx = dxOf(g), dy = +g.getAttribute('data-dy');
+        var n = Math.sqrt(dx * dx + dy * dy), ux = dx / n * 14, uy = dy / n * 14;
+        l.setAttribute('d', 'M' + (x - ux).toFixed(1) + ' ' + (y - uy).toFixed(1) + 'L' + (x + dx + ux).toFixed(1) + ' ' +
+          (y + dy + uy).toFixed(1));
+      });
+      c.asm(c.aC);
+    };
+    function smooth(t) { return t * t * (3 - 2 * t); }
+    // Order: chassis and sidepod first, then the wheels, then the wings (index matches the parts in the SVG)
+    var ST = [0, 0.12, 0.12, 0.24, 0.24, 0];
+    c.asm = function (a) {
+      each(parts, function (g, i) {
+        var k = 1 - smooth(clamp((a - (ST[i] || 0)) / 0.76, 0, 1));
+        g.setAttribute('transform', k ? 'translate(' + (dxOf(g) * k).toFixed(2) + ' ' +
+          (g.getAttribute('data-dy') * k).toFixed(2) + ')' : '');
+      });
+      var s = 0.8 + 0.2 * smooth(a);
+      all.setAttribute('transform', a < 1 ? 'translate(369.5 137) scale(' + s.toFixed(4) + ') translate(-369.5 -137)' : '');
+      each(axes, function (l) {
+        l.style.opacity = (1 - smooth(clamp((a - (ST[l.getAttribute('data-i')] || 0)) / 0.5, 0, 1))).toFixed(3);
+      });
+      fill.style.opacity = a >= 1 ? '1' : '0';
+    };
+    c.size();
     c.dev = function (d) {
       var x = (d * 100).toFixed(3);
+      // The exploded parts may reach past the car's box; once the car is whole the scan pair clips again
+      cw.style.overflow = d > 0 ? 'hidden' : '';
       setX(dw, 'translate3d(' + (x - 100) + '%,0,0)');
       setX(dw.firstChild, 'translate3d(' + (100 - x) + '%,0,0)');
       setX(cw, 'translate3d(' + x + '%,0,0)');
@@ -408,6 +466,7 @@
       try { x = l.getBBox().x; } catch (e) {}
       l.setAttribute('data-x', x);
     }
+    each(sil, markX);
     each(lines, markX);
     each(fine, markX);
     // Like a technical drawing being made: outline first, then the main parts, then the hairline detail
@@ -415,20 +474,22 @@
       return function (el) { return base + parseFloat(el.getAttribute('data-x')) / 739 * span; };
     }
     c.draw = A.timeline({ autoplay: false, complete: function () { c.drawn = true; motionReq(); } })
-      .add({ targets: sil, strokeDashoffset: [A.setDashoffset, 0], duration: 1700, easing: 'easeInOutSine' }, 0)
+      .add({ targets: sil, strokeDashoffset: [A.setDashoffset, 0], duration: 1100, easing: 'easeInOutSine',
+        delay: byX(0, 600) }, 0)
       .add({ targets: lines, strokeDashoffset: [A.setDashoffset, 0], duration: 600, easing: 'easeOutSine',
         delay: byX(250, 1100) }, 0)
       .add({ targets: fine, strokeDashoffset: [A.setDashoffset, 0], duration: 500, easing: 'easeOutSine',
         delay: byX(650, 1100) }, 0)
-      .add({ targets: fill, opacity: [0, 1], duration: 500, easing: 'linear' }, 1450);
+      .add({ targets: axG, opacity: [0, 1], duration: 700, easing: 'linear' }, 900);
     c.draw.seek(0);
     stage.classList.add('cad-on');
     cad = c;
+    sizePin();
   }
   function loadCad() {
     if (!window.anime || !window.XMLHttpRequest) return;
     var x = new XMLHttpRequest();
-    x.open('GET', 'images/sa-x-lines.svg?v=12');
+    x.open('GET', 'images/sa-x-lines.svg?v=13');
     x.onload = function () { if (x.status === 200) buildCad(x.responseText); };
     x.send();
   }

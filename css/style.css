@@ -788,27 +788,30 @@ button { font: inherit; color: inherit; }
 @media (min-width: 640px) { .air path { stroke-width: 1.3px; } }
 @media (min-width: 1024px) { .air path { stroke-width: 0.95px; } }
 
-/* Engine reveal (council v7, after animejs.com): in pin mode the SA-X first draws itself as a line drawing,
-   nose to tail, then the render develops over it behind a scan line as you scroll. main.js adds all of it;
+/* Engine reveal (council v7, after animejs.com): in pin mode the SA-X draws itself as an exploded line drawing,
+   the parts come together as you scroll, then the render develops over it behind a scan line. main.js adds all of it;
    without JS, with reduced motion, on old browsers and in print the render shows as before. Black and grey only. */
 .pin .car-stage.cad-on picture { -webkit-transform: none; transform: none; -webkit-transition: none; transition: none; }
-.cad-w { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.cad-w { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
 .cad-wi { width: 100%; height: 100%; }
-.cad { display: block; width: 100%; height: 100%; }
-.cad-fill { fill: var(--paper); }
-.cad-in, .cad-d, .cad-sil { fill: none; stroke: var(--text-light-bg); stroke-linecap: round; stroke-linejoin: round; }
+.cad { display: block; width: 100%; height: 100%; overflow: visible; }
+.cad-fill { fill: var(--paper); opacity: 0; -webkit-transition: opacity 300ms var(--ease-std); transition: opacity 300ms var(--ease-std); }
+.cad-p path, .cad-ax path { fill: none; stroke: var(--text-light-bg); stroke-linecap: round; stroke-linejoin: round; }
 /* Three weights, like a technical drawing: outline, main parts, hairline detail (viewBox units: the car is small on phones) */
-.cad-sil { stroke-width: 2.3; }
-.cad-in { stroke-width: 1.6; stroke-opacity: 0.85; }
-.cad-d { stroke-width: 1.1; stroke-opacity: 0.55; }
+.cad-p .s { stroke-width: 2.3; }
+.cad-p .m { stroke-width: 1.6; stroke-opacity: 0.85; }
+.cad-p .d { stroke-width: 1.1; stroke-opacity: 0.55; }
+/* Assembly axes: dash-dot centre lines each part slides along; they fade as the car comes together */
+.cad-ax { opacity: 0; }
+.cad-ax path { stroke-width: 0.9; stroke-opacity: 0.5; stroke-dasharray: 10 4 2 4; stroke-linecap: butt; }
 .dev { overflow: hidden; }
 .scan {
   position: absolute; top: -4%; bottom: -4%; left: 0; width: 1px; margin-left: -1px;
   background: var(--text-light-bg); opacity: 0; pointer-events: none;
   -webkit-transition: opacity 250ms var(--ease-std); transition: opacity 250ms var(--ease-std);
 }
-@media (min-width: 640px) { .cad-sil { stroke-width: 1.6; } .cad-in { stroke-width: 1.05; } .cad-d { stroke-width: 0.75; } }
-@media (min-width: 1024px) { .cad-sil { stroke-width: 1.25; } .cad-in { stroke-width: 0.8; } .cad-d { stroke-width: 0.5; } }
+@media (min-width: 640px) { .cad-p .s { stroke-width: 1.6; } .cad-p .m { stroke-width: 1.05; } .cad-p .d { stroke-width: 0.75; } .cad-ax path { stroke-width: 0.7; } }
+@media (min-width: 1024px) { .cad-p .s { stroke-width: 1.25; } .cad-p .m { stroke-width: 0.8; } .cad-p .d { stroke-width: 0.5; } .cad-ax path { stroke-width: 0.55; } }
 
 /* Season: a line fills down the timeline as you scroll; the race at the end inverts when it arrives */
 .timeline { position: relative; }

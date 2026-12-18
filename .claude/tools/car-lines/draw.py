@@ -1,4 +1,4 @@
-# Clean line drawing of the SA-X for the car reveal (replaces the edge trace).
+# Clean line drawing of the SA-X for the car reveal, cut into parts (exploded view). Needs opencv-python-headless, scipy, shapely, svgpathtools.
 # Outline: the render's alpha edge, smoothed. Inside: main and detail lines read off
 # an edge map of the render (wheels, sidepod box, wings, halo, bodywork), two weights.
 # Run from the repo root: python3 .claude/tools/car-lines/draw.py [preview.png]
@@ -102,20 +102,49 @@ def bx(d):
     return min(nums[0::2]) if nums else 0
 L.sort(key=bx); D.sort(key=bx)
 
-svg = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 739 274">
-<!-- SA-X line drawing from images/sa-x-side.png (outline from its alpha edge, inside lines placed by hand, livery left out). Made by .claude/tools/car-lines/draw.py, drawn in by js/main.js. -->
-<path class="cad-fill" d="%s"/>
-<g class="cad-in">
-%s
-</g>
-<g class="cad-d">
-%s
-</g>
-<g class="cad-sil">
-<path d="%s"/>
-<path d="%s"/>
-</g>
-</svg>
-''' % (cr(closed, True), '\n'.join('<path d="%s"/>' % d for d in L), '\n'.join('<path d="%s"/>' % d for d in D), cr(up), cr(lo))
+# ---- exploded view: cut every line into parts, so the car can come together as you scroll ----
+# Each part: name, region (image px), exploded offset (dx, dy), axis anchor. Earlier parts win where regions overlap.
+from shapely.geometry import LineString, Polygon, Point
+from shapely.ops import unary_union
+from svgpathtools import parse_path
+PARTS = [
+    ('fwheel', unary_union([Point(201, 208).buffer(54), Point(150, 178).buffer(55)]), (-58, 84), (201, 208)),
+    ('rwheel', Point(580, 187).buffer(54), (58, 84), (580, 187)),
+    ('fwing', Polygon([(0, 150), (150, 150), (150, 274), (0, 274)]), (-118, 26), (80, 210)),
+    ('rwing', Polygon([(580, -5), (745, -5), (745, 97), (662, 97), (642, 58), (580, 42)]), (64, -62), (650, 45)),
+    ('pod', Polygon([(250, 140), (526, 140), (526, 250), (250, 250)]), (0, 96), (390, 200)),
+]
+def sample(d):
+    P = parse_path(d); n = max(8, int(P.length() / 1.5))
+    return [(P.point(t).real, P.point(t).imag) for t in np.linspace(0, 1, n)]
+def pieces(g):
+    if g.is_empty: return []
+    if g.geom_type == 'LineString': return [list(g.coords)]
+    return [list(x.coords) for x in getattr(g, 'geoms', []) if x.geom_type == 'LineString']
+def out(P):
+    P = simp(np.array(P), 0.3)
+    return poly(P) if len(P) > 1 else None
+taken, regs = None, []
+for name, reg, off, anc in PARTS:
+    regs.append((name, reg if taken is None else reg.difference(taken), off, anc))
+    taken = reg if taken is None else taken.union(reg)
+groups = {n: [] for n, _, _, _ in regs}; groups['body'] = []
+for cls, ds in (('s', [cr(up), cr(lo)]), ('m', L), ('d', D)):
+    for d in ds:
+        ln = LineString(sample(d))
+        for name, r, _, _ in regs:
+            groups[name] += [(cls, P) for P in pieces(ln.intersection(r)) if LineString(P).length > 2]
+        groups['body'] += [(cls, P) for P in pieces(ln.difference(taken)) if LineString(P).length > 2]
+body = []
+for name, r, off, anc in [('body', None, (0, 0), None)] + regs:
+    items = sorted(groups[name], key=lambda it: ('smd'.index(it[0]), min(x for x, _ in it[1])))
+    ps = ''.join('<path class="%s" d="%s"/>' % (c, out(P)) for c, P in items if out(P))
+    # data-ax: where the part's assembly axis (a dash-dot centre line, drawn by main.js) runs through
+    ax = ' data-ax="%s %s"' % (f(anc[0]), f(anc[1])) if anc else ''
+    body.append('<g class="cad-p" data-dx="%s" data-dy="%s"%s>%s</g>' % (f(off[0]), f(off[1]), ax, ps))
+svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 739 274">\n'
+       '<!-- SA-X line drawing from images/sa-x-side.png (outline from its alpha edge, inside lines placed by hand, '
+       'livery left out), cut into parts for the exploded view. Made by .claude/tools/car-lines/draw.py, put together by js/main.js. -->\n'
+       '<path class="cad-fill" d="%s"/>\n<g class="cad-ax"></g>\n%s\n</svg>\n') % (cr(closed, True), '\n'.join(body))
 open('images/sa-x-lines.svg', 'w').write(svg)
-print(len(L), 'main +', len(D), 'detail lines,', len(up) + len(lo), 'outline points,', len(svg), 'bytes')
+print({k: len(v) for k, v in groups.items()}, len(svg), 'bytes')

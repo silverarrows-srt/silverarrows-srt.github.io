@@ -8,6 +8,6 @@ Serve the repo first: `python3 -m http.server 8790` from the repo root. Then run
 - `modes.js`: reduced motion, no-JS, print and normal states.
 - `old.js`: old iOS simulation (no IntersectionObserver, no sticky).
 - `gal.js`: phone gallery swipe counter. `ft.js`: footer reveal.
-- `car-seq.js`: screenshots of the car drawing and develop sequence at 1440 and 390.
+- `car-seq.js`: screenshots of the car drawing, assembly and develop sequence at 1440 and 390 (`node car-seq.js <outdir>`).
 
-The car line drawing (`images/sa-x-lines.svg`) is made by `python3 .claude/tools/car-lines/draw.py` (needs opencv-python-headless and scipy). The outline comes from the side render's alpha edge; the inside lines (wheels, sidepod box, wing and halo edges) are placed by hand in that script, in image pixels.
+The car line drawing (`images/sa-x-lines.svg`) is made by `python3 .claude/tools/car-lines/draw.py` (needs opencv-python-headless, scipy, shapely and svgpathtools). The outline comes from the side render's alpha edge; the inside lines (wheels, sidepod box, wing and halo edges) are placed by hand in that script, in image pixels.
