@@ -1,0 +1,1 @@
+From github.com/vercel-labs/agent-skills (MIT License, Copyright (c) Vercel, Inc.).

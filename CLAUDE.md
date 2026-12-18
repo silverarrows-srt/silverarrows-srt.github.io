@@ -148,6 +148,17 @@ When something changes (a decision, a status, a filled-in detail), update this f
 - Testing: add WebKit (Safari engine) and Firefox to the Playwright tests; emulate iPhone, iPad, Mac Safari, Windows Chrome/Edge/Firefox, Android. Real devices: the user checks.
 - Credits are tight: one task per block, preview link after each.
 
+## Council v7 (18 Dec 2026, user's new resources; PROPOSED, waiting for the user's yes)
+- Downloaded (scratchpad only, not in the repo): anime.js v5.1, react-bits, motion-primitives, watermelon-platform, ECharts, awesome-design-md, img2threejs, chrome-devtools-mcp, Republish fonts.
+- Skills in `.claude/skills/`: ux-principles (user's own), web-design-guidelines (Vercel, MIT), make-interfaces-feel-better (Watermelon, MIT). impeccable is already an org plugin. img2threejs and the Chrome DevTools MCP are installed for the session only.
+- Verdict:
+  - Car "like animejs.com" = one pinned car as the instrument: gauge rings and tick marks for the real specs, synced to scroll. Use anime.js v3 (ES5, about 7 KB gzip) for it. v5 does not parse on iOS 12–13.3.
+  - Keep Archivo. Necto Mono (Collletttivo, OFL, credit needed) is optional for labels only, shown in the preview.
+  - Micro-interactions: yes to the send button turning into a progress bar (5 of 5) and to the magnetic "Sponsor us" (pointer devices only, 6px). The origin-aware menu is the chairman's call. The dot-matrix hero car reveal comes only after a sharper render. No sliding pill, no photo shimmer.
+  - Inspiration used: era-residence (magazine spacing) and terminal-industries (trailer-paced hero). All 3D, WebGL, cloth and cursor sites are skipped.
+  - Not used: ECharts, img2threejs, DESIGN.md copies (they break our own identity), Republish and Death of Typography fonts.
+  - Gate before merge: impeccable audit, web-design-guidelines, Lighthouse (DevTools MCP), WebKit and Firefox runs.
+
 ## UX rules applied (Nov 2026, from the user's pasted tips)
 - Dark sections use near-black `#0e0f10` and soft white `#f0f0f0`, not pure `#000`/`#fff`, so text does not glow. Cards are one step lighter.
 - Package bars are monochrome: grey, silver, white. No bronze or gold colours.
