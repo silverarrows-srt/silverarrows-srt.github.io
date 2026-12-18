@@ -84,6 +84,28 @@
   var sending = false;           // stops a double tap from sending twice
   var waitingForNetwork = false; // message kept while offline, sent when back online
   var fixNote = false;
+  // The send button turns into a progress bar: a fill sweeps across it while the message is on its way. Fast at
+  // first, then slower, and it never claims to be done; it fills to the end only when the message has really gone.
+  var bar = document.createElement('span');
+  bar.className = 'btn-bar';
+  bar.setAttribute('aria-hidden', 'true');
+  sendBtn.insertBefore(bar, sendBtn.firstChild);
+  var barTimer;
+  function barTo(x, ms, ease) {
+    bar.style.webkitTransition = bar.style.transition = ms ? 'transform ' + ms + 'ms ' + ease + ', opacity 200ms linear' : 'opacity 200ms linear';
+    setX(bar, 'scaleX(' + x + ')');
+  }
+  function barStart() {
+    clearTimeout(barTimer);
+    bar.style.opacity = '1';
+    barTo(0, 0);
+    void bar.offsetWidth;
+    barTo(0.9, 7000, 'cubic-bezier(.1,.7,.25,1)');
+  }
+  function barClear() {
+    bar.style.opacity = '0';
+    barTimer = setTimeout(function () { barTo(0, 0); }, 220);
+  }
 
   // Each error says how to fix it, not just that something is wrong.
   function fieldProblem(el) {
@@ -139,6 +161,8 @@
     sendBtn.classList.add('busy');
     sendBtn.setAttribute('aria-busy', 'true');
     label.textContent = 'Sending…';
+    barStart();
+    var sent = false;
     note.textContent = '';
     // On a slow connection, say so instead of leaving people guessing.
     var slow = setTimeout(function () { note.textContent = 'Still sending. Your connection seems slow, please wait.'; }, 8000);
@@ -152,9 +176,9 @@
             throw new Error(msg || String(res.status));
           }, function () { throw new Error(String(res.status)); });
         }
+        sent = true;
         form.reset();
         note.textContent = '';
-        done.hidden = false;
       })
       .catch(function (err) {
         if (navigator.onLine === false) { waitForNetwork(); return; }
@@ -163,10 +187,22 @@
       })
       .then(function () {
         clearTimeout(slow);
-        sending = false;
-        sendBtn.classList.remove('busy');
         sendBtn.removeAttribute('aria-busy');
-        label.textContent = 'Send message';
+        function ready() {
+          sending = false;
+          sendBtn.classList.remove('busy', 'sent');
+          label.textContent = 'Send message';
+        }
+        if (!sent) { barClear(); ready(); return; }
+        // Sent: the bar runs to the end and the button says so, then the thank-you panel shows
+        barTo(1, 250, 'cubic-bezier(.4,0,.2,1)');
+        sendBtn.classList.add('sent');
+        label.textContent = 'Sent';
+        barTimer = setTimeout(function () {
+          done.hidden = false;
+          bar.style.opacity = '0';
+          barTimer = setTimeout(function () { barTo(0, 0); ready(); }, 220);
+        }, 700);
       });
   }
 
@@ -568,7 +604,7 @@
   function loadCad() {
     if (!window.anime || !window.XMLHttpRequest) return;
     var x = new XMLHttpRequest();
-    x.open('GET', 'images/sa-x-lines.svg?v=16');
+    x.open('GET', 'images/sa-x-lines.svg?v=17');
     x.onload = function () { if (x.status === 200) buildCad(x.responseText); };
     x.send();
   }

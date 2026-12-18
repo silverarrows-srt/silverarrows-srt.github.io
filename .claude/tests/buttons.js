@@ -40,7 +40,7 @@ await p.$eval('.form',f=>f.scrollIntoView());await p.click('.form button[type=su
 const bad=await p.$$eval('.form .bad',x=>x.length);ok(`${label} empty form shows 3 field errors`,bad===3,String(bad));
 await p.fill('#f-name','Test');await p.fill('#f-email','bad@');await p.fill('#f-message','Hi');await p.click('.form button[type=submit]');
 ok(`${label} bad email says how to fix`,/valid email/.test(await p.textContent('#f-email-err')));
-await p.fill('#f-email','test@example.com');await p.click('.form button[type=submit]');await p.waitForTimeout(500);
+await p.fill('#f-email','test@example.com');await p.click('.form button[type=submit]');await p.waitForTimeout(1200);
 ok(`${label} valid form sends (test copy, not real) and says thanks`,await p.$eval('.form-done',d=>!d.hidden));
 await p.evaluate(()=>scrollTo(0,3000));await p.waitForTimeout(300);ok(`${label} back-to-top appears`,await p.$eval('.to-top',e=>e.classList.contains('show')));
 await p.click('.to-top');await p.waitForTimeout(500);ok(`${label} back-to-top works`,await p.evaluate(()=>pageYOffset<50));

@@ -506,6 +506,16 @@ button { font: inherit; color: inherit; }
 .form-note { min-height: 1.4em; font-size: 14px; font-weight: 600; }
 .form-note a { text-decoration: underline; }
 .btn.busy { opacity: 0.7; pointer-events: none; }
+/* Send button as a progress bar (main.js): a dark grey fill with a silver edge sweeps across while sending */
+.form .btn { position: relative; overflow: hidden; }
+.form .btn.busy { opacity: 1; }
+.form .btn .btn-label, .form .btn .ic { position: relative; }
+.form .btn.busy .ic { opacity: 0; }
+.btn-bar {
+  position: absolute; top: 0; left: 0; bottom: 0; width: 100%; background: #2e3034; opacity: 0; pointer-events: none;
+  -webkit-transform: scaleX(0); transform: scaleX(0); -webkit-transform-origin: 0 50%; transform-origin: 0 50%;
+}
+.btn-bar::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--grey-1); }
 .form-done { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background: var(--paper); }
 .form-done[hidden] { display: none; }
 .done-mark { width: 64px; height: 64px; margin-bottom: 16px; fill: none; stroke: #000; stroke-width: 2.5; stroke-linejoin: miter; }
@@ -884,6 +894,7 @@ button { font: inherit; color: inherit; }
 
 /* Respect reduced motion: no movement, instant fades. */
 @media (prefers-reduced-motion: reduce) {
+  .btn-bar { -webkit-transform: none !important; transform: none !important; -webkit-transition: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { -webkit-animation-duration: 1ms !important; animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
   .js .reveal, .js .hero-car.reveal { -webkit-transform: none; transform: none; }
