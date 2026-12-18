@@ -605,7 +605,7 @@
   function loadCad() {
     if (!window.anime || !window.XMLHttpRequest) return;
     var x = new XMLHttpRequest();
-    x.open('GET', 'images/sa-x-lines.svg?v=19');
+    x.open('GET', 'images/sa-x-lines.svg?v=20');
     x.onload = function () { if (x.status === 200) buildCad(x.responseText); };
     x.send();
   }
