@@ -808,8 +808,8 @@ button { font: inherit; color: inherit; }
 /* Labels, like the animejs.com engine: real part names, elbow leader lines, a square on each part */
 .cad .tag { fill: var(--paper); stroke: var(--text-light-bg); stroke-width: 1; opacity: 0; }
 .cad .tag.home { fill: var(--text-light-bg); }
-.cad .lead { fill: none; stroke: var(--grey-2); stroke-width: 0.6; }
-.cad .lab { fill: var(--text-light-bg); font-size: 8.5px; font-weight: 600; font-stretch: 112%; letter-spacing: 0.14em; opacity: 0; }
+.cad .lead { fill: none; stroke: var(--text-light-bg); stroke-width: 0.8; }
+.cad .lab { fill: var(--text-light-bg); font-size: 8.5px; font-weight: 600; font-stretch: 112%; letter-spacing: 0.16em; opacity: 0; }
 .cad .lab-n { fill: var(--grey-2); font-weight: 500; }
 .cad:not(.wide) .lead, .cad:not(.wide) .lab { display: none; }
 /* Phones: one caption under the car names the part that is moving */

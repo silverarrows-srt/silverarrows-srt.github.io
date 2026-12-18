@@ -426,12 +426,13 @@
       l.setAttribute('data-i', i);
       axes.push(l);
     });
-    // Labels, like the animejs.com engine: a stack top right, above the car, with elbow leader lines down to a small
-    // square on each part (hollow while it is apart, filled once home). Phones get one caption under the car instead.
+    // Labels, after the small tags on the animejs.com engine: a square on each part (hollow while it is apart, filled
+    // once home) and a short tag with its name beside it while it floats. Phones get one caption under the car instead.
     var labs = [];
     each(parts, function (g) {
       var lp = g.getAttribute('data-lp').split(' ');
-      var L = { g: g, n: g.getAttribute('data-n'), name: g.getAttribute('data-name'), x: +lp[0], y: +lp[1], k: 1 };
+      var L = { g: g, n: g.getAttribute('data-n'), name: g.getAttribute('data-name'), x: +lp[0], y: +lp[1], k: 1,
+        lr: +lp[2] || 1, ud: +lp[3] || -1 };
       L.tag = el('rect', 'tag', g);
       L.line = el('path', 'lead', labG);
       L.text = el('text', 'lab', labG);
@@ -456,28 +457,27 @@
         L.tag.style.opacity = clamp(v * 2, 0, 1).toFixed(3);
         L.tag.setAttribute('class', L.k > 0 ? 'tag' : 'tag home');
         if (!c.wide) return;
-        // Horizontal from the label, then 45 degrees down to the part
-        var a = pt(L), sx = L.sx, ex = Math.min(a[0] + (a[1] - L.ly), sx);
-        var P = [[sx, L.ly], [ex, L.ly], a], seg = [], tot = 0, i;
-        for (i = 1; i < 3; i++) { seg.push(Math.sqrt(Math.pow(P[i][0] - P[i - 1][0], 2) + Math.pow(P[i][1] - P[i - 1][1], 2))); tot += seg[i - 1]; }
-        var left = tot * v, d = 'M' + P[0][0].toFixed(1) + ' ' + P[0][1].toFixed(1);
-        for (i = 1; i < 3 && left > 0; i++) {
-          var t = Math.min(1, left / (seg[i - 1] || 1));
-          d += 'L' + (P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t).toFixed(1) + ' ' + (P[i - 1][1] + (P[i][1] - P[i - 1][1]) * t).toFixed(1);
-          left -= seg[i - 1];
-        }
+        // A short tag beside the part: out at 45 degrees, then flat, then the name. It fades as the part lands.
+        var a = pt(L), u = c.u, dir = L.lr, y = a[1] + L.ud * 12 * u;
+        var P = [a, [a[0] + dir * 12 * u, y], [a[0] + dir * 30 * u, y]];
+        var fade = clamp(L.k / 0.35, 0, 1), d = 'M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1), q = clamp(v * 2, 0, 1);
+        d += 'L' + (a[0] + (P[1][0] - a[0]) * Math.min(1, q * 2)).toFixed(1) + ' ' + (a[1] + (y - a[1]) * Math.min(1, q * 2)).toFixed(1);
+        if (q > 0.5) d += 'L' + (P[1][0] + (P[2][0] - P[1][0]) * (q * 2 - 1)).toFixed(1) + ' ' + y.toFixed(1);
         L.line.setAttribute('d', v > 0 ? d : '');
-        L.text.style.opacity = clamp(v * 2 - 0.3, 0, 1).toFixed(3);
+        L.line.style.opacity = fade.toFixed(3);
+        L.text.setAttribute('x', (P[2][0] + dir * 5 * u).toFixed(1));
+        L.text.setAttribute('y', (y + 3.6 * u).toFixed(1));
+        L.text.setAttribute('text-anchor', dir > 0 ? 'start' : 'end');
+        L.text.style.opacity = (clamp(v * 2 - 0.6, 0, 1) * fade).toFixed(3);
       });
     }
     c.size = function () {
-      // When the car fills the width (phones, tablets) the parts spread less sideways, so the front wing stays on screen;
-      // the label columns need room each side of the car, about 150 SVG units
+      // When the car fills the width (phones, tablets) the parts spread less sideways, so the front wing stays on screen
       var fw = figEl.offsetWidth, sw = stage.offsetWidth, u = 739 / fw;
       c.kx = fw > sw * 0.8 ? 0.55 : 1;
-      // The stack needs the car to be big enough and room above it (the stage's top padding)
-      var room = parseFloat(window.getComputedStyle(stage).paddingTop) || 0;
-      c.wide = fw >= 700 && room >= 6 * 15 + 40;
+      // Tags beside the parts need the car big enough for 11px text without crowding
+      c.u = u;
+      c.wide = fw >= 700;
       svg.setAttribute('class', c.wide ? 'cad wide' : 'cad');
       each(axes, function (l) {
         var g = parts[l.getAttribute('data-i')], a = g.getAttribute('data-ax').split(' ');
@@ -491,23 +491,7 @@
         L.tag.setAttribute('x', L.x - ts / 2); L.tag.setAttribute('y', L.y - ts / 2);
         L.tag.setAttribute('width', ts); L.tag.setAttribute('height', ts);
       });
-      // Text stays 11px on screen. The stack sits right-aligned to the stage edge, ending 18px above the car.
-      // Leaders do not cross if the labels go top to bottom in the order of x + y of their parts (exploded).
-      var xr = 739 + ((sw - fw) / 2 - 2) * u, gap = 15 * u;
-      each(labs, function (L) {
-        L.text.style.fontSize = (11 * u).toFixed(2) + 'px';
-        var k = L.k, sc = c.sc; L.k = 1; c.sc = 0.8; var e = pt(L); L.k = k; c.sc = sc;
-        L.ord = e[0] + e[1];
-      });
-      var stack = labs.slice().sort(function (p, q) { return p.ord - q.ord; });
-      each(stack, function (L, i) {
-        L.ly = -18 * u - (stack.length - 1 - i) * gap;
-        L.text.setAttribute('x', xr);
-        L.text.setAttribute('y', L.ly + 3.8 * u);
-        var tw = 0;
-        try { tw = L.text.getComputedTextLength(); } catch (e) {}
-        L.sx = xr - tw - 8 * u;
-      });
+      each(labs, function (L) { L.text.style.fontSize = (11 * u).toFixed(2) + 'px'; });
       c.asm(c.aC);
     };
     function smooth(t) { return t * t * (3 - 2 * t); }
@@ -584,7 +568,7 @@
   function loadCad() {
     if (!window.anime || !window.XMLHttpRequest) return;
     var x = new XMLHttpRequest();
-    x.open('GET', 'images/sa-x-lines.svg?v=15');
+    x.open('GET', 'images/sa-x-lines.svg?v=16');
     x.onload = function () { if (x.status === 200) buildCad(x.responseText); };
     x.send();
   }
