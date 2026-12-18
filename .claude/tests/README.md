@@ -10,5 +10,4 @@ Serve the repo first: `python3 -m http.server 8790` from the repo root. Then run
 - `gal.js`: phone gallery swipe counter. `ft.js`: footer reveal.
 - `car-seq.js`: screenshots of the car drawing and develop sequence at 1440 and 390.
 
-The car line drawing (`images/sa-x-lines.svg`) is made by `.claude/tools/car-lines/`:
-`python3 .claude/tools/car-lines/trace.py 15 45 30 120 5` then `python3 .claude/tools/car-lines/build_svg.py` (needs opencv-python-headless, scikit-image, scipy).
+The car line drawing (`images/sa-x-lines.svg`) is made by `python3 .claude/tools/car-lines/draw.py` (needs opencv-python-headless and scipy). The outline comes from the side render's alpha edge; the inside lines (wheels, sidepod box, wing and halo edges) are placed by hand in that script, in image pixels.
