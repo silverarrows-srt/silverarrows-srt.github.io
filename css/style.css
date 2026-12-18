@@ -286,11 +286,17 @@ button { font: inherit; color: inherit; }
 .facts dd { font-size: 17px; font-weight: 600; }
 
 /* ---------- The car ---------- */
-.car-stage { position: relative; overflow: hidden; margin: 0 0 48px; padding: 0 0 2%; text-align: center; }
+.car-stage { position: relative; overflow: hidden; margin: 0 0 48px; padding: 15vw 0 2%; text-align: center; }
+.car-word {
+  position: absolute; left: 0; right: 0; top: 0;
+  font-size: 34vw; font-weight: 900; font-stretch: 62%; line-height: 0.8;
+  color: #d6d7da; letter-spacing: -0.02em; pointer-events: none;
+  -webkit-user-select: none; user-select: none; white-space: nowrap;
+}
+.car-word::before { content: attr(data-w); }
 .car-stage picture { display: block; position: relative; }
 .car-stage img { width: 100%; }
-.car-rig { width: 84%; max-width: 980px; margin: 0 auto; padding-top: 1px; } /* 84%: room for the speed arch on both sides */
-.car-figure { position: relative; margin-top: 27%; } /* room above the car for the speed arch (27% of the car's width) */
+.car-figure { position: relative; max-width: 980px; margin: 0 auto; }
 
 /* Blueprint callouts: technical-drawing shape, silver material. A leader line runs from a point
    on the car down to a label under it. The lines draw in when the car scrolls into view. */
@@ -658,6 +664,8 @@ button { font: inherit; color: inherit; }
   .process li, .process li:nth-child(even) { padding: 28px 24px 8px; border-left: 1px solid var(--line-light); }
   .process li:first-child { border-left: 0; padding-left: 0; }
   .process li .step, .process li:nth-child(odd) .step { right: 24px; }
+  .car-word { font-size: 26vw; }
+  .car-stage { padding-top: 12vw; }
   .gallery { grid-template-columns: repeat(3, 1fr); }
   .g-wide { grid-column: span 2; grid-row: span 2; height: auto; padding-bottom: 0; min-height: 420px; }
   .g-rear { grid-column: span 3; }
@@ -686,6 +694,11 @@ button { font: inherit; color: inherit; }
   .team li:last-child { border-right: 0; margin-right: 0; }
   .team .num { position: static; display: block; margin-bottom: 18px; font-size: 44px; }
   .team h3 { font-size: 17px; font-stretch: 108%; } /* "MANUFACTURING" must fit one column */
+}
+
+@media (min-width: 1440px) {
+  .car-word { font-size: 380px; }
+  .car-stage { padding-top: 172px; }
 }
 
 /* ==========================================================================
@@ -736,8 +749,9 @@ button { font: inherit; color: inherit; }
 .odo-s span { display: block; height: 1em; line-height: 1; }
 .odo-on .odo-real { color: transparent; }
 
-/* The car (02): the stage pins while you scroll. The car drives in once, nose first (it points left, so it
-   comes from the right), then the datum line and each spec line draw in turn. Nothing runs backwards. */
+/* The car (02): the stage pins while you scroll. The car draws itself, then develops (see "Engine reveal"
+   below); if the drawing cannot load, it drives in once, nose first. Then the datum line and each spec line
+   draw in turn. Nothing runs backwards. */
 .pin .car-stage { position: -webkit-sticky; position: sticky; margin-bottom: 0; overflow: hidden; }
 .pin .car-stage picture { -webkit-transform: translate3d(100vw, 0, 0); transform: translate3d(100vw, 0, 0); }
 .pin .car-stage.driven picture {
@@ -748,8 +762,6 @@ button { font: inherit; color: inherit; }
 .js .bp .co.on::before, .js .bp .co.on .co-t, .js .bp-ground.on { opacity: 1; }
 .js .bp .co.on .co-t { transition-delay: 300ms; }
 .pin .car-pin { margin-bottom: 48px; }
-/* While pinned, the whole stage (arch, car, labels) must fit the screen under the top bar */
-.pin .car-rig { max-width: 980px; max-width: min(980px, calc((100vh - 170px) / 0.64)); }
 
 /* Wind tunnel: airflow lines traced from the car's own outline, sitting behind the car.
    Static lines without JS or with reduced motion; with motion they draw in once the car has arrived,
@@ -773,43 +785,28 @@ button { font: inherit; color: inherit; }
 .air-p:nth-of-type(12) { -webkit-animation-duration: 2.35s; animation-duration: 2.35s; -webkit-animation-delay: -0.9s; animation-delay: -0.9s; }
 @-webkit-keyframes airflow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -440px; } }
 @keyframes airflow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -440px; } }
-
-/* The instrument (council v7, "like animejs.com"): a speed arch over the car, 0 to 100 km/h, the needle on the
-   real top speed (80), and a lap timer whose ticks light in the real best lap time (1.371 s).
-   Static and complete without JS, with reduced motion and on old browsers. main.js builds it in as you scroll. */
-:root { --acc-a: #cf8a56; --acc-b: #8c4521; --acc-text: #8a4320; }                         /* copper */
-[data-accent="space"] { --acc-a: #8eb2bd; --acc-b: #4a5a9c; --acc-text: #3d4b8a; }      /* space-age silver */
-.dial { position: absolute; left: -14.885%; top: -72.993%; width: 129.77%; height: 182.482%; overflow: visible; pointer-events: none; }
-.dial path, .dial line { fill: none; vector-effect: non-scaling-stroke; }
-.d-word { /* the "SA-X" ghost word, like the poster: inside the arch, the car in front of it */
-  fill: #d6d7da; font-family: var(--font); font-size: 236px; font-weight: 900; font-stretch: 62%; letter-spacing: -0.02em;
-  -webkit-user-select: none; user-select: none;
-}
-.d-arch, .d-ticks line { stroke: #a3a6ab; stroke-width: 1px; }
-.d-ticks line.mj { stroke: #6b6e73; stroke-width: 1.5px; }
-.d-fill { stroke: url(#dial-acc); stroke-width: 3px; }
-.d-needle { stroke: var(--acc-text); stroke-width: 2.5px; }
-.d-lap-g line { stroke: var(--acc-b); stroke-width: 2.5px; }
-.acc-a { stop-color: var(--acc-a); }
-.acc-b { stop-color: var(--acc-b); }
-.dial-l { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; }
-.dial-l > span { position: absolute; -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%); white-space: nowrap; text-align: center; line-height: 1; }
-.dl i { display: block; font-style: normal; font-size: 11px; font-weight: 600; font-stretch: 75%; letter-spacing: 0.04em; color: var(--muted-light-bg); font-variant-numeric: tabular-nums; }
-.dl small { display: block; margin-top: 3px; font-size: 8px; font-weight: 700; font-stretch: 112%; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted-light-bg); }
-.dl i, .dl small { transition: color 200ms var(--ease-out); }
-.dl.lit i { font-weight: 800; color: var(--acc-text); }
-.dl.lit small { color: var(--acc-text); }
-.dial-l > .d-lap { -webkit-transform: translate(-50%, -100%); transform: translate(-50%, -100%); } /* sits just above the SA-X word */
-.d-lap { font-size: 12px; font-weight: 700; font-stretch: 75%; color: var(--text-light-bg); }
-.d-lap b { display: block; margin-bottom: 3px; font-size: 8px; font-weight: 700; font-stretch: 112%; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted-light-bg); }
-.d-t { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; transition: color 600ms var(--ease-std); }
-.d-lap.run .d-t { color: var(--acc-text); transition-duration: 0ms; }
-@media (min-width: 768px) {
-  .dl i { font-size: 14px; } .dl small { font-size: 9px; }
-  .d-lap { font-size: 18px; } .d-lap b { font-size: 11px; } .d-t { font-size: 40px; }
-}
 @media (min-width: 640px) { .air path { stroke-width: 1.3px; } }
 @media (min-width: 1024px) { .air path { stroke-width: 0.95px; } }
+
+/* Engine reveal (council v7, after animejs.com): in pin mode the SA-X first draws itself as a line drawing,
+   nose to tail, then the render develops over it behind a scan line as you scroll. main.js adds all of it;
+   without JS, with reduced motion, on old browsers and in print the render shows as before. Black and grey only. */
+.pin .car-stage.cad-on picture { -webkit-transform: none; transform: none; -webkit-transition: none; transition: none; }
+.cad-w { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.cad-wi { width: 100%; height: 100%; }
+.cad { display: block; width: 100%; height: 100%; }
+.cad-fill { fill: var(--paper); }
+.cad-in, .cad-sil { fill: none; stroke: var(--text-light-bg); stroke-linecap: round; stroke-linejoin: round; }
+.cad-in { stroke-width: 1.6; stroke-opacity: 0.75; } /* viewBox units: the car is small on phones */
+.cad-sil { stroke-width: 2.3; }
+.dev { overflow: hidden; }
+.scan {
+  position: absolute; top: -4%; bottom: -4%; left: 0; width: 1px; margin-left: -1px;
+  background: var(--text-light-bg); opacity: 0; pointer-events: none;
+  -webkit-transition: opacity 250ms var(--ease-std); transition: opacity 250ms var(--ease-std);
+}
+@media (min-width: 640px) { .cad-in { stroke-width: 1.05; } .cad-sil { stroke-width: 1.6; } }
+@media (min-width: 1024px) { .cad-in { stroke-width: 0.8; } .cad-sil { stroke-width: 1.25; } }
 
 /* Season: a line fills down the timeline as you scroll; the race at the end inverts when it arrives */
 .timeline { position: relative; }
@@ -899,6 +896,7 @@ button { font: inherit; color: inherit; }
   .banner-copy { position: static !important; }
   .label, .muted, .specs dt, .specs dd > span:last-child, .tier-name, .tag, .partner-tier, .partner-row li p, .exposure h3, .faq details p, .timeline time { color: #333 !important; }
   .hero-car img, .car-stage img { max-width: 60%; margin: 0 auto; }
+  .car-word { display: none; }
   .specs, .specs > div, .tier, .tier ul, .tier li, .partners, .partner-row, .faq-list, .faq details, .timeline, .timeline li, .process, .process li, .team, .team li { border-color: #bbb !important; }
   .tier, .faq details, .timeline li, .partner-row { break-inside: avoid; page-break-inside: avoid; }
   .partners .logo img { -webkit-filter: invert(1) grayscale(1); filter: invert(1) grayscale(1); }
@@ -912,8 +910,8 @@ button { font: inherit; color: inherit; }
   .car-stage { position: static !important; }
   .car-figure, .car-stage picture { -webkit-transform: none !important; transform: none !important; }
   .car-stage { overflow: visible !important; }
-  .air, .dial, .dial-l { display: none !important; }
-  .car-figure { margin-top: 0 !important; }
+  .air, .cad-w, .scan { display: none !important; }
+  .dev, .devi { -webkit-transform: none !important; transform: none !important; }
   .js .bp .co.on .co-t { opacity: 1 !important; }
   .reveal-foot .footer { position: static !important; }
   .hero-lead, .footer-cols a, .footer-row, .footer-row a, .fine { color: #333 !important; }
