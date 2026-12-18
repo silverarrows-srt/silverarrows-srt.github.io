@@ -1,6 +1,6 @@
 # Clean line drawing of the SA-X for the car reveal (replaces the edge trace).
-# Outline: the render's alpha edge, smoothed. Inside: a few hand-placed lines
-# (wheels as ellipses, the sidepod box, wing and halo edges) measured on a grid.
+# Outline: the render's alpha edge, smoothed. Inside: main and detail lines read off
+# an edge map of the render (wheels, sidepod box, wings, halo, bodywork), two weights.
 # Run from the repo root: python3 .claude/tools/car-lines/draw.py [preview.png]
 import sys, math
 import numpy as np, cv2
@@ -66,33 +66,41 @@ def simp(P, e=0.45):
 up, lo = simp(up), simp(lo)
 closed = simp(np.vstack([up, lo[::-1][1:-1]]), 0.6)
 
-# ---- inside lines (image px, measured on a 10 px grid) ----
-L = []
-# front wheel, near: outer face, rim, tyre back edge, tread top/bottom
-L += [arc(205, 207, 45, 53, -90, 270), arc(203, 207, 31, 35, -90, 270),
-      arc(184, 205, 41, 52, 100, 250), poly([(168, 156), (205, 154)])]
-# front wheel, far (only its top shows)
-L += [arc(137, 177, 40, 53, 185, 300)]
-# front wing: main plane leading edge and the lower element
-L += [cr([(30, 212), (70, 203), (110, 189), (143, 174)]), cr([(52, 222), (85, 232), (142, 237)])]
+# ---- inside lines (image px, read off a Canny edge map of the render on a 10 px grid) ----
+# Two weights, like a technical drawing: L = main parts, D = fine detail (hairline).
+L, D = [], []
+# front wheel, near: outer face (main); rim, tyre back edge, tread top, centre mark (detail)
+L += [arc(201, 208, 48, 51, -90, 270)]
+D += [arc(199, 207, 33, 34, -90, 270), arc(183, 207, 42, 50, 100, 250), poly([(165, 158), (201, 157)]),
+      poly([(195, 208), (207, 208)]), poly([(201, 202), (201, 214)])]
+# front wheel, far: only its top shows above the near wheel
+L += [arc(150, 178, 50, 53, 196, 272)]
+D += [arc(152, 182, 38, 45, 208, 322)]
+# front wing: main plane edge (main), lower element (detail)
+L += [cr([(46, 219), (90, 199), (150, 170)])]
+D += [cr([(52, 222), (85, 232), (142, 240)])]
 # halo: inner edge
-L += [cr([(222, 117), (262, 120), (300, 123), (338, 125)])]
-# sidepod box: top edge, front and rear edges, floor line
-L += [poly([(262, 172), (392, 161), (521, 150)]), poly([(262, 172), (262, 238)]),
-      poly([(521, 150), (521, 235)]), poly([(262, 238), (392, 237), (521, 235)])]
-# chassis top line from the cockpit back
-L += [cr([(262, 148), (330, 147), (420, 142), (521, 137)])]
-# rear wheel, near: outer face, rim, tyre back edge
-L += [arc(581, 187, 48, 50, -90, 270), arc(582, 188, 37, 38, -90, 270), arc(560, 184, 44, 50, 205, 245)]
-# rear body: diffuser edge
-L += [poly([(640, 166), (686, 175), (708, 196)])]
-# rear wing: lower edge of the upper plane, endplate edge
-L += [poly([(611, 33), (659, 34)]), poly([(642, 58), (716, 69)]), poly([(668, 70), (668, 98)])]
+D += [cr([(228, 118), (270, 121), (310, 123), (352, 125)])]
+# sidepod box: front-top edge, front and rear edges, floor line (main); far top edge (detail)
+L += [poly([(262, 173), (392, 162), (520, 151)]), poly([(262, 173), (262, 240)]),
+      poly([(520, 151), (520, 233)]), poly([(262, 240), (392, 237), (520, 233)])]
+D += [poly([(246, 150), (520, 149)])]
+# rear wheel, near: outer face (main); rim, tyre back edge, centre mark (detail)
+L += [arc(580, 187, 48, 50, -90, 270)]
+D += [arc(582, 190, 37, 39, -90, 270), arc(560, 184, 44, 50, 205, 245),
+      poly([(574, 190), (588, 190)]), poly([(581, 183), (581, 197)])]
+# rear bodywork: fairing over the rear wheel, diffuser edge (main); deck under the wing (detail)
+L += [cr([(523, 127), (563, 127), (613, 132), (637, 141), (640, 166)]),
+      poly([(640, 166), (680, 168), (707, 183), (710, 194)])]
+D += [poly([(628, 100), (689, 100)])]
+# rear wing: upper plane lower edges, lower plane edges, endplate edge
+L += [poly([(588, 22), (617, 33), (659, 34)]), poly([(645, 50), (667, 72), (713, 69)])]
+D += [poly([(667, 72), (667, 97)])]
 
 def bx(d):
     nums = [float(v) for v in __import__('re').findall(r'-?\d+\.?\d*', d)]
     return min(nums[0::2]) if nums else 0
-L.sort(key=bx)
+L.sort(key=bx); D.sort(key=bx)
 
 svg = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 739 274">
 <!-- SA-X line drawing from images/sa-x-side.png (outline from its alpha edge, inside lines placed by hand, livery left out). Made by .claude/tools/car-lines/draw.py, drawn in by js/main.js. -->
@@ -100,11 +108,14 @@ svg = '''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 739 274">
 <g class="cad-in">
 %s
 </g>
+<g class="cad-d">
+%s
+</g>
 <g class="cad-sil">
 <path d="%s"/>
 <path d="%s"/>
 </g>
 </svg>
-''' % (cr(closed, True), '\n'.join('<path d="%s"/>' % d for d in L), cr(up), cr(lo))
+''' % (cr(closed, True), '\n'.join('<path d="%s"/>' % d for d in L), '\n'.join('<path d="%s"/>' % d for d in D), cr(up), cr(lo))
 open('images/sa-x-lines.svg', 'w').write(svg)
-print(len(L), 'inside lines,', len(up) + len(lo), 'outline points,', len(svg), 'bytes')
+print(len(L), 'main +', len(D), 'detail lines,', len(up) + len(lo), 'outline points,', len(svg), 'bytes')

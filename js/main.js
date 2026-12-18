@@ -389,7 +389,8 @@
     var scan = document.createElement('span');
     scan.className = 'scan';
     figEl.insertBefore(scan, dw.nextSibling);
-    var sil = svg.querySelectorAll('.cad-sil path'), lines = svg.querySelectorAll('.cad-in path');
+    var sil = svg.querySelectorAll('.cad-sil path'), lines = svg.querySelectorAll('.cad-in path'),
+      fine = svg.querySelectorAll('.cad-d path');
     var fill = svg.querySelector('.cad-fill');
     var c = { drawn: false, dT: 0, dC: 0 };
     c.dev = function (d) {
@@ -402,15 +403,23 @@
       scan.style.opacity = d > 0 && d < 1 ? '1' : '0';
     };
     c.dev(0);
-    each(lines, function (l) {
+    function markX(l) {
       var x = 0;
       try { x = l.getBBox().x; } catch (e) {}
       l.setAttribute('data-x', x);
-    });
+    }
+    each(lines, markX);
+    each(fine, markX);
+    // Like a technical drawing being made: outline first, then the main parts, then the hairline detail
+    function byX(base, span) {
+      return function (el) { return base + parseFloat(el.getAttribute('data-x')) / 739 * span; };
+    }
     c.draw = A.timeline({ autoplay: false, complete: function () { c.drawn = true; motionReq(); } })
       .add({ targets: sil, strokeDashoffset: [A.setDashoffset, 0], duration: 1700, easing: 'easeInOutSine' }, 0)
       .add({ targets: lines, strokeDashoffset: [A.setDashoffset, 0], duration: 600, easing: 'easeOutSine',
-        delay: function (el) { return 200 + parseFloat(el.getAttribute('data-x')) / 739 * 1150; } }, 0)
+        delay: byX(250, 1100) }, 0)
+      .add({ targets: fine, strokeDashoffset: [A.setDashoffset, 0], duration: 500, easing: 'easeOutSine',
+        delay: byX(650, 1100) }, 0)
       .add({ targets: fill, opacity: [0, 1], duration: 500, easing: 'linear' }, 1450);
     c.draw.seek(0);
     stage.classList.add('cad-on');
@@ -419,7 +428,7 @@
   function loadCad() {
     if (!window.anime || !window.XMLHttpRequest) return;
     var x = new XMLHttpRequest();
-    x.open('GET', 'images/sa-x-lines.svg?v=11');
+    x.open('GET', 'images/sa-x-lines.svg?v=12');
     x.onload = function () { if (x.status === 200) buildCad(x.responseText); };
     x.send();
   }
