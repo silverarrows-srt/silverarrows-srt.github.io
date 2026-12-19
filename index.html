@@ -20,7 +20,7 @@
   <link rel="preload" href="fonts/mona-sans-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="images/sa-x-side.webp" as="image" type="image/webp">
   <script>document.documentElement.className += ' js';</script>
-  <link rel="stylesheet" href="css/style.css?v=32">
+  <link rel="stylesheet" href="css/style.css?v=33">
 </head>
 <body>
 
@@ -73,11 +73,13 @@
       <div class="hero-stage">
         <figure class="hero-car">
           <span class="track" aria-hidden="true"><i class="tk tk1"></i><i class="tk tk2"></i><i class="tk tk3"></i><i class="tk tk4"></i><span class="track-tag">SA-X<b>No. 1</b></span></span>
-          <picture>
-            <source type="image/webp" srcset="images/sa-x-side.webp">
-            <img src="images/sa-x-side.png" width="739" height="274" alt="The SA-X, a glossy black miniature race car with partner logos on its sides" fetchpriority="high">
-          </picture>
-          <span class="car-floor" aria-hidden="true"></span>
+          <div class="hero-move">
+            <picture>
+              <source type="image/webp" srcset="images/sa-x-side.webp">
+              <img src="images/sa-x-side.png" width="739" height="274" alt="The SA-X, a glossy black miniature race car with partner logos on its sides" fetchpriority="high">
+            </picture>
+            <span class="car-floor" aria-hidden="true"></span>
+          </div>
         </figure>
       </div>
 
@@ -209,6 +211,8 @@
         </li>
       </ul>
 
+      <div class="drive-by" aria-hidden="true"><span class="db-road"></span><span class="db-car"><picture><source type="image/webp" srcset="images/sa-x-side.webp"><img src="images/sa-x-side.png" width="739" height="274" alt="" loading="lazy"></picture></span></div>
+
       <div class="exposure reveal">
         <p class="label">Where your brand races</p>
         <ul class="exp-list"><li>On the SA-X</li><li>At race events</li><li>Instagram @silverarrows_srt</li><li>This website</li></ul>
@@ -253,6 +257,10 @@
           <span class="st-n" aria-hidden="true">03</span>
         </li>
       </ol>
+      <div class="lane" aria-hidden="true">
+        <div class="lane-track"><span class="lane-dash"></span><span class="lane-m m1 hit">26 JUL</span><span class="lane-m m2 hit">20 AUG</span><span class="lane-m m3 hit">26-27 AUG</span></div>
+        <span class="lane-car"><picture><source type="image/webp" srcset="images/sa-x-side.webp"><img src="images/sa-x-side.png" width="739" height="274" alt="" loading="lazy"></picture></span>
+      </div>
     </div>
   </section>
 
@@ -277,6 +285,7 @@
             <button type="button" class="copy-btn" data-copy="@silverarrows_srt" aria-label="Copy Instagram handle">Copy</button>
           </li>
         </ul>
+        <div class="park" aria-hidden="true"><span class="park-car"><picture><source type="image/webp" srcset="images/sa-x-side.webp"><img src="images/sa-x-side.png" width="739" height="274" alt="" loading="lazy"></picture></span><span class="park-line"></span></div>
       </div>
       <!-- Formspree form mrpqvndo. Messages go to the team inbox set up on formspree.io. -->
       <form class="form reveal" action="https://formspree.io/f/mrpqvndo" method="POST" novalidate>
@@ -331,7 +340,7 @@
   </figure>
 </div>
 
-<script src="js/vendor/anime.min.js?v=32" defer></script>
-<script src="js/main.js?v=32" defer></script>
+<script src="js/vendor/anime.min.js?v=33" defer></script>
+<script src="js/main.js?v=33" defer></script>
 </body>
 </html>

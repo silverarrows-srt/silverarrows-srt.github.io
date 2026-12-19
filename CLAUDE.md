@@ -136,7 +136,7 @@ When something changes (a decision, a status, a filled-in detail), update this f
   - the page lifts away to reveal the footer (only when the footer fits the screen)
 - Rules kept: everything shows at once under reduced motion, without JS and in print. Old iOS (no IntersectionObserver or sticky) gets the static page.
 - Skipped on purpose: start-light preloader (makes people wait, F1 cue), squircles, AI video, confetti, cursor effects, liquid metal, CRT, glows, 8-bit look, cover flow, stacking cards, pinned horizontal scroll (judders on iOS 12), turntable crossfade, middle truncation.
-- CSS/JS links carry `?v=32` (og image `?v=9`; the car drawing `images/sa-x-lines.svg?v=32` in main.js). Bump it on every change so phones do not show the old file.
+- CSS/JS links carry `?v=33` (og image `?v=9`; the car drawing `images/sa-x-lines.svg?v=33` in main.js). Bump it on every change so phones do not show the old file.
 
 ## Next round (planned 17 Dec 2026, waiting for the user's picks)
 - Step 1 DONE (17 Dec): the cars drove in from the left while their noses point left, so they looked like they reversed. Both now arrive from the right, once, and nothing runs backwards on scroll up. Wind-tunnel airflow lines (traced from the car's outline with Python, animated with SVG/JS) sit behind the side-view car; pulses run nose to tail, paused off screen; static under reduced motion/no-JS, hidden in print. `.car-stage` clips its content.
@@ -179,6 +179,14 @@ When something changes (a decision, a status, a filled-in detail), update this f
 - Removed: the horizon SVG and blue glows (now a soft white studio light behind and under the car), the dot grid and the blueprint paper grid, the chrome gradient (word and logo mark now flat), the gradient on the light button, Newsreader. The spec-card foil is a plain white sheen.
 - Tried and removed: a floor reflection under the car (invisible on a black car).
 - This replaces the Council v11 palette and type notes below; its layout and effects stay.
+- The car on every scroll (19 Dec, user: "with every scroll make the car do something"; this lifts the old "no scroll-linked car" rule for these moments). Real render only, always nose first (leftwards), transform only:
+  - 01 hero: the car speeds off forward as the hero scrolls away (a `.hero-move` wrapper; the load drive-in stays on the picture); the tracking box fades.
+  - 02 the car: the exploded blueprint pin, as before.
+  - 03 partners: `.drive-by`, the car drives past under the partner plates, slowing in the middle so the logos read.
+  - 04 season: `.lane`, a road stuck to the foot of the screen while the cards stack; the car holds still and the dates come to it, oldest first, until the race sits under it (marker turns white when reached).
+  - 05 contact: `.park`, the car rolls in and brakes beside the contact list; it drives off when a message is sent.
+  - Without JS, reduced motion, old iOS and print: every car rests in its final place (the lane is not sticky).
+  - No ChatGPT or other image model was used: the car pictures stay the team's real render.
 
 ## Council v11: recording redesign (19 Dec 2026, full rebuild from the user's saved reels)
 - Brief: the user sent a 78 s recording of saved design reels and asked for a full redesign that feels premium and hand-made. 5 advisors + chairman, then a palette round after the user sent two palettes ("sea sparkle", "noctilucent") and asked for the best blend with silver, white and grey.

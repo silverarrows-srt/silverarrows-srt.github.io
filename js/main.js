@@ -1,5 +1,5 @@
 // Silver Arrows: menu, reveals, photo viewer, contact form, copy, back to top, text roll, split-flap boards,
-// foil spec card, car blueprint, stacking season cards, footer clock.
+// foil spec card, car blueprint, stacking season cards, the car on every scroll, footer clock.
 // Plain ES5 so it runs on old iPads and phones too.
 (function () {
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -210,6 +210,8 @@
         barTo(1, 250, 'cubic-bezier(.4,0,.2,1)');
         sendBtn.classList.add('sent');
         label.textContent = 'Sent';
+        var pc = document.querySelector('.park-car');
+        if (pc && !reduceMotion) pc.classList.add('gone'); // the parked car drives off with the message
         barTimer = setTimeout(function () {
           done.hidden = false;
           done.focus(); // the panel covers the button: move focus to it so screen readers read it out
@@ -706,7 +708,7 @@
   function loadCad() {
     if (!window.anime || !window.XMLHttpRequest) return;
     var x = new XMLHttpRequest();
-    x.open('GET', 'images/sa-x-lines.svg?v=32');
+    x.open('GET', 'images/sa-x-lines.svg?v=33');
     x.onload = function () { if (x.status === 200) buildCad(x.responseText); };
     x.send();
   }
@@ -814,6 +816,54 @@
     setX(growPic, p < 1 ? 'scale(' + (0.86 + 0.14 * p).toFixed(4) + ')' : '');
   }
 
+  // The car on every scroll. Always nose first (the render points left, so forward is leftwards).
+  // 01 the car speeds off as the hero scrolls away; 03 it drives past the partners, slowing in the middle;
+  // 04 a road along the foot of the screen, where the season dates come to the car; 05 it rolls in and parks.
+  var heroCar = document.querySelector('.hero-car'), hMove = document.querySelector('.hero-move'),
+    hTrack = document.querySelector('.hero-car .track');
+  var dbWrap = document.querySelector('.drive-by'), dbCar = document.querySelector('.db-car');
+  var lane = document.querySelector('.lane'), laneTrack = document.querySelector('.lane-track'),
+    laneMs = document.querySelectorAll('.lane-m'), stackEl = document.querySelector('.stack');
+  var parkEl = document.querySelector('.park'), parkCar = document.querySelector('.park-car');
+  var rideOn = !!(motionOK && heroCar && hMove);
+  var laneK = [2.5, 1.5, 0.5]; // where each date sits on the road, in lane widths (oldest nearest the car)
+  if (rideOn && lane && canSticky2) lane.classList.add('lane-live');
+  function put(el, v) { if (el._v === v) return; el._v = v; setX(el, v); }
+  function updRide(vh) {
+    var r, p, e;
+    r = heroCar.getBoundingClientRect();
+    if (r.bottom > -80 && r.top < vh) {
+      p = clamp((vh * 0.5 - r.top) / (vh * 0.55), 0, 1);
+      put(hMove, p > 0 ? 'translate3d(' + (-p * p * (r.right + 60)).toFixed(1) + 'px,0,0)' : '');
+      if (hTrack) hTrack.style.opacity = (1 - clamp(p * 2.2, 0, 1)).toFixed(3);
+    }
+    if (dbWrap) {
+      r = dbWrap.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < vh) {
+        p = clamp((vh - r.top) / (vh + r.height), 0, 1);
+        e = 0.5 + 4 * Math.pow(p - 0.5, 3); // fast in, slow past the middle, fast out
+        put(dbCar, 'translate3d(' + ((1 - 2 * e) * (r.width / 2 + dbCar.offsetWidth / 2 + 20)).toFixed(1) + 'px,0,0)');
+      }
+    }
+    if (lane && stackEl) {
+      r = stackEl.getBoundingClientRect();
+      if (r.bottom > -200 && r.top < vh) {
+        p = clamp((vh * 0.5 - r.top) / Math.max(1, r.height - vh * 0.5), 0, 1);
+        var tx = -72.667 + p * 76.667; // % of the road (3 lane widths): from before the first date to the race under the car
+        put(laneTrack, 'translate3d(' + tx.toFixed(3) + '%,0,0)');
+        each(laneMs, function (m, i) { m.classList.toggle('hit', tx * 0.03 + laneK[i] >= 0.6); });
+      }
+    }
+    if (parkEl && !parkCar.classList.contains('gone')) {
+      r = parkEl.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < vh + 100) {
+        p = clamp((vh - r.top) / (vh * 0.55), 0, 1);
+        e = 1 - Math.pow(1 - p, 3); // rolls in and brakes to a stop
+        put(parkCar, e < 1 ? 'translate3d(' + ((1 - e) * (parkCar.offsetWidth + 24)).toFixed(1) + 'px,0,0)' : '');
+      }
+    }
+  }
+
   var motionTicking = false;
   function motionFrame() {
     motionTicking = false;
@@ -822,6 +872,7 @@
     if (stackOn) updStack(vh);
     if (hls.length) updHl(vh);
     if (growOn) updGrow(vh);
+    if (rideOn) updRide(vh);
     if (holoScroll) holoScroll(vh);
   }
   function motionReq() {
@@ -829,7 +880,7 @@
     motionTicking = true;
     window.requestAnimationFrame(motionFrame);
   }
-  if (pinOn || stackOn || holoScroll || hls.length || growOn) {
+  if (pinOn || stackOn || holoScroll || hls.length || growOn || rideOn) {
     window.addEventListener('scroll', motionReq, { passive: true });
     window.addEventListener('resize', function () {
       // Only a width change re-sizes the pin, so the phone toolbar sliding in and out does not make it jump.
