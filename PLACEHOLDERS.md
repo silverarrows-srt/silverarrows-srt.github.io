@@ -39,6 +39,7 @@ Ask the team captain these questions, then send the answers to Claude.
 - [ ] Test on a real iPhone and a real Android phone after it goes live.
 
 - Car mechanics for the drawing: does the SA-X have tether-line guides (eyelets) and wheel bearings? Where are they? The drawing shows only parts we know (wheels, front axle, hubs, CO2 cartridge).
+- **Car touch-up (19 Dec).** On the site's renders, the white competition sticker box (white "A" plus the STEM Racing Malaysia logo) was filled in with the black sidepod around it, and the white helmet was toned to dark silver. Partner logos were not touched. Is the team happy with that, or do they want the sticker shown?
 - **Race number (checked 18 Dec).** The nose number is a stylised 1 with a long top stroke, so in some photos it reads like a 7. The top-view render shows a clear 1, so the site keeps 1.
 - **Real photos (sent 18 Dec).** The team-mat photo is now in the gallery (location data removed); the workshop and track photos were left out. Please send the original files (not WhatsApp copies) so they can be sharper. Who took the track photo? The jersey picture is a mockup: is the jersey printed yet?
 - **Finish.** The site says "glossy black" (from Instagram), but the photos show a textured matte finish. Which is right?

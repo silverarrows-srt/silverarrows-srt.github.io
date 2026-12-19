@@ -708,7 +708,7 @@
   function loadCad() {
     if (!window.anime || !window.XMLHttpRequest) return;
     var x = new XMLHttpRequest();
-    x.open('GET', 'images/sa-x-lines.svg?v=35');
+    x.open('GET', 'images/sa-x-lines.svg?v=36');
     x.onload = function () { if (x.status === 200) buildCad(x.responseText); };
     x.send();
   }
@@ -892,26 +892,163 @@
     motionFrame();
   }
 
-  // Gallery on phones: a swipe strip with a counter and a bar.
-  var gal = document.querySelector('.gallery');
-  var meter = document.querySelector('.g-meter');
-  if (gal && meter) {
-    var gCount = meter.querySelector('.g-count'), gBar = meter.querySelector('.g-bar i');
-    var gTotal = gal.children.length, gTick = false;
-    var two = function (n) { return (n < 10 ? '0' : '') + n; };
-    var updGal = function () {
-      gTick = false;
-      var max = gal.scrollWidth - gal.clientWidth;
-      var p = max > 0 ? clamp(gal.scrollLeft / max, 0, 1) : 0;
-      gCount.textContent = two(Math.round(p * (gTotal - 1)) + 1) + ' / ' + two(gTotal);
-      setX(gBar, 'scaleX(' + (1 / gTotal + p * (1 - 1 / gTotal)).toFixed(4) + ')');
+  // Views (council v13): one stage, one car, and the camera moves round it: side, rear three-quarter, then it rises
+  // over the car (top) and pushes in on the front wing logos. Only the team's real renders, lined up on one ground line.
+  // Tablets and up: the stage pins and scroll moves the camera. Phones: no second pin; a swipe moves it.
+  // No JS, reduced motion and print: the three views side by side.
+  var cam = document.querySelector('.cam');
+  var camStage = cam && cam.querySelector('.cam-stage');
+  var camOn = !!(motionOK && camStage && camStage.querySelectorAll('.cam-v').length === 3);
+  if (camOn) {
+    var camPin = cam.querySelector('.cam-pin');
+    var camVs = camStage.querySelectorAll('.cam-v'), camImgs = camStage.querySelectorAll('.cam-v img');
+    var camBtns = cam.querySelectorAll('.cam-steps button'), camLine = cam.querySelector('.cam-line i');
+    var camMark = cam.querySelector('.cm-cam'), camRead = document.querySelector('.cam-read');
+    var camCount = camRead && camRead.querySelector('.cam-count'), camName = camRead && camRead.querySelector('.cam-name');
+    var CAM_NAMES = ['Side', 'Rear three-quarter', 'Top', 'Front wing'];
+    // image px: [width, height, alpha bottom, centre x] (side, rear) and the wing box in the top view
+    var SIDE = [739, 274, 261, 369], REAR = [649, 321, 308, 324], TOP = [552, 860, 848];
+    var WING = { x: 275, y: 752, w: 485, h: 195 };
+    var camScroll = !!(canSticky && window.matchMedia && window.matchMedia('(min-width: 640px)').matches);
+    var camT = 0, camShown = -1, camGeo = null, camDist = 1, camTop = 0, camAnim = null;
+    docEl.classList.add('cam-live');
+    cam.classList.add(camScroll ? 'cam-scroll' : 'cam-swipe');
+    if (camScroll) docEl.classList.add('cam-scroll');
+    var place = function (img, w, h, l, t) {
+      img.style.width = w.toFixed(1) + 'px'; img.style.height = h.toFixed(1) + 'px';
+      img.style.left = l.toFixed(1) + 'px'; img.style.top = t.toFixed(1) + 'px';
     };
-    gal.addEventListener('scroll', function () {
-      if (gTick) return;
-      gTick = true;
-      window.requestAnimationFrame(updGal);
-    }, { passive: true });
-    updGal();
+    var camSize = function () {
+      var vw = window.innerWidth, vh = window.innerHeight, navH = nav.offsetHeight;
+      var W = camStage.offsetWidth;
+      var H = Math.round(Math.min(W * (vw < 640 ? 0.78 : 0.5625), 520, camScroll ? vh - navH - 120 : 9999));
+      H = Math.max(H, 220);
+      camStage.style.height = H + 'px';
+      var G = H * 0.8, s, w, g = {};
+      // side
+      w = Math.min(W * 0.86, SIDE[0], H * 0.6 * SIDE[0] / SIDE[1]); s = w / SIDE[0];
+      place(camImgs[0], w, SIDE[1] * s, W / 2 - SIDE[3] * s, G - SIDE[2] * s);
+      // rear three-quarter
+      w = Math.min(W * 0.74, REAR[0], H * 0.66 * REAR[0] / REAR[1]); s = w / REAR[0];
+      place(camImgs[1], w, REAR[1] * s, W / 2 - REAR[3] * s, G - REAR[2] * s);
+      // top: nose down, cut off at the cockpit (faded), wing near the foot
+      var th = Math.min(H * 0.92, TOP[1]); s = th / TOP[1];
+      var tl = W / 2 - TOP[0] * s / 2, tt = H * 0.96 - TOP[2] * s;
+      place(camImgs[2], TOP[0] * s, th, tl, tt);
+      // the push-in: wing as wide as the stage allows without going past about 1.25x its real pixels
+      var ww = WING.w * s;
+      var z = Math.min(W * 0.9, WING.w * 1.25, H * 0.7 * WING.w / WING.h) / ww;
+      g.z = Math.max(1, z);
+      g.ox = WING.x * s; g.oy = WING.y * s;
+      g.dx = W / 2 - (tl + g.ox); g.dy = H * 0.52 - (tt + g.oy);
+      g.W = W; g.H = H;
+      camImgs[2].style.webkitTransformOrigin = camImgs[2].style.transformOrigin = g.ox.toFixed(1) + 'px ' + g.oy.toFixed(1) + 'px';
+      camGeo = g;
+      if (camScroll) {
+        camTop = Math.max(navH + 8, Math.round(navH + (vh - navH - camPin.offsetHeight) / 2));
+        camPin.style.top = camTop + 'px';
+        camDist = Math.round(vh * 1.5);
+        cam.style.height = (camPin.offsetHeight + camDist) + 'px';
+      }
+      camShown = -1;
+      camDraw(camT);
+    };
+    var fade = function (d) { d = Math.abs(d); return d <= 0.34 ? 1 : (d >= 0.5 ? 0 : 1 - (d - 0.34) / 0.16); };
+    var two = function (n) { return '0' + n; };
+    // plan-view camera mark: round the side to the back, up over the middle, then forward to the nose
+    var markAt = function (t) {
+      var a, x, y;
+      if (t <= 1) { a = (90 - 60 * t) * Math.PI / 180; x = 32 + 24 * Math.cos(a); y = 32 + 24 * Math.sin(a); }
+      else if (t <= 2) { var u = t - 1; x = 52.8 + (32 - 52.8) * u; y = 44 + (32 - 44) * u; }
+      else { x = 32 - 16 * (t - 2); y = 32; }
+      camMark.setAttribute('transform', 'translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ')');
+    };
+    var camDraw = function (t) {
+      var g = camGeo; if (!g) return;
+      var d, o, tf;
+      // 0 side and 1 rear: the camera swings round, so the car slides across and the shot cuts on the way
+      d = t; o = fade(d);
+      tf = o > 0 ? 'translate3d(' + (-d * g.W * 0.1).toFixed(1) + 'px,0,0) scale(' + (1 - 0.04 * Math.abs(d)).toFixed(4) + ')' : 'none';
+      camVs[0].style.opacity = o.toFixed(3); setX(camVs[0], tf);
+      d = t - 1; o = fade(d);
+      var tx = d < 0 ? -d * g.W * 0.1 : 0, dy = d > 0 ? d * g.H * 0.12 : 0; // in from the right, out downwards as the camera rises
+      tf = o > 0 ? 'translate3d(' + tx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0) scale(' + (1 - 0.04 * Math.abs(d)).toFixed(4) + ')' : 'none';
+      camVs[1].style.opacity = o.toFixed(3); setX(camVs[1], tf);
+      // 2 top: the camera rises (the car comes down into frame), then 3: it pushes in on the wing, same picture
+      d = t - 2; o = d >= 0 ? 1 : fade(d);
+      camVs[2].style.opacity = o.toFixed(3);
+      setX(camVs[2], d < 0 && o > 0 ? 'translate3d(0,' + (d * g.H * 0.12).toFixed(1) + 'px,0)' : 'none');
+      var u = clamp(d, 0, 1); u = u * u * (3 - 2 * u);
+      setX(camImgs[2], u > 0 ? 'translate3d(' + (u * g.dx).toFixed(1) + 'px,' + (u * g.dy).toFixed(1) + 'px,0) scale(' + (1 + (g.z - 1) * u).toFixed(4) + ')' : 'none');
+      setX(camLine, 'scaleX(' + (t / 3).toFixed(4) + ')');
+      markAt(t);
+      var k = Math.round(t);
+      if (k !== camShown) {
+        camShown = k;
+        each(camBtns, function (b, i) { b.setAttribute('aria-pressed', i === k ? 'true' : 'false'); });
+        if (camCount) { camCount.textContent = two(k + 1) + ' / 04'; camName.textContent = CAM_NAMES[k]; }
+      }
+    };
+    // scroll: pinned, with a short hold at each view
+    var camFromScroll = function () {
+      var r = cam.getBoundingClientRect();
+      if (r.bottom < -50 || r.top > window.innerHeight + 50) return;
+      var p = clamp((camTop - r.top) / camDist, 0, 1) * 3;
+      var k = Math.min(2, Math.floor(p)), f = p - k;
+      f = clamp((f - 0.12) / 0.76, 0, 1);
+      camT = k + f * f * (3 - 2 * f);
+      camDraw(camT);
+    };
+    var camGo = function (to) {
+      if (camScroll) {
+        var r = cam.getBoundingClientRect(), y = (window.pageYOffset || docEl.scrollTop) + r.top - camTop;
+        var f = to === 0 ? 0 : to === 3 ? 1 : (to / 3);
+        window.scrollTo(0, Math.round(y + f * camDist + (to > 0 && to < 3 ? 2 : 0)));
+        return;
+      }
+      var from = camT, t0 = null;
+      if (camAnim) window.cancelAnimationFrame(camAnim);
+      var step = function (ts) {
+        if (t0 === null) t0 = ts;
+        var q = clamp((ts - t0) / 520, 0, 1); q = 1 - Math.pow(1 - q, 3);
+        camT = from + (to - from) * q; camDraw(camT);
+        camAnim = q < 1 ? window.requestAnimationFrame(step) : null;
+      };
+      camAnim = window.requestAnimationFrame(step);
+    };
+    each(camBtns, function (b) { b.addEventListener('click', function () { camGo(+b.getAttribute('data-cam')); }); });
+    if (camScroll) {
+      window.addEventListener('scroll', function () { window.requestAnimationFrame(camFromScroll); }, { passive: true });
+    } else {
+      // swipe: the camera follows the finger, then settles on the nearest view (or the next one on a flick)
+      var sx = 0, sy = 0, st0 = 0, sTime = 0, sDrag = false, sAxis = 0;
+      camStage.addEventListener('touchstart', function (e) {
+        var p = e.touches[0]; sx = p.clientX; sy = p.clientY; st0 = camT; sTime = Date.now(); sDrag = true; sAxis = 0;
+        if (camAnim) { window.cancelAnimationFrame(camAnim); camAnim = null; }
+      }, { passive: true });
+      camStage.addEventListener('touchmove', function (e) {
+        if (!sDrag) return;
+        var p = e.touches[0], dx = p.clientX - sx, dy = p.clientY - sy;
+        if (!sAxis && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) sAxis = Math.abs(dx) > Math.abs(dy) ? 1 : 2;
+        if (sAxis !== 1) return;
+        camT = clamp(st0 - dx / (camGeo.W * 0.7), 0, 3); camDraw(camT);
+      }, { passive: true });
+      var sEnd = function (e) {
+        if (!sDrag) return; sDrag = false;
+        if (sAxis !== 1) { if (Math.abs(camT - Math.round(camT)) > 0.001) camGo(Math.round(camT)); return; }
+        var p = (e.changedTouches && e.changedTouches[0]) || { clientX: sx }, dx = p.clientX - sx;
+        var dt = Math.max(1, Date.now() - sTime), v = dx / dt, to = Math.round(camT);
+        if ((Math.abs(v) > 0.3 || (Math.abs(dx) > 40 && dt < 350)) && to === Math.round(st0)) to = Math.round(st0) + (v < 0 ? 1 : -1);
+        camGo(clamp(to, 0, 3));
+      };
+      camStage.addEventListener('touchend', sEnd, { passive: true });
+      camStage.addEventListener('touchcancel', sEnd, { passive: true });
+    }
+    var camW = window.innerWidth;
+    window.addEventListener('resize', function () { if (window.innerWidth !== camW) { camW = window.innerWidth; camSize(); if (camScroll) camFromScroll(); } });
+    window.addEventListener('load', function () { camSize(); if (camScroll) camFromScroll(); });
+    camSize();
+    if (camScroll) camFromScroll();
   }
 
   // Magnetic "Sponsor us": on laptops and desktops the button leans toward the cursor when it comes close,
