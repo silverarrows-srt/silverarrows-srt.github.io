@@ -171,6 +171,22 @@ When something changes (a decision, a status, a filled-in detail), update this f
   - Gate before merge: impeccable audit, web-design-guidelines, Lighthouse (DevTools MCP), WebKit and Firefox runs.
     - 18 Dec: Lighthouse (npm, local) desktop 100/100/100/100, mobile 92/100/100/100 (left-over hints are gzip/caching, which GitHub Pages does). Partner logos now lossless WebP in `<picture>` (same pixels, about half the size). Web-design-guidelines review: the magnet reads all boxes before writing; the "Message sent" panel takes focus (tabindex -1) so screen readers read it. WebKit and Firefox: blocked, the network does not allow cdn.playwright.dev; the user checks on real devices. Impeccable audit (18 Dec, read by hand because its launcher is not executable here): 17/20 (a11y 4, performance 3, theming 3, responsive 4, integrity 3). Open: the hero and studio renders show a number that reads as 7 while the text says 1; mobile LCP waits for the hero car's drive-in (by design); 44 hard-coded hex colours (P3).
 
+## Council v11: recording redesign (19 Dec 2026, full rebuild from the user's saved reels)
+- Brief: the user sent a 78 s recording of saved design reels and asked for a full redesign that feels premium and hand-made. 5 advisors + chairman, then a palette round after the user sent two palettes ("sea sparkle", "noctilucent") and asked for the best blend with silver, white and grey.
+- Palette (replaces the flat black/grey/white): "Noctilucent", tuned to silver.
+  - Night `#090d16` (raised `#0f1420`, cards `#161c2b`), soft white `#f0f0f0`, silver `#b4bac3`, steel `#8b919b`.
+  - Ultramarine `#2e4ad1` only for glows, large shapes and blueprint ink on paper. Lifted `#6f86ff` for small accents and focus on dark (raw `#2e4ad1` fails contrast on night).
+  - Aqua-ice only as the hot point of the hero horizon line, never a fill (aqua sits near Mercedes teal).
+  - Cool paper `#e9ecf1`, ink `#0b1020`, muted `#4f5664`.
+  - Rejected: "sea sparkle" (violet breaks the no-purple rule); copper (looked "kids" before).
+- Material: liquid chrome on the headline word "Engineered." and the logo mark only (sweeps once, never loops). Foil sheen on ONE card only: the spec sheet.
+- Type: Archivo stays. Newsreader Italic (`fonts/newsreader-italic.woff2`, OFL, 13 KB) only for the second voice of chapter headlines and the footer line. No mono face.
+- Layout: 5 chapters labelled "01 / 05" to "05 / 05": hero (car lit on a glowing horizon, tracking box "SA-X / No. 1"), the car (paper chapter: exploded blueprint, the spec sheet once, 4 views), partners, season (3 stacking cards, split-flap dates), contact. Footer with chrome mark, faint horizon and a live Kuala Lumpur clock.
+- Effects lifted from the ban list for this build: text roll on nav links and buttons (pointer and keyboard focus; touch gets a press state), split-flap on the spec values and season dates, chrome sweep, single-card foil, stacking (season only), shard wipes at the arrowhead angle between night and paper, magnet on "Sponsor us" only (6px).
+- Still banned: preloader, image trail, image sequence, custom cursor, sound, parallax, scroll progress bar, logo marquee, WebGL, any effect on partner logos (shown untouched), mono face, ghost word, hazard stripes, loops longer than 5 s.
+- From the Waterllama app the user pointed to: springy, tactile press states (scale .97, overshoot ease) on every button, and a liquid edge on the send progress bar.
+- Removed: the grey sections, hazard bands, the ghost "SA-X" word, the separate specs and gallery sections (folded into the car chapter), the odometer and the timeline beam.
+
 ## UX rules applied (Nov 2026, from the user's pasted tips)
 - Dark sections use near-black `#0e0f10` and soft white `#f0f0f0`, not pure `#000`/`#fff`, so text does not glow. Cards are one step lighter.
 - Package bars are monochrome: grey, silver, white. No bronze or gold colours.
