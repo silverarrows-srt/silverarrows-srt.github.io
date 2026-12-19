@@ -18,7 +18,12 @@
     menuIcon.setAttribute('href', icon);
     menuIcon.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', icon); // iOS 12.0/12.1
   }
-  menuBtn.addEventListener('click', function () { setMenu(!menu.classList.contains('open')); });
+  menuBtn.addEventListener('click', function () {
+    var open = !menu.classList.contains('open');
+    setMenu(open);
+    // Keyboard users land in the menu (it comes before the button in the page, so Tab alone would skip it)
+    if (open) { var first = menu.querySelector('a'); if (first) setTimeout(function () { first.focus(); }, 40); }
+  });
   menu.addEventListener('click', function (e) {
     // The tap can land on the number span inside a link, so walk up to the link.
     var el = e.target;
@@ -71,7 +76,11 @@
   box.addEventListener('click', function (e) { if (e.target !== boxImg) closeBox(); });
   box.addEventListener('keydown', function (e) { if (e.key === 'Tab') { e.preventDefault(); closeBtn.focus(); } });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' || e.key === 'Esc') { closeBox(); setMenu(false); }
+    if (e.key === 'Escape' || e.key === 'Esc') {
+      closeBox();
+      if (menu.classList.contains('open') && menu.contains(document.activeElement)) menuBtn.focus();
+      setMenu(false);
+    }
   });
 
   /* ---------- Contact form (Formspree, no page reload) ---------- */
@@ -761,12 +770,58 @@
     });
   }
 
+  // Apple-style reading light: in the two lead paragraphs each word lights up as you scroll through it.
+  // The words stay real text for screen readers; without motion they are simply all lit.
+  var hls = [];
+  if (motionOK && canIO) {
+    each(document.querySelectorAll('[data-hl]'), function (el) {
+      var words = el.textContent.replace(/^\s+|\s+$/g, '').split(/\s+/), ws = [];
+      el.textContent = '';
+      each(words, function (w, i) {
+        var sp = document.createElement('span');
+        sp.className = 'hw';
+        sp.appendChild(document.createTextNode(w));
+        el.appendChild(sp);
+        if (i < words.length - 1) el.appendChild(document.createTextNode(' '));
+        ws.push(sp);
+      });
+      hls.push({ el: el, ws: ws, n: -1 });
+    });
+    if (hls.length) docEl.classList.add('hl-on');
+  }
+  function updHl(vh) {
+    each(hls, function (h) {
+      var r = h.el.getBoundingClientRect();
+      if (r.bottom < -40 || r.top > vh + 40) return;
+      var p = clamp((vh * 0.88 - r.top) / (vh * 0.4 + r.height), 0, 1);
+      var n = Math.round(p * h.ws.length);
+      if (n === h.n) return;
+      each(h.ws, function (w, i) { w.classList.toggle('on', i < n); });
+      h.n = n;
+    });
+  }
+
+  // Apple-style photo reveal: the team-mat photo grows from an inset frame to the full column as it scrolls in.
+  // Tablets and up only (on phones it lives in the swipe strip). Transform only.
+  var growPic = document.querySelector('.g-wide picture');
+  var growOn = !!(motionOK && growPic && window.matchMedia && window.matchMedia('(min-width: 640px)').matches);
+  if (growOn) docEl.classList.add('grow');
+  function updGrow(vh) {
+    var r = growPic.parentNode.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > vh) return;
+    var p = clamp((vh - r.top) / (vh * 0.75), 0, 1);
+    p = p * p * (3 - 2 * p);
+    setX(growPic, p < 1 ? 'scale(' + (0.86 + 0.14 * p).toFixed(4) + ')' : '');
+  }
+
   var motionTicking = false;
   function motionFrame() {
     motionTicking = false;
     var vh = window.innerHeight;
     if (pinOn) updPin(vh);
     if (stackOn) updStack(vh);
+    if (hls.length) updHl(vh);
+    if (growOn) updGrow(vh);
     if (holoScroll) holoScroll(vh);
   }
   function motionReq() {
@@ -774,7 +829,7 @@
     motionTicking = true;
     window.requestAnimationFrame(motionFrame);
   }
-  if (pinOn || stackOn || holoScroll) {
+  if (pinOn || stackOn || holoScroll || hls.length || growOn) {
     window.addEventListener('scroll', motionReq, { passive: true });
     window.addEventListener('resize', function () {
       // Only a width change re-sizes the pin, so the phone toolbar sliding in and out does not make it jump.
