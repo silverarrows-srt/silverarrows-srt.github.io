@@ -400,7 +400,7 @@
       hTick = false;
       setX(hFoil, 'translate3d(' + ((0.5 - hx) * 40).toFixed(2) + '%,' + ((0.5 - hy) * 30).toFixed(2) + '%,0)');
       setX(hGlare, 'translate3d(' + ((hx - 0.5) * 50).toFixed(2) + '%,' + ((hy - 0.5) * 50).toFixed(2) + '%,0)');
-      if (hHover) setX(hTilt, 'perspective(1200px) rotateX(' + ((0.5 - hy) * 5).toFixed(2) + 'deg) rotateY(' + ((hx - 0.5) * 7).toFixed(2) + 'deg)');
+      if (hHover) setX(hTilt, 'perspective(1600px) rotateX(' + ((0.5 - hy) * 2.5).toFixed(2) + 'deg) rotateY(' + ((hx - 0.5) * 3.5).toFixed(2) + 'deg)');
     };
     var holoReq = function () { if (!hTick) { hTick = true; window.requestAnimationFrame(holoDraw); } };
     var holoAt = function (cx, cy) {
@@ -447,7 +447,7 @@
     var sh = stage.offsetHeight;
     pinTop = Math.max(navH + 8, Math.round(navH + (vh - navH - sh) / 2));
     // The exploded view needs more scroll: parts come together, then the render develops
-    pinDist = Math.round(vh * (cad ? 2.1 : 1.2));
+    pinDist = Math.round(vh * (cad ? (window.innerWidth < 640 ? 1.3 : 1.7) : 1.2));
     stage.style.top = pinTop + 'px';
     if (cad) cad.size();
     pin.style.height = (sh + pinDist) + 'px';
@@ -460,7 +460,11 @@
       b.style.strokeDashoffset = '0px';
     });
   }
-  function arrive() { arrived = true; ground.classList.add('on'); startAir(); motionReq(); }
+  function arrive() {
+    arrived = true; ground.classList.add('on'); startAir(); motionReq();
+    var st = stage.querySelector('.sm-state');
+    if (st) st.textContent = 'Assembled';
+  }
   function updPin(vh) {
     var r = pin.getBoundingClientRect();
     var start = vh * 0.85;
@@ -693,7 +697,7 @@
   function loadCad() {
     if (!window.anime || !window.XMLHttpRequest) return;
     var x = new XMLHttpRequest();
-    x.open('GET', 'images/sa-x-lines.svg?v=30');
+    x.open('GET', 'images/sa-x-lines.svg?v=31');
     x.onload = function () { if (x.status === 200) buildCad(x.responseText); };
     x.send();
   }
