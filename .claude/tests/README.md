@@ -11,3 +11,7 @@ Serve the repo first: `python3 -m http.server 8790` from the repo root. Then run
 - `car-seq.js`: screenshots of the car drawing, assembly and develop sequence at 1440 and 390 (`node car-seq.js <outdir>`).
 
 The car line drawing (`images/sa-x-lines.svg`) is made by `python3 .claude/tools/car-lines/draw.py` (needs opencv-python-headless, scipy, shapely and svgpathtools). The outline comes from the side render's alpha edge; the inside lines (wheels, sidepod box, wing and halo edges) are placed by hand in that script, in image pixels.
+
+- `winsb.js`: Windows-style scrollbars forced on; checks for sideways scroll at 1024 to 1920.
+- `touch.js`: taps on phone and tablet emulation (menu, links, copy, photo viewer, car moments).
+- `lanep.js`: the season road moves date by date on every screen height.

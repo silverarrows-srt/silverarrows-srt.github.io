@@ -708,7 +708,7 @@
   function loadCad() {
     if (!window.anime || !window.XMLHttpRequest) return;
     var x = new XMLHttpRequest();
-    x.open('GET', 'images/sa-x-lines.svg?v=33');
+    x.open('GET', 'images/sa-x-lines.svg?v=34');
     x.onload = function () { if (x.status === 200) buildCad(x.responseText); };
     x.send();
   }
@@ -848,7 +848,7 @@
     if (lane && stackEl) {
       r = stackEl.getBoundingClientRect();
       if (r.bottom > -200 && r.top < vh) {
-        p = clamp((vh * 0.5 - r.top) / Math.max(1, r.height - vh * 0.5), 0, 1);
+        p = clamp((vh * 0.75 - r.top) / Math.max(200, r.height - vh * 0.25), 0, 1); // from the first card coming in to the end of the stack, on any screen height
         var tx = -72.667 + p * 76.667; // % of the road (3 lane widths): from before the first date to the race under the car
         put(laneTrack, 'translate3d(' + tx.toFixed(3) + '%,0,0)');
         each(laneMs, function (m, i) { m.classList.toggle('hit', tx * 0.03 + laneK[i] >= 0.6); });
