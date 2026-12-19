@@ -188,7 +188,7 @@ When something changes (a decision, a status, a filled-in detail), update this f
 - Removed: the grey sections, hazard bands, the ghost "SA-X" word, the separate specs and gallery sections (folded into the car chapter), the odometer and the timeline beam.
 
 ## UX rules applied (Nov 2026, from the user's pasted tips)
-- Dark sections use near-black `#0e0f10` and soft white `#f0f0f0`, not pure `#000`/`#fff`, so text does not glow. Cards are one step lighter.
+- Dark sections use near-black (now night `#090d16`, was `#0e0f10`) and soft white `#f0f0f0`, not pure `#000`/`#fff`, so text does not glow. Cards are one step lighter.
 - Package bars are monochrome: grey, silver, white. No bronze or gold colours.
 - "Sponsor us" stays top right on every screen size. Under 360px it moves into the menu.
 - Form:
@@ -204,6 +204,10 @@ When something changes (a decision, a status, a filled-in detail), update this f
 - The redesign is live on `main` (PR #3, merged 1 Dec 2026). New work goes on branch `claude/laughing-curie-1nayu5`, then a pull request.
 - PR #5 (car-led hero, blueprint lines, partners row, animation round) is open and NOT merged, so the live site still shows the older version. Merge only with the user's yes.
 - PR #2 (Claude skills, `claude/add-claude-skills`) is open.
+- 19 Dec 2026: the council v11 redesign is on `claude/laughing-curie-1nayu5` (PR #5, still NOT merged). Preview: the private artifact VKHtk6ApcsurxkULrSM5Ry.
+  - Apple-style touches: reading light on the two big intro paragraphs (dim words at 0.62 opacity so they still pass contrast), the team-mat photo grows into place, springy presses, headline reveal and link roll on the legal pages (`js/doc.js`), a short entrance on the 404.
+  - Review agents (design, brand, QA) ran; QA fixes applied (focus rings, menu keyboard focus, tap targets 44px, small-screen sizes). The footer lift (`reveal-foot`) was removed: it caused layout shift.
+  - Tests: axe 0 on all 4 pages, no overflow or errors at 12 sizes and 19 devices, CLS 0, buttons 132/133 (the prospectus PDF does not exist yet), Lighthouse mobile 96/100/100/100, desktop 100s. WebKit and Firefox still untested here (not installed); the user checks on real devices.
 - Contact form is live on Formspree `mrpqvndo` (own fetch code, no Formspree script, so no third-party load).
 - Taken off on 30 Nov 2026 because the team had not confirmed them: the package prices and cards, the Team section and its roles, the season goals, the process steps, the FAQ, the reply promise and the "what happens next" steps.
   - Their CSS is kept ready for when the team confirms the details.
