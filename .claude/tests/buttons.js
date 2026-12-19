@@ -17,8 +17,8 @@ if(label==='desktop'){
   else {const r=await p.request.get(U+l.h);ok(`file ${l.h}`,r.status()===200,String(r.status()));}
  }
 }
-await p.click('.hero .cta a');await p.waitForTimeout(200);
-ok(`${label} hero button goes to sponsors`,p.url().endsWith('#sponsors'));
+await p.click('.hero-act .btn');await p.waitForTimeout(200);
+ok(`${label} hero button goes to contact`,p.url().endsWith('#contact'));
 const logos=await p.$$eval('.backed img',is=>is.map(i=>i.complete&&i.naturalWidth>0));ok(`${label} 4 partner logos load`,logos.length===4&&logos.every(Boolean));
 const rows=await p.$$eval('.backed li',ls=>new Set(ls.map(l=>{const r=l.getBoundingClientRect();return Math.round((r.top+r.bottom)/2)})).size);ok(`${label} logo row on one line`,rows===1,'rows='+rows);
 if(label!=='desktop'){
@@ -28,9 +28,9 @@ if(label!=='desktop'){
  await p.click('.menu-btn');await p.mouse.click(160,600);await p.waitForTimeout(100);ok(`${label} tap outside closes menu`,!(await isOpen(p)));
  await p.click('.menu-btn');await p.keyboard.press('Escape');ok(`${label} Esc closes menu`,!(await isOpen(p)));
 }else{
- for(const id of ['about','car','season','sponsors','contact']){await p.click(`.menu a[href="#${id}"]`);await p.waitForTimeout(150);
+ for(const id of ['car','sponsors','season','contact']){await p.click(`.menu a[href="#${id}"]`);await p.waitForTimeout(150);
   const top=await p.$eval('#'+id,e=>Math.round(e.getBoundingClientRect().top));ok(`desktop nav ${id} scrolls there`,Math.abs(top)<120,'top='+top);}
- await p.evaluate(()=>scrollTo(0,0));await p.click('.nav-cta');ok('desktop nav Sponsor us',p.url().endsWith('#sponsors'));
+ await p.evaluate(()=>scrollTo(0,0));await p.click('.nav-cta');ok('desktop nav Sponsor us',p.url().endsWith('#contact'));
 }
 const items=await p.$$('.g-item');for(let i=0;i<items.length;i++){await items[i].scrollIntoViewIfNeeded();await items[i].click();
  const open=await p.$eval('.lightbox',x=>x.getAttribute('data-open'));

@@ -44,3 +44,7 @@ Ask the team captain these questions, then send the answers to Claude.
 - **Finish.** The site says "glossy black" (from Instagram), but the photos show a textured matte finish. Which is right?
 - **CAD exports.** Can bringCAD export the SA-X from CAD: side, top and front 3/4 renders at 3000 px or wider on a transparent background, and a side line drawing (SVG or DXF)?
 - **Car length.** How long is the SA-X in mm? (Only 64 g is confirmed.)
+- **What a sponsor gets (19 Dec, redesign).** Where does a new sponsor's logo go on the car, and how big? Are there sponsor levels? The site only says "On the SA-X, at race events, Instagram, this website" until the team confirms more.
+- **Partner logo rules.** Do Signatric, bringCAD, TR Colossum Motorsport or Tempest Racing have logo guidelines (colour, minimum size, clear space)? The site shows each logo untouched on a dark plate.
+- **Tempest Racing's role.** The site says "Media coverage" under media partner. Is that the right wording?
+- **Bahasa Malaysia.** Would a Malay version of the page help with local sponsors?

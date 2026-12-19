@@ -838,13 +838,6 @@
     document.addEventListener('mouseleave', function () { mx = my = -9999; magFrame(); });
   }
 
-  // Footer: the page lifts away to show it, but only when the whole footer fits on the screen.
-  var foot = document.querySelector('.footer');
-  function fitFoot() { if (foot) docEl.classList.toggle('reveal-foot', foot.offsetHeight <= window.innerHeight - nav.offsetHeight); }
-  fitFoot();
-  window.addEventListener('resize', fitFoot);
-  window.addEventListener('load', fitFoot);
-
   // Footer clock: the time in Kuala Lumpur (UTC+8, no daylight saving), updated each minute.
   var klT = document.getElementById('kl-time');
   if (klT) {

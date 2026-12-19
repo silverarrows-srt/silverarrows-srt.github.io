@@ -8,5 +8,5 @@ const r=await p.evaluate(()=>{const i=document.querySelector('.hero-car');const 
 let cls=0; if(n==='normal'){cls=await p.evaluate(()=>new Promise(res=>{let v=0;new PerformanceObserver(l=>{l.getEntries().forEach(e=>{if(!e.hadRecentInput)v+=e.value})}).observe({type:'layout-shift',buffered:true});setTimeout(()=>res(v),300)}));}
 console.log(n,r,'CLS',cls);await p.close();}
 const p=await b.newPage({...devices['iPhone 13']});await p.goto('http://localhost:8790/',{waitUntil:'networkidle'});await p.waitForTimeout(1200);
-console.log('iPhone13 vh',await p.evaluate(()=>innerHeight),'specs bottom',await p.evaluate(()=>Math.round(document.querySelector('.specs').getBoundingClientRect().bottom)), 'overflow',await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth));
+console.log('iPhone13 vh',await p.evaluate(()=>innerHeight),'specs bottom',await p.evaluate(()=>Math.round(document.querySelector('.spec-card').getBoundingClientRect().bottom)), 'overflow',await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth));
 await b.close();})();
