@@ -708,7 +708,7 @@
   function loadCad() {
     if (!window.anime || !window.XMLHttpRequest) return;
     var x = new XMLHttpRequest();
-    x.open('GET', 'images/sa-x-lines.svg?v=34');
+    x.open('GET', 'images/sa-x-lines.svg?v=35');
     x.onload = function () { if (x.status === 200) buildCad(x.responseText); };
     x.send();
   }
@@ -831,12 +831,13 @@
   function put(el, v) { if (el._v === v) return; el._v = v; setX(el, v); }
   function updRide(vh) {
     var r, p, e;
+    // 01: measured from the top of the page, so the car is always home at rest (on phones it sits high on the first screen)
     r = heroCar.getBoundingClientRect();
-    if (r.bottom > -80 && r.top < vh) {
-      p = clamp((vh * 0.5 - r.top) / (vh * 0.55), 0, 1);
-      put(hMove, p > 0 ? 'translate3d(' + (-p * p * (r.right + 60)).toFixed(1) + 'px,0,0)' : '');
-      if (hTrack) hTrack.style.opacity = (1 - clamp(p * 2.2, 0, 1)).toFixed(3);
-    }
+    var sy = window.pageYOffset || docEl.scrollTop || 0;
+    p = clamp(sy / Math.max(200, r.top + sy + r.height * 0.6), 0, 1);
+    put(hMove, p > 0 ? 'translate3d(' + (-p * p * (r.right + 60)).toFixed(1) + 'px,0,0)' : '');
+    var tv = (1 - clamp(p * 2.2, 0, 1)).toFixed(3);
+    if (hTrack && hTrack._o !== tv) { hTrack._o = tv; hTrack.style.opacity = tv; }
     if (dbWrap) {
       r = dbWrap.getBoundingClientRect();
       if (r.bottom > 0 && r.top < vh) {

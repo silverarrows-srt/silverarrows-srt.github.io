@@ -15,3 +15,5 @@ The car line drawing (`images/sa-x-lines.svg`) is made by `python3 .claude/tools
 - `winsb.js`: Windows-style scrollbars forced on; checks for sideways scroll at 1024 to 1920.
 - `touch.js`: taps on phone and tablet emulation (menu, links, copy, photo viewer, car moments).
 - `lanep.js`: the season road moves date by date on every screen height.
+- `xeng.js`: every page in WebKit (Safari) and Firefox, desktop widths plus iPhone and iPad.
+- `herop.js`: the hero car is home at rest and drives off the same way in Chromium, WebKit and Firefox.
