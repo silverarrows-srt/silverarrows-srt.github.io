@@ -13,16 +13,16 @@ Open **`PLACEHOLDERS.md`**. It lists every piece of sample text and every settin
 - `404.html`: the "Off track" page that GitHub Pages shows for any wrong address. It is self-contained on purpose (no links to other files).
 - `css/style.css`: the design. The colours are at the top, in `:root`.
 - `js/main.js`: the mobile menu, scroll fade-ins, photo viewer and contact form.
-- `fonts/archivo-var.woff2`: the Archivo font, self-hosted under the SIL Open Font License (`fonts/OFL.txt`).
+- `fonts/mona-sans-var.woff2`: the Mona Sans font (one variable file), self-hosted under the SIL Open Font License (`fonts/OFL-MonaSans.txt`).
 - `images/`: the car renders, the team logo and the share image.
   - Each photo has a `.webp` and a `.jpg` or `.png` copy, so old iPads work too.
 - `images/sponsors/`: the partner logos.
 - `docs/`: put the sponsorship prospectus PDF here.
 
 ## Brand rules used on the site
-- Black, white and silver only. Sharp corners, no rounded buttons.
-- Headlines use Archivo Expanded in bold uppercase. Numbers use Archivo Condensed.
-- The team's own motifs: the split arrowhead, a giant faint arrowhead behind the hero, and the diagonal black-and-white hazard stripes.
+- Black, white and silver only, no tinted greys. Sharp corners, no rounded buttons. A soft white studio light under the car.
+- Headlines use Mona Sans in uppercase (width 112, weight 640; the second line weight 300 in silver). Numbers use Mona Sans condensed with fixed-width digits.
+- The team's own motif: the split arrowhead.
 - Never use "F1", "Formula 1" or "Formula One" in the site name, URL, title or handles.
 - Never use the official STEM Racing logo as site branding.
 

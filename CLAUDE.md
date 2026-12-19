@@ -42,7 +42,7 @@ When something changes (a decision, a status, a filled-in detail), update this f
 - Must work on every device, including old iPads (iOS 12+), Android, Safari, Chrome, Firefox. In CSS, avoid:
   - `color-mix`, `oklch`, `inset`, `:has` and flexbox `gap` (use grid gap or margins).
   - `clamp()` without a plain fallback line before it.
-- Font: Archivo variable (wdth 62–125, wght 100–900), self-hosted as `fonts/archivo-var.woff2` (73 KB).
+- Font: Mona Sans variable (wdth 75–125, wght 200–900), self-hosted as `fonts/mona-sans-var.woff2` (98 KB, Latin, from Google Fonts). Archivo and Newsreader were removed on 19 Dec 2026.
 - Images: each photo is WebP plus a JPG/PNG fallback in `<picture>`, with width/height set. Lazy images must have a defined width so nothing shifts while loading.
 - There is no `.nojekyll` file, on purpose, so Pages leaves the hidden `.claude/` folder off the public site.
 - Test at 320, 390, 820, 1180 and 1440 px: no sideways scroll, no console errors, no layout shift.
@@ -136,7 +136,7 @@ When something changes (a decision, a status, a filled-in detail), update this f
   - the page lifts away to reveal the footer (only when the footer fits the screen)
 - Rules kept: everything shows at once under reduced motion, without JS and in print. Old iOS (no IntersectionObserver or sticky) gets the static page.
 - Skipped on purpose: start-light preloader (makes people wait, F1 cue), squircles, AI video, confetti, cursor effects, liquid metal, CRT, glows, 8-bit look, cover flow, stacking cards, pinned horizontal scroll (judders on iOS 12), turntable crossfade, middle truncation.
-- CSS/JS links carry `?v=31` (og image `?v=8`; the car drawing `images/sa-x-lines.svg?v=31` in main.js). Bump it on every change so phones do not show the old file.
+- CSS/JS links carry `?v=32` (og image `?v=9`; the car drawing `images/sa-x-lines.svg?v=32` in main.js). Bump it on every change so phones do not show the old file.
 
 ## Next round (planned 17 Dec 2026, waiting for the user's picks)
 - Step 1 DONE (17 Dec): the cars drove in from the left while their noses point left, so they looked like they reversed. Both now arrive from the right, once, and nothing runs backwards on scroll up. Wind-tunnel airflow lines (traced from the car's outline with Python, animated with SVG/JS) sit behind the side-view car; pulses run nose to tail, paused off screen; static under reduced motion/no-JS, hidden in print. `.car-stage` clips its content.
@@ -171,6 +171,15 @@ When something changes (a decision, a status, a filled-in detail), update this f
   - Gate before merge: impeccable audit, web-design-guidelines, Lighthouse (DevTools MCP), WebKit and Firefox runs.
     - 18 Dec: Lighthouse (npm, local) desktop 100/100/100/100, mobile 92/100/100/100 (left-over hints are gzip/caching, which GitHub Pages does). Partner logos now lossless WebP in `<picture>` (same pixels, about half the size). Web-design-guidelines review: the magnet reads all boxes before writing; the "Message sent" panel takes focus (tabindex -1) so screen readers read it. WebKit and Firefox: blocked, the network does not allow cdn.playwright.dev; the user checks on real devices. Impeccable audit (18 Dec, read by hand because its launcher is not executable here): 17/20 (a11y 4, performance 3, theming 3, responsive 4, integrity 3). Open: the hero and studio renders show a number that reads as 7 while the text says 1; mobile LCP waits for the hero car's drive-in (by design); 44 hard-coded hex colours (P3).
 
+## Council v12: font and colours (19 Dec 2026, user: "the font looks shit and the colour scheme is wrong")
+- Council 5 of 5: the navy/ultramarine look read as crypto/SaaS, not the team; the extended caps copied the logo and fought it; the italic serif was a second voice nobody wanted; the chrome text looked like a game title.
+- The user picked Option 2 "Machined" from a two-option preview (artifact 7CbEZi8wBMFr2Ja7fHX7iH). Option 1 (Instrument Sans, sentence case) was not chosen.
+- Type: Mona Sans only. Headlines uppercase, wdth 112, wght 640, -0.015em; second lines wght 300 silver (`.tone`, replaces `.serif`). Labels wdth 112 wght 600. Numbers wdth 75 wght 640, tabular. Buttons wght 600.
+- Palette: black `#0b0b0c`, raised `#151517`, cards `#1c1c1f`, white `#f2f2f0`, silver `#c4c7cc`, steel `#8c9096`; aluminium chapter `#e4e5e7`, ink `#0b0b0c`, muted `#55575c`; blueprint ink `#1d1f23`. No blue, no tint. `--ultra` / `--ultra-lift` keep their names but now point at white and silver.
+- Removed: the horizon SVG and blue glows (now a soft white studio light behind and under the car), the dot grid and the blueprint paper grid, the chrome gradient (word and logo mark now flat), the gradient on the light button, Newsreader. The spec-card foil is a plain white sheen.
+- Tried and removed: a floor reflection under the car (invisible on a black car).
+- This replaces the Council v11 palette and type notes below; its layout and effects stay.
+
 ## Council v11: recording redesign (19 Dec 2026, full rebuild from the user's saved reels)
 - Brief: the user sent a 78 s recording of saved design reels and asked for a full redesign that feels premium and hand-made. 5 advisors + chairman, then a palette round after the user sent two palettes ("sea sparkle", "noctilucent") and asked for the best blend with silver, white and grey.
 - Palette (replaces the flat black/grey/white): "Noctilucent", tuned to silver.
@@ -188,7 +197,7 @@ When something changes (a decision, a status, a filled-in detail), update this f
 - Removed: the grey sections, hazard bands, the ghost "SA-X" word, the separate specs and gallery sections (folded into the car chapter), the odometer and the timeline beam.
 
 ## UX rules applied (Nov 2026, from the user's pasted tips)
-- Dark sections use near-black (now night `#090d16`, was `#0e0f10`) and soft white `#f0f0f0`, not pure `#000`/`#fff`, so text does not glow. Cards are one step lighter.
+- Dark sections use near-black (now `#0b0b0c`) and soft white `#f2f2f0`, not pure `#000`/`#fff`, so text does not glow. Cards are one step lighter.
 - Package bars are monochrome: grey, silver, white. No bronze or gold colours.
 - "Sponsor us" stays top right on every screen size. Under 360px it moves into the menu.
 - Form:
@@ -204,7 +213,7 @@ When something changes (a decision, a status, a filled-in detail), update this f
 - The redesign is live on `main` (PR #3, merged 1 Dec 2026). New work goes on branch `claude/laughing-curie-1nayu5`, then a pull request.
 - PR #5 (car-led hero, blueprint lines, partners row, animation round) is open and NOT merged, so the live site still shows the older version. Merge only with the user's yes.
 - PR #2 (Claude skills, `claude/add-claude-skills`) is open.
-- 19 Dec 2026: the council v11 redesign is on `claude/laughing-curie-1nayu5` (PR #5, still NOT merged). Preview: the private artifact VKHtk6ApcsurxkULrSM5Ry.
+- 19 Dec 2026: the council v11 redesign, with the v12 font and colours, is on `claude/laughing-curie-1nayu5` (PR #5, still NOT merged). Preview: the private artifact VKHtk6ApcsurxkULrSM5Ry.
   - Apple-style touches: reading light on the two big intro paragraphs (dim words at 0.62 opacity so they still pass contrast), the team-mat photo grows into place, springy presses, headline reveal and link roll on the legal pages (`js/doc.js`), a short entrance on the 404.
   - Review agents (design, brand, QA) ran; QA fixes applied (focus rings, menu keyboard focus, tap targets 44px, small-screen sizes). The footer lift (`reveal-foot`) was removed: it caused layout shift.
   - Tests: axe 0 on all 4 pages, no overflow or errors at 12 sizes and 19 devices, CLS 0, buttons 132/133 (the prospectus PDF does not exist yet), Lighthouse mobile 96/100/100/100, desktop 100s. WebKit and Firefox still untested here (not installed); the user checks on real devices.
