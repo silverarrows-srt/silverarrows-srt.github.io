@@ -6,34 +6,34 @@
   <title>Page not found | Silver Arrows STEM Racing Team</title>
   <meta name="description" content="This page does not exist. Go back to the Silver Arrows STEM Racing Team home page.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#0e0f10">
+  <meta name="theme-color" content="#090d16">
   <!-- Self-contained on purpose: GitHub Pages shows this file for any missing address,
        at any folder depth, so it cannot rely on relative links to other files. -->
   <style>
     *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; background: #0e0f10; color: #f0f0f0; }
+    html, body { margin: 0; height: 100%; background: #090d16; color: #f0f0f0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       display: flex; flex-direction: column; min-height: 100vh;
     }
-    .bar { height: 10px; background: repeating-linear-gradient(-45deg, #fff 0, #fff 8px, #0e0f10 8px, #0e0f10 16px); }
+    .glow { height: 1px; background: linear-gradient(90deg, rgba(46,74,209,0), #2e4ad1 30%, #d6f1f7 50%, #2e4ad1 70%, rgba(46,74,209,0)); box-shadow: 0 0 40px 12px rgba(46,74,209,0.35); }
     main { flex: 1; display: flex; align-items: center; padding: 48px 20px; }
     .wrap { width: 100%; max-width: 1080px; margin: 0 auto; }
-    svg { width: 56px; height: auto; fill: #fff; margin-bottom: 32px; }
-    .label { font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #a6a6a6; margin: 0 0 16px; }
+    svg { width: 56px; height: auto; fill: #d9dde3; margin-bottom: 32px; }
+    .label { font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #8b919b; margin: 0 0 16px; }
     h1 { margin: 0; font-size: 44px; font-size: clamp(2.4rem, 9vw, 5.5rem); font-weight: 800; line-height: 0.95; text-transform: uppercase; letter-spacing: -0.01em; }
     p.lead { margin: 20px 0 32px; max-width: 30em; font-size: 18px; line-height: 1.5; color: #d0d2d6; }
     a.btn {
       display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px;
-      background: #fff; color: #0e0f10; text-decoration: none;
+      background: #f0f0f0; color: #0b1020; text-decoration: none;
       font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
     }
-    a.btn:hover { background: #d9dbdf; }
-    a.btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    a.btn:hover { background: #dde1e6; }
+    a.btn:active { transform: scale(0.97); }
+    a.btn:focus-visible { outline: 2px solid #6f86ff; outline-offset: 3px; }
   </style>
 </head>
 <body>
-  <div class="bar" aria-hidden="true"></div>
   <main>
     <div class="wrap">
       <svg viewBox="0 0 857 777" aria-hidden="true" focusable="false"><path d="M370 57 300 432 187 630 0 752Z"/><path d="M440 0 857 777H10L200 652H682L446 240 382 325Z"/></svg>
@@ -43,7 +43,7 @@
       <a class="btn" id="home" href="/">Back to the home page</a>
     </div>
   </main>
-  <div class="bar" aria-hidden="true"></div>
+  <div class="glow" aria-hidden="true"></div>
   <script>
     // The site lives at the root of silverarrows-srt.github.io (and of a custom domain later), so "/" is always home.
     document.getElementById('home').href = '/';

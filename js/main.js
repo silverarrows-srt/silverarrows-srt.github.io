@@ -1,4 +1,5 @@
-// Silver Arrows: menu, scroll reveal, photo viewer, contact form, copy buttons, back to top.
+// Silver Arrows: menu, reveals, photo viewer, contact form, copy, back to top, text roll, split-flap boards,
+// foil spec card, car blueprint, stacking season cards, footer clock.
 // Plain ES5 so it runs on old iPads and phones too.
 (function () {
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -10,6 +11,7 @@
   var menuIcon = menuBtn.querySelector('use');
   function setMenu(open) {
     menu.classList.toggle('open', open);
+    document.documentElement.classList.toggle('menu-open', open);
     menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     var icon = open ? '#i-close' : '#i-menu';
@@ -31,7 +33,7 @@
   }, true);
 
   /* ---------- Scroll reveal ---------- */
-  var reveals = document.querySelectorAll('.reveal');
+  var reveals = document.querySelectorAll('.reveal, .lines, .shard');
   if ('IntersectionObserver' in window && !reduceMotion) {
     var io = new IntersectionObserver(function (entries) {
       each(entries, function (en) {
@@ -93,7 +95,8 @@
   var barTimer;
   function barTo(x, ms, ease) {
     bar.style.webkitTransition = bar.style.transition = ms ? 'transform ' + ms + 'ms ' + ease + ', opacity 200ms linear' : 'opacity 200ms linear';
-    setX(bar, 'scaleX(' + x + ')');
+    // translate, not scale, so the liquid edge at its front keeps its shape
+    setX(bar, 'translate3d(' + ((x - 1) * 100).toFixed(2) + '%,0,0)');
   }
   function barStart() {
     clearTimeout(barTimer);
@@ -288,59 +291,144 @@
     o.observe(el);
   }
 
-  // Spec strip: the digits roll like a timing board and stop on the real value.
-  // The real number stays in the page (screen readers, no-JS, print); a rolling copy sits on top, then is removed.
-  var odoDds = [];
-  if (motionOK && canIO) {
-    each(document.querySelectorAll('.specs dd'), function (dd) {
-      var t = dd.firstChild;
-      if (!t || t.nodeType !== 3) return;
-      var val = t.nodeValue.replace(/\s+/g, '');
-      if (!/^[\d.]+$/.test(val)) return;
-      var real = document.createElement('span');
-      real.className = 'odo-real';
-      real.appendChild(document.createTextNode(val));
-      dd.replaceChild(real, t);
-      var odo = document.createElement('span');
-      odo.className = 'odo';
-      odo.setAttribute('aria-hidden', 'true');
-      var cols = [];
-      for (var i = 0; i < val.length; i++) {
-        var ch = val.charAt(i), c = document.createElement('span');
-        if (ch === '.') { c.className = 'odo-x'; c.appendChild(document.createTextNode('.')); }
-        else {
-          c.className = 'odo-c';
-          var strip = document.createElement('span'), html = '';
-          strip.className = 'odo-s';
-          for (var n = 0; n < 30; n++) html += '<span>' + (n % 10) + '</span>';
-          strip.innerHTML = html;
-          c.appendChild(strip);
-          cols.push({ el: strip, to: 20 + parseInt(ch, 10) });
-        }
-        odo.appendChild(c);
+  var finePointer = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+
+  // Text roll (council v11): on links and buttons each letter rolls up and a copy rolls in from below, one after
+  // another. Pointer hover and keyboard focus only; on touch the button just presses. The real text stays for
+  // screen readers; the letters are hidden from them.
+  if (motionOK) {
+    each(document.querySelectorAll('[data-roll]'), function (el) {
+      var t = null;
+      each(el.childNodes, function (n) { if (n.nodeType === 3 && /\S/.test(n.nodeValue)) t = n; });
+      if (!t) return;
+      var txt = t.nodeValue.replace(/^\s+|\s+$/g, '');
+      var sr = document.createElement('span');
+      sr.className = 'sr-only';
+      sr.appendChild(document.createTextNode(txt));
+      var roll = document.createElement('span');
+      roll.className = 'roll';
+      roll.setAttribute('aria-hidden', 'true');
+      for (var i = 0; i < txt.length; i++) {
+        var ch = txt.charAt(i), c = document.createElement('span');
+        c.className = 'rl';
+        c.setAttribute('data-c', ch === ' ' ? '\u00a0' : ch);
+        c.appendChild(document.createTextNode(ch === ' ' ? '\u00a0' : ch));
+        c.style.webkitTransitionDelay = c.style.transitionDelay = (i * 18) + 'ms';
+        roll.appendChild(c);
       }
-      dd.insertBefore(odo, real);
-      dd.classList.add('odo-on');
-      odoDds.push({ dd: dd, odo: odo, cols: cols });
+      el.replaceChild(roll, t);
+      el.insertBefore(sr, roll);
+      el.classList.add('rolls');
     });
-    onSeen(document.querySelector('.specs'), function () {
-      setTimeout(function () {
-        each(odoDds, function (o, k) {
-          var longest = 0;
-          each(o.cols, function (col, i) {
-            var ms = 1200 + i * 160 + k * 140;
-            longest = Math.max(longest, ms);
-            col.el.style.webkitTransitionDuration = ms + 'ms';
-            col.el.style.transitionDuration = ms + 'ms';
-            setX(col.el, 'translateY(' + (-col.to) + 'em)');
-          });
-          setTimeout(function () {
-            o.dd.classList.remove('odo-on');
-            if (o.odo.parentNode) o.odo.parentNode.removeChild(o.odo);
-          }, longest + 80);
-        });
-      }, 450);
+  }
+
+  // Split-flap boards (council v11): the spec values and the season dates flip through a few characters and land
+  // on the real value, like a departure board. The real value stays in the page for screen readers, no-JS and print.
+  var FLAP_SET = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.:-/';
+  var boards = [];
+  each(document.querySelectorAll('[data-flap]'), function (el) {
+    var val = el.getAttribute('data-flap').toUpperCase();
+    var sr = document.createElement('span');
+    sr.className = 'sr-only';
+    sr.appendChild(document.createTextNode(el.getAttribute('aria-label') || el.textContent));
+    var vis = document.createElement('span');
+    vis.className = 'flaps';
+    vis.setAttribute('aria-hidden', 'true');
+    var cells = [];
+    for (var i = 0; i < val.length; i++) {
+      var ch = val.charAt(i);
+      if (ch === ' ') { var gap = document.createElement('span'); gap.className = 'fgap'; vis.appendChild(gap); continue; }
+      var c = document.createElement('span');
+      c.className = 'fc' + (ch === '.' ? ' fdot' : '');
+      // static top and bottom halves, plus the two leaves that turn
+      c.innerHTML = '<span class="fh ft"><b></b></span><span class="fh fb"><b></b></span>' +
+        '<span class="fh ft fl1"><b></b></span><span class="fh fb fl2"><b></b></span>';
+      var b = c.querySelectorAll('b');
+      vis.appendChild(c);
+      cells.push({ el: c, b: b, to: ch, cur: ch });
+      for (var k = 0; k < 4; k++) b[k].textContent = ch;
+    }
+    el.textContent = '';
+    el.removeAttribute('aria-label');
+    el.appendChild(sr);
+    el.appendChild(vis);
+    el.classList.add('board-on');
+    boards.push({ el: el, cells: cells });
+  });
+  function flapRun(bd) {
+    var D = 110, STAGGER = 35, MAX = 9;
+    each(bd.cells, function (c, i) {
+      if (c.to === '.') return;
+      var n = 4 + Math.floor(Math.random() * (MAX - 4)), seq = [];
+      for (var k = 0; k < n - 1; k++) seq.push(FLAP_SET.charAt(1 + Math.floor(Math.random() * (FLAP_SET.length - 1))));
+      seq.push(c.to);
+      c.cur = ' ';
+      each(c.b, function (x) { x.textContent = ' '; });
+      var step = 0;
+      function flip() {
+        var from = c.cur, to = seq[step];
+        c.b[0].textContent = to;   // static top shows the next character
+        c.b[1].textContent = from; // static bottom still shows the current one
+        c.b[2].textContent = from; // the top leaf falls away with the current character
+        c.b[3].textContent = to;   // the bottom leaf comes down with the next one
+        c.el.classList.remove('go');
+        void c.el.offsetWidth;
+        c.el.classList.add('go');
+        c.cur = to;
+        step++;
+        if (step < seq.length) setTimeout(flip, D);
+        else setTimeout(function () { c.el.classList.remove('go'); c.b[1].textContent = to; }, D);
+      }
+      setTimeout(flip, 120 + i * STAGGER);
     });
+  }
+  if (motionOK && canIO) {
+    each(boards, function (bd) {
+      each(bd.cells, function (c) { if (c.to !== '.') each(c.b, function (x) { x.textContent = ' '; }); });
+      onSeen(bd.el, function () { flapRun(bd); });
+    });
+  }
+
+  // Foil (council v11): one card only, the spec sheet. A sheen and a soft glare follow the cursor and the card tilts
+  // a few degrees. On touch, the sheen moves as the card scrolls past and follows a finger drag. Only transform moves.
+  var holoScroll = null;
+  var holo = document.querySelector('[data-holo]');
+  if (holo && motionOK) {
+    var hTilt = holo.querySelector('.holo-tilt'), hFoil = holo.querySelector('.holo-foil'), hGlare = holo.querySelector('.holo-glare');
+    var hx = 0.5, hy = 0.5, hTick = false, hHover = false;
+    var holoDraw = function () {
+      hTick = false;
+      setX(hFoil, 'translate3d(' + ((0.5 - hx) * 40).toFixed(2) + '%,' + ((0.5 - hy) * 30).toFixed(2) + '%,0)');
+      setX(hGlare, 'translate3d(' + ((hx - 0.5) * 50).toFixed(2) + '%,' + ((hy - 0.5) * 50).toFixed(2) + '%,0)');
+      if (hHover) setX(hTilt, 'perspective(1200px) rotateX(' + ((0.5 - hy) * 5).toFixed(2) + 'deg) rotateY(' + ((hx - 0.5) * 7).toFixed(2) + 'deg)');
+    };
+    var holoReq = function () { if (!hTick) { hTick = true; window.requestAnimationFrame(holoDraw); } };
+    var holoAt = function (cx, cy) {
+      var r = holo.getBoundingClientRect();
+      hx = clamp((cx - r.left) / r.width, 0, 1);
+      hy = clamp((cy - r.top) / r.height, 0, 1);
+      holoReq();
+    };
+    holo.classList.add('holo-on');
+    if (finePointer) {
+      holo.addEventListener('mouseenter', function () { hHover = true; holo.classList.add('holo-hover'); });
+      holo.addEventListener('mousemove', function (e) { holoAt(e.clientX, e.clientY); });
+      holo.addEventListener('mouseleave', function () {
+        hHover = false; holo.classList.remove('holo-hover');
+        setX(hTilt, ''); hx = hy = 0.5; holoReq();
+      });
+    } else {
+      holo.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (t) holoAt(t.clientX, t.clientY); }, { passive: true });
+    }
+    // Scroll moves the sheen too (all devices): it crosses the card as the card crosses the screen
+    holoScroll = function (vh) {
+      if (hHover) return;
+      var r = holo.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) return;
+      hx = clamp((vh - r.top) / (vh + r.height), 0, 1);
+      hy = 0.35 + hx * 0.3;
+      holoReq();
+    };
   }
 
   // The car (02): the stage pins while you scroll. The car drives in once, nose first (it points left, so it comes
@@ -605,7 +693,7 @@
   function loadCad() {
     if (!window.anime || !window.XMLHttpRequest) return;
     var x = new XMLHttpRequest();
-    x.open('GET', 'images/sa-x-lines.svg?v=20');
+    x.open('GET', 'images/sa-x-lines.svg?v=30');
     x.onload = function () { if (x.status === 200) buildCad(x.responseText); };
     x.send();
   }
@@ -638,15 +726,35 @@
     }
   }
 
-  // Season: a line fills down the timeline as you scroll; the race at the end inverts when the line reaches it.
-  var tl = document.querySelector('.timeline');
-  var tlItems = tl ? tl.querySelectorAll('li') : [];
-  var beamOn = !!(motionOK && tl);
-  if (beamOn) docEl.classList.add('beam');
-  function updBeam(vh) {
-    var r = tl.getBoundingClientRect(), line = vh * 0.62;
-    tl.style.setProperty('--p', clamp((line - r.top) / r.height, 0, 1).toFixed(4));
-    each(tlItems, function (li) { li.classList.toggle('lit', line - li.getBoundingClientRect().top > 30); });
+  // Season: the three cards stack as you scroll (CSS sticky). Each card that is covered sinks back a little and
+  // dims, so the newest event sits on top. Transform and opacity only.
+  var stackCards = document.querySelectorAll('.st-card');
+  var canSticky2 = !!(window.CSS && CSS.supports && (CSS.supports('position', 'sticky') || CSS.supports('position', '-webkit-sticky')));
+  var stackOn = !!(motionOK && stackCards.length > 1 && canSticky2);
+  var stackShades = [];
+  if (stackOn) {
+    docEl.classList.add('stacking');
+    each(stackCards, function (c) {
+      var s = document.createElement('span');
+      s.className = 'st-shade';
+      s.setAttribute('aria-hidden', 'true');
+      c.appendChild(s);
+      stackShades.push(s);
+    });
+  }
+  function updStack() {
+    var rs = [];
+    each(stackCards, function (c) { rs.push(c.getBoundingClientRect()); });
+    each(stackCards, function (c, i) {
+      var next = rs[i + 1];
+      var k = 0;
+      if (next) k = clamp((rs[i].bottom - next.top) / rs[i].height, 0, 1);
+      var v = k.toFixed(3);
+      if (c._k === v) return;
+      c._k = v;
+      setX(c, k ? 'scale(' + (1 - k * 0.05).toFixed(4) + ')' : '');
+      stackShades[i].style.opacity = (k * 0.55).toFixed(3);
+    });
   }
 
   var motionTicking = false;
@@ -654,14 +762,15 @@
     motionTicking = false;
     var vh = window.innerHeight;
     if (pinOn) updPin(vh);
-    if (beamOn) updBeam(vh);
+    if (stackOn) updStack(vh);
+    if (holoScroll) holoScroll(vh);
   }
   function motionReq() {
     if (motionTicking) return;
     motionTicking = true;
     window.requestAnimationFrame(motionFrame);
   }
-  if (pinOn || beamOn) {
+  if (pinOn || stackOn || holoScroll) {
     window.addEventListener('scroll', motionReq, { passive: true });
     window.addEventListener('resize', function () {
       // Only a width change re-sizes the pin, so the phone toolbar sliding in and out does not make it jump.
@@ -735,6 +844,20 @@
   fitFoot();
   window.addEventListener('resize', fitFoot);
   window.addEventListener('load', fitFoot);
+
+  // Footer clock: the time in Kuala Lumpur (UTC+8, no daylight saving), updated each minute.
+  var klT = document.getElementById('kl-time');
+  if (klT) {
+    var tickKL = function () {
+      var d = new Date(Date.now() + 8 * 3600000), h = d.getUTCHours(), m = d.getUTCMinutes();
+      var hh = (h < 10 ? '0' : '') + h, mm = (m < 10 ? '0' : '') + m;
+      klT.textContent = hh + ':' + mm;
+      klT.setAttribute('datetime', hh + ':' + mm + '+08:00');
+      setTimeout(tickKL, 60000 - Date.now() % 60000 + 50);
+    };
+    tickKL();
+    klT.parentNode.hidden = false;
+  }
 
   var year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();

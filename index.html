@@ -6,60 +6,59 @@
   <title>Silver Arrows | STEM Racing Team, Kuala Lumpur</title>
   <link rel="alternate" type="text/plain" href="llms.txt" title="Plain-text summary for AI search">
   <meta name="description" content="Silver Arrows is a STEM Racing team of five students from The International School @ ParkCity, Kuala Lumpur. Meet the SA-X and become a sponsor.">
-  <meta name="theme-color" content="#0e0f10">
+  <meta name="theme-color" content="#090d16">
   <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Silver Arrows | Greatness Engineered">
   <meta property="og:description" content="STEM Racing team from Kuala Lumpur, Malaysia. Meet the SA-X and become a sponsor.">
   <meta property="og:url" content="https://silverarrows-srt.github.io/">
-  <meta property="og:image" content="https://silverarrows-srt.github.io/images/og.jpg?v=7">
+  <meta property="og:image" content="https://silverarrows-srt.github.io/images/og.jpg?v=8">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="images/sa-x-side.webp" as="image" type="image/webp">
   <script>document.documentElement.className += ' js';</script>
-  <link rel="stylesheet" href="css/style.css?v=20">
+  <link rel="stylesheet" href="css/style.css?v=30">
 </head>
 <body>
 
-<!-- Icons. Custom set built from the arrowhead's sharp geometry. -->
+<!-- Icons, built from the arrowhead's sharp geometry. Chrome gradient for the logo mark. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
+    <linearGradient id="chrome-g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7f7f5"/><stop offset=".28" stop-color="#8d939c"/><stop offset=".46" stop-color="#ffffff"/>
+      <stop offset=".62" stop-color="#5b616b"/><stop offset=".8" stop-color="#d9dde3"/><stop offset="1" stop-color="#9aa1ab"/>
+    </linearGradient>
+    <symbol id="i-mark" viewBox="0 0 857 777"><path d="M370 57 300 432 187 630 0 752Z"/><path d="M440 0 857 777H10L200 652H682L446 240 382 325Z"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
     <symbol id="i-insta" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><circle cx="12" cy="12" r="4"/><path d="M16.5 7.5h.01"/></symbol>
     <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 5h18v14H3z"/><path d="M3 5l9 8 9-8"/></symbol>
-    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 4h16v12H9l-5 4z"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></symbol>
     <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6"/></symbol>
-    <!-- Process icons: each built around a triangle -->
-    <symbol id="i-design" viewBox="0 0 32 32"><path d="M16 4L28 24H4z"/><path d="M4 29h24M4 27v4M28 27v4"/></symbol>
-    <symbol id="i-aero" viewBox="0 0 32 32"><path d="M13 12l8 4-8 4z"/><path d="M2 9h9c3 0 5 1 8 3M2 23h9c3 0 5-1 8-3M23 16h7M2 16h6"/></symbol>
-    <symbol id="i-make" viewBox="0 0 32 32"><path d="M4 4h24v24H4z"/><path d="M16 9l8 14H8z"/></symbol>
-    <symbol id="i-test" viewBox="0 0 32 32"><path d="M10 8l16 8-16 8z"/><path d="M2 12h5M2 16h3M2 20h5"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></symbol>
   </defs>
 </svg>
 
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="nav">
-  <div class="nav-inner container">
+  <div class="nav-inner wrap">
     <a href="#top" class="brand" aria-label="Silver Arrows, back to top">
-      <img src="images/mark-white.svg" alt="" width="26" height="24" class="brand-mark">
+      <svg class="brand-mark" viewBox="0 0 857 777" width="26" height="24" aria-hidden="true" focusable="false"><use href="#i-mark" xlink:href="#i-mark"/></svg>
       <img src="images/wordline-white.svg" alt="Silver Arrows" width="150" height="14" class="brand-word">
     </a>
     <nav id="menu" class="menu" aria-label="Main">
-      <a href="#about"><span class="menu-num">01</span>About</a>
-      <a href="#car"><span class="menu-num">02</span>The car</a>
-      <a href="#season"><span class="menu-num">03</span>Season</a>
-      <a href="#sponsors"><span class="menu-num">04</span>Sponsors</a>
-      <a href="#contact"><span class="menu-num">05</span>Contact</a>
-      <a href="#sponsors" class="btn btn-light btn-sm menu-cta">Sponsor us</a>
+      <a href="#car" data-roll><span class="menu-num">02</span>The car</a>
+      <a href="#sponsors" data-roll><span class="menu-num">03</span>Partners</a>
+      <a href="#season" data-roll><span class="menu-num">04</span>Season</a>
+      <a href="#contact" data-roll><span class="menu-num">05</span>Contact</a>
+      <a href="#contact" class="btn btn-light menu-cta" data-roll>Sponsor us</a>
     </nav>
-    <a href="#sponsors" class="btn btn-light btn-sm nav-cta mag">Sponsor us</a>
+    <a href="#contact" class="btn btn-light btn-sm nav-cta mag" data-roll>Sponsor us</a>
     <button class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
       <svg class="ic"><use href="#i-menu" xlink:href="#i-menu"/></svg>
     </button>
@@ -68,82 +67,79 @@
 
 <main id="main">
 
-  <!-- HERO -->
-  <section id="top" class="hero dark">
-    <div class="hero-grid-bg" aria-hidden="true"></div>
-    <svg class="hero-arrow" viewBox="0 0 857 777" aria-hidden="true" focusable="false"><path d="M370 57 300 432 187 630 0 752Z"/><path d="M440 0 857 777H10L200 652H682L446 240 382 325Z"/></svg>
-    <div class="container hero-grid">
-      <div class="hero-title">
-        <p class="label reveal">STEM Racing Team · <span class="nowrap">Kuala Lumpur, Malaysia</span></p>
-        <h1 class="display reveal lines"><span class="ln"><span>Greatness</span></span> <span class="ln"><span><span class="chrome">engineered.</span></span></span></h1>
+  <!-- 01 HERO: the car on a lit horizon -->
+  <section id="top" class="hero night" aria-labelledby="hero-h">
+    <div class="hero-sky" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <p class="label hero-label reveal"><span class="idx">01 / 05</span>STEM Racing Team · <span class="nowrap">Kuala Lumpur, Malaysia</span></p>
+      <h1 id="hero-h" class="display lines"><span class="ln"><span>Greatness</span></span> <span class="ln"><span><span class="chrome" data-chrome>Engineered.</span></span></span></h1>
+
+      <div class="hero-stage">
+        <svg class="horizon" viewBox="0 0 1600 260" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="hz-line" x1="0" x2="1" y1="0" y2="0">
+              <stop offset="0" stop-color="#2e4ad1" stop-opacity="0"/>
+              <stop offset=".3" stop-color="#2e4ad1" stop-opacity=".9"/>
+              <stop offset=".5" stop-color="#e8f6fb"/>
+              <stop offset=".7" stop-color="#2e4ad1" stop-opacity=".9"/>
+              <stop offset="1" stop-color="#2e4ad1" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="hz-glow" cx=".5" cy="1" r=".7">
+              <stop offset="0" stop-color="#2e4ad1" stop-opacity=".55"/>
+              <stop offset=".45" stop-color="#2e4ad1" stop-opacity=".14"/>
+              <stop offset="1" stop-color="#2e4ad1" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <path class="hz-glow" d="M-200 260 Q800 40 1800 260Z"/>
+          <path class="hz-line" d="M-200 260 Q800 40 1800 260"/>
+        </svg>
+        <figure class="hero-car">
+          <span class="track" aria-hidden="true"><i class="tk tk1"></i><i class="tk tk2"></i><i class="tk tk3"></i><i class="tk tk4"></i><span class="track-tag">SA-X<b>No. 1</b></span></span>
+          <picture>
+            <source type="image/webp" srcset="images/sa-x-side.webp">
+            <img src="images/sa-x-side.png" width="739" height="274" alt="The SA-X, a glossy black miniature race car with partner logos on its sides" fetchpriority="high">
+          </picture>
+          <span class="car-floor" aria-hidden="true"></span>
+        </figure>
       </div>
-      <div class="hero-copy">
+
+      <div class="hero-foot">
         <p class="hero-lead reveal" style="--d:2">Five students from The International School @ ParkCity. We design, build and race the SA-X, a miniature race car, in STEM Racing Malaysia.</p>
-        <div class="cta reveal" style="--d:3">
-          <a href="#sponsors" class="btn btn-light mag">Sponsor us <svg class="ic"><use href="#i-arrow" xlink:href="#i-arrow"/></svg></a>
+        <div class="hero-act reveal" style="--d:3">
+          <a href="#contact" class="btn btn-light mag" data-roll>Sponsor us</a>
+          <a href="#car" class="btn-text" data-roll>Meet the SA-X</a>
         </div>
         <div class="backed reveal" style="--d:3">
-          <p class="backed-label">Partners</p>
+          <p class="label">Partners</p>
           <ul>
-            <li><picture><source type="image/webp" srcset="images/sponsors/signatric.webp"><img src="images/sponsors/signatric.png" width="68" height="36" alt="Signatric"></picture></li>
-            <li><picture><source type="image/webp" srcset="images/sponsors/bringcad.webp"><img src="images/sponsors/bringcad.png" width="109" height="22" alt="bringCAD"></picture></li>
-            <li><picture><source type="image/webp" srcset="images/sponsors/colossum.webp"><img src="images/sponsors/colossum.png" width="71" height="34" alt="TR Colossum Motorsport"></picture></li>
-            <li><picture><source type="image/webp" srcset="images/sponsors/tempest.webp"><img src="images/sponsors/tempest.png" width="44" height="36" alt="Tempest Racing"></picture></li>
+            <li><picture><source type="image/webp" srcset="images/sponsors/signatric.webp"><img src="images/sponsors/signatric.png" width="64" height="34" alt="Signatric"></picture></li>
+            <li><picture><source type="image/webp" srcset="images/sponsors/bringcad.webp"><img src="images/sponsors/bringcad.png" width="104" height="21" alt="bringCAD"></picture></li>
+            <li><picture><source type="image/webp" srcset="images/sponsors/colossum.webp"><img src="images/sponsors/colossum.png" width="67" height="32" alt="TR Colossum Motorsport"></picture></li>
+            <li><picture><source type="image/webp" srcset="images/sponsors/tempest.webp"><img src="images/sponsors/tempest.png" width="41" height="34" alt="Tempest Racing"></picture></li>
           </ul>
         </div>
       </div>
-      <figure class="hero-car reveal" style="--d:1">
-        <picture>
-          <source type="image/webp" srcset="images/sa-x-front.webp">
-          <img src="images/sa-x-front.png" width="770" height="360" alt="The SA-X: a glossy black miniature race car with sponsor logos" fetchpriority="high">
-        </picture>
-      </figure>
-      <dl class="specs reveal" style="--d:3">
-        <div><dt>Top speed</dt><dd>80<span>km/h</span></dd></div>
-        <div><dt>Best lap time</dt><dd>1.371<span>s</span></dd></div>
-        <div><dt>Weight</dt><dd>64<span>g</span></dd></div>
-        <div><dt>Drag force</dt><dd>0.33<span>N</span></dd></div>
-      </dl>
     </div>
   </section>
 
-  <div class="stripes" aria-hidden="true"></div>
+  <!-- 02 THE CAR: paper chapter, exploded blueprint, spec board, views -->
+  <section id="car" class="chapter paper car" aria-labelledby="car-h">
+    <span class="shard" aria-hidden="true"></span>
+    <div class="wrap">
+      <header class="ch-head">
+        <p class="label"><span class="idx">02 / 05</span>The car</p>
+        <h2 id="car-h" class="headline lines"><span class="ln"><span>Five students.</span></span> <span class="ln"><span class="serif">One relentless car.</span></span></h2>
+      </header>
+      <div class="ch-intro">
+        <p class="big reveal">Silver Arrows is a STEM Racing team from The International School @ ParkCity in Kuala Lumpur.</p>
+        <p class="reveal" style="--d:1">STEM Racing is a global competition for schools. Teams design, analyse, make and race miniature cars powered by gas cartridges, then present their engineering, brand and business plan to judges.</p>
+        <p class="reveal" style="--d:2">Our logo is a split arrowhead. It stands for speed and aerodynamics, and for our slogan: greatness engineered.</p>
+      </div>
 
-  <!-- ABOUT -->
-  <section id="about" class="section light">
-    <div class="container">
-      <div class="sec-head">
-        <p class="label">01 · Who we are</p>
-        <h2 class="headline reveal lines"><span class="ln"><span>Five students.</span></span> <span class="ln"><span class="tone">One relentless car.</span></span></h2>
-      </div>
-      <div class="cols">
-        <div class="col-text reveal">
-          <p class="big">Silver Arrows is a STEM Racing team from The International School @ ParkCity in Kuala Lumpur.</p>
-          <p>STEM Racing is a global competition for schools. Teams design, analyse, make and race miniature cars powered by gas cartridges, then present their engineering, brand and business plan to judges.</p>
-          <p>Our logo is a split arrowhead. It stands for speed and aerodynamics, and for our slogan: greatness engineered.</p>
-        </div>
-        <dl class="facts reveal" style="--d:1">
-          <div><dt>School</dt><dd>The International School @ ParkCity, Kuala Lumpur</dd></div>
-          <div><dt>Competition</dt><dd>STEM Racing Malaysia</dd></div>
-          <div><dt>Car</dt><dd>SA-X, race number 1</dd></div>
-          <div><dt>Team</dt><dd>5 students</dd></div>
-        </dl>
-      </div>
-    </div>
-  </section>
-
-  <!-- THE CAR -->
-  <section id="car" class="section paper car">
-    <div class="container">
-      <div class="sec-head">
-        <p class="label">02 · The car</p>
-        <h2 class="headline reveal lines"><span class="ln"><span>The SA-X.</span></span></h2>
-      </div>
       <div class="car-pin">
         <div class="car-stage reveal">
-          <span class="car-word" aria-hidden="true" data-w="SA-X"></span>
+          <p class="stage-meta" aria-hidden="true"><span>SA-X</span><span>Side elevation</span><span>Scroll to assemble</span></p>
           <div class="car-figure">
-            <!-- Wind-tunnel airflow over the SA-X: lines traced from the car's own outline. They sit behind the car. -->
             <svg class="air" viewBox="-370 -100 1479 374" aria-hidden="true" focusable="false">
               <path class="air-b" d="M-370 206.0 C-366 206.0 -354 206.0 -346 206.0 C-338 206.0 -330 206.0 -322 206.0 C-314 206.0 -306 206.0 -298 206.0 C-290 206.0 -282 206.0 -274 206.0 C-266 206.0 -258 206.0 -250 206.0 C-242 206.0 -234 206.0 -226 206.0 C-218 206.0 -210 206.0 -202 206.0 C-194 206.0 -186 206.0 -178 206.0 C-170 206.0 -162 206.0 -154 206.0 C-146 206.0 -138 206.0 -130 206.0 C-122 206.0 -114 206.0 -106 206.0 C-98 206.0 -90 206.3 -82 205.9 C-74 205.4 -66 204.8 -58 203.2 C-50 201.7 -42 198.7 -34 196.8 C-26 194.8 -18 193.3 -10 191.3 C-2 189.3 6 188.2 14 184.8 C22 181.4 30 175.9 38 171.1 C46 166.2 54 160.7 62 155.6 C70 150.4 78 145.2 86 140.0 C94 134.9 102 129.3 110 124.9 C118 120.5 126 116.5 134 113.5 C142 110.6 150 109.1 158 107.1 C166 105.1 174 103.3 182 101.5 C190 99.6 198 97.7 206 96.0 C214 94.4 222 92.9 230 91.5 C238 90.1 246 88.9 254 87.6 C262 86.3 270 85.0 278 83.8 C286 82.5 294 81.2 302 79.9 C310 78.6 318 77.4 326 76.1 C334 74.8 342 73.5 350 72.2 C358 71.0 366 69.7 374 68.4 C382 67.1 390 65.8 398 64.6 C406 63.3 414 62.0 422 60.7 C430 59.4 438 58.2 446 56.9 C454 55.6 462 54.3 470 53.0 C478 51.8 486 50.5 494 49.2 C502 47.9 510 46.6 518 45.4 C526 44.1 534 42.8 542 41.5 C550 40.2 558 38.8 566 37.7 C574 36.6 582 35.3 590 34.7 C598 34.1 606 34.1 614 34.2 C622 34.3 630 34.7 638 35.3 C646 35.9 654 36.3 662 37.8 C670 39.3 678 40.5 686 44.0 C694 47.5 702 53.5 710 58.9 C718 64.2 726 71.8 734 76.3 C742 80.8 750 83.0 758 86.0 C766 89.1 774 92.0 782 94.7 C790 97.4 798 99.8 806 102.4 C814 105.1 822 107.8 830 110.7 C838 113.7 846 116.8 854 120.2 C862 123.5 870 127.0 878 130.6 C886 134.3 894 138.1 902 141.9 C910 145.7 918 149.7 926 153.6 C934 157.5 942 161.5 950 165.4 C958 169.2 966 173.1 974 176.8 C982 180.4 990 184.1 998 187.2 C1006 190.4 1014 193.4 1022 195.7 C1030 198.1 1038 200.0 1046 201.5 C1054 202.9 1062 203.8 1070 204.5 C1078 205.2 1087 205.4 1094 205.6 C1100 205.9 1106 205.8 1109 205.9"/>
               <path class="air-b" d="M-370 174.0 C-366 174.0 -354 174.0 -346 174.0 C-338 174.0 -330 174.0 -322 174.0 C-314 174.0 -306 174.0 -298 174.0 C-290 174.0 -282 174.0 -274 174.0 C-266 174.0 -258 174.0 -250 174.0 C-242 174.0 -234 174.0 -226 174.0 C-218 174.0 -210 174.0 -202 174.0 C-194 174.0 -186 174.0 -178 174.0 C-170 174.0 -162 174.0 -154 174.0 C-146 174.0 -138 174.0 -130 174.0 C-122 174.0 -114 174.0 -106 174.0 C-98 174.0 -90 174.0 -82 174.0 C-74 174.0 -66 174.0 -58 174.0 C-50 173.9 -42 174.0 -34 173.6 C-26 173.2 -18 173.0 -10 171.6 C-2 170.3 6 168.4 14 165.5 C22 162.6 30 158.4 38 154.0 C46 149.7 54 144.6 62 139.6 C70 134.6 78 129.2 86 124.0 C94 118.9 102 113.3 110 108.9 C118 104.5 126 100.5 134 97.5 C142 94.6 150 93.1 158 91.1 C166 89.1 174 87.3 182 85.5 C190 83.6 198 81.7 206 80.0 C214 78.4 222 76.9 230 75.5 C238 74.1 246 72.9 254 71.6 C262 70.3 270 69.0 278 67.8 C286 66.5 294 65.2 302 63.9 C310 62.6 318 61.4 326 60.1 C334 58.8 342 57.5 350 56.2 C358 55.0 366 53.7 374 52.4 C382 51.1 390 49.8 398 48.6 C406 47.3 414 46.0 422 44.7 C430 43.4 438 42.2 446 40.9 C454 39.6 462 38.3 470 37.0 C478 35.8 486 34.5 494 33.2 C502 31.9 510 30.6 518 29.4 C526 28.1 534 26.8 542 25.5 C550 24.2 558 22.8 566 21.7 C574 20.6 582 19.3 590 18.7 C598 18.1 606 18.1 614 18.2 C622 18.3 630 18.7 638 19.3 C646 19.9 654 20.3 662 21.8 C670 23.2 678 24.5 686 28.0 C694 31.5 702 37.4 710 42.8 C718 48.2 726 55.7 734 60.3 C742 64.8 750 67.0 758 70.0 C766 73.1 774 76.0 782 78.7 C790 81.4 798 83.8 806 86.4 C814 89.1 822 91.8 830 94.7 C838 97.7 846 100.8 854 104.2 C862 107.5 870 111.0 878 114.6 C886 118.2 894 122.0 902 125.8 C910 129.6 918 133.5 926 137.2 C934 140.9 942 144.7 950 148.1 C958 151.5 966 154.9 974 157.8 C982 160.7 990 163.2 998 165.3 C1006 167.4 1014 169.0 1022 170.2 C1030 171.4 1038 172.1 1046 172.7 C1054 173.3 1062 173.5 1070 173.7 C1078 173.9 1087 173.9 1094 173.9 C1100 174.0 1106 174.0 1109 174.0"/>
@@ -156,170 +152,165 @@
               <source type="image/webp" srcset="images/sa-x-side.webp">
               <img src="images/sa-x-side.png" width="739" height="274" alt="Side view of the SA-X" loading="lazy">
             </picture>
-            <!-- Blueprint callouts (shape: technical drawing, material: silver). They draw in once the car has arrived. -->
-            <div class="bp" aria-hidden="true">
-              <span class="bp-ground"></span>
-              <span class="co co-l"><i></i><span class="co-t"><b>Drag force</b>0.33 N</span></span>
-              <span class="co co-c"><i></i><span class="co-t"><b>Weight</b>64 g</span></span>
-              <span class="co co-r"><i></i><span class="co-t"><b>Top speed</b>80 km/h</span></span>
-            </div>
+            <div class="bp" aria-hidden="true"><span class="bp-ground"></span></div>
           </div>
         </div>
       </div>
-      <dl class="spec-list reveal">
-        <div><dt>Race number</dt><dd>1</dd></div>
-        <div><dt>Drag force</dt><dd>0.33 N</dd></div>
-        <div><dt>Weight</dt><dd>64 g</dd></div>
-        <div><dt>Best lap time</dt><dd>1.371 s</dd></div>
-        <div><dt>Top speed</dt><dd>80 km/h</dd></div>
-        <div><dt>CAD support</dt><dd>bringCAD</dd></div>
-        <div><dt>Manufacturing</dt><dd>Signatric</dd></div>
-        <div><dt>Built by</dt><dd>5 students, The International School @ ParkCity</dd></div>
-      </dl>
 
-      <div class="gallery">
-        <button class="g-item g-wide reveal" data-caption="The SA-X on the team mat">
-          <span class="g-cap">The SA-X on the team mat, 2026</span>
-          <picture><source type="image/webp" srcset="images/sa-x-mat.webp"><img src="images/sa-x-mat.jpg" width="1138" height="640" alt="Top view of the black SA-X on the team's navy mat with the Silver Arrows logo" loading="lazy"></picture>
-        </button>
-        <button class="g-item reveal" style="--d:1" data-caption="The SA-X in the studio">
-          <span class="g-cap">The SA-X in the studio, 2026</span>
-          <picture><source type="image/webp" srcset="images/sa-x-studio.webp"><img src="images/sa-x-studio.jpg" width="1138" height="640" alt="The SA-X in a grey studio" loading="lazy"></picture>
-        </button>
-        <button class="g-item reveal" style="--d:2" data-caption="Front wing with partner logos">
-          <span class="g-cap">Front wing with partner logos, 2026</span>
-          <picture><source type="image/webp" srcset="images/sa-x-wing.webp"><img src="images/sa-x-wing.jpg" width="1600" height="900" alt="Close-up of the front wing with partner logos" loading="lazy"></picture>
-        </button>
-        <button class="g-item reveal" style="--d:1" data-caption="Top view of the nose and front wing">
-          <span class="g-cap">Top view of the nose and front wing, 2026</span>
-          <picture><source type="image/webp" srcset="images/sa-x-top.webp"><img src="images/sa-x-top.jpg" width="1600" height="900" alt="Top view of the SA-X nose and front wing" loading="lazy"></picture>
-        </button>
-        <figure class="g-rear reveal" style="--d:1">
-          <picture><source type="image/webp" srcset="images/sa-x-rear.webp"><img src="images/sa-x-rear.png" width="649" height="321" alt="Rear view of the SA-X showing the gas cartridge chamber and the words Greatness Engineered" loading="lazy"></picture>
-          <figcaption class="g-cap">Rear view, 2026</figcaption>
-        </figure>
+      <!-- Spec board: the four confirmed numbers, shown once. Foil sheen lives only on this card. -->
+      <article class="spec-card holo reveal" data-holo aria-labelledby="spec-h">
+        <div class="holo-tilt">
+          <header class="spec-top">
+            <p class="label" id="spec-h">SA-X · Spec sheet</p>
+            <p class="spec-no"><span>Race number</span><b>1</b></p>
+          </header>
+          <dl class="spec-grid">
+            <div><dt>Top speed</dt><dd><span class="board" data-flap="80">80</span><small>km/h</small></dd></div>
+            <div><dt>Best lap time</dt><dd><span class="board" data-flap="1.371">1.371</span><small>s</small></dd></div>
+            <div><dt>Weight</dt><dd><span class="board" data-flap="64">64</span><small>g</small></dd></div>
+            <div><dt>Drag force</dt><dd><span class="board" data-flap="0.33">0.33</span><small>N</small></dd></div>
+          </dl>
+          <p class="spec-foot"><span>Drag force includes all variables</span><span>CAD support: bringCAD</span><span>Manufacturing: Signatric</span></p>
+          <span class="holo-foil" aria-hidden="true"></span>
+          <span class="holo-glare" aria-hidden="true"></span>
+        </div>
+      </article>
+
+      <div class="views-head">
+        <p class="label"><span class="idx">Views</span>The SA-X, 2026</p>
+        <p class="g-meter" aria-hidden="true"><span class="g-count">01 / 04</span><span class="g-bar"><i></i></span></p>
       </div>
-      <div class="g-meter" aria-hidden="true"><span class="g-count">01 / 05</span><span class="g-bar"><i></i></span></div>
+      <div class="gallery">
+        <button type="button" class="g-item g-wide reveal" data-caption="The SA-X on the team mat, 2026">
+          <picture><source type="image/webp" srcset="images/sa-x-mat.webp"><img src="images/sa-x-mat.jpg" width="1138" height="640" alt="Top view of the black SA-X on the team's navy mat with the Silver Arrows logo" loading="lazy"></picture>
+          <span class="g-cap"><span>The SA-X on the team mat</span><span>2026</span></span>
+        </button>
+        <button type="button" class="g-item reveal" style="--d:1" data-caption="Front wing with partner logos, 2026">
+          <picture><source type="image/webp" srcset="images/sa-x-wing.webp"><img src="images/sa-x-wing.jpg" width="1600" height="900" alt="Close-up of the front wing with partner logos" loading="lazy"></picture>
+          <span class="g-cap"><span>Front wing with partner logos</span><span>2026</span></span>
+        </button>
+        <button type="button" class="g-item reveal" style="--d:2" data-caption="Top view of the nose and front wing, 2026">
+          <picture><source type="image/webp" srcset="images/sa-x-top.webp"><img src="images/sa-x-top.jpg" width="1600" height="900" alt="Top view of the SA-X nose and front wing" loading="lazy"></picture>
+          <span class="g-cap"><span>Top view of the nose and front wing</span><span>2026</span></span>
+        </button>
+        <button type="button" class="g-item g-cut reveal" style="--d:3" data-caption="Rear view, 2026">
+          <picture><source type="image/webp" srcset="images/sa-x-rear.webp"><img src="images/sa-x-rear.png" width="649" height="321" alt="Rear view of the SA-X showing the gas cartridge chamber and the words Greatness Engineered" loading="lazy"></picture>
+          <span class="g-cap"><span>Rear view</span><span>2026</span></span>
+        </button>
+      </div>
     </div>
   </section>
 
-  <!-- SEASON -->
-  <section id="season" class="section light">
-    <div class="container">
-      <div class="sec-head">
-        <p class="label">03 · Season 2026</p>
-        <h2 class="headline reveal lines"><span class="ln"><span>On track.</span></span></h2>
-      </div>
-      <ol class="timeline">
-        <li class="reveal">
-          <time datetime="2026-07-26">26 July</time>
-          <div><p class="tl-tag">Partners</p><h3>Partners announced</h3><p>Signatric, bringCAD, TR Colossum Motorsport and Tempest Racing join the team.</p></div>
+  <!-- 03 PARTNERS -->
+  <section id="sponsors" class="chapter night partners-ch" aria-labelledby="partners-h">
+    <span class="shard shard-paper" aria-hidden="true"></span>
+    <div class="wrap">
+      <header class="ch-head">
+        <p class="label"><span class="idx">03 / 05</span>Partners</p>
+        <h2 id="partners-h" class="headline lines"><span class="ln"><span>Your brand.</span></span> <span class="ln"><span class="serif">On the car.</span></span></h2>
+      </header>
+
+      <ul class="partners">
+        <li class="p-main reveal">
+          <p class="p-tier">Main sponsor</p>
+          <span class="p-logo"><picture><source type="image/webp" srcset="images/sponsors/signatric.webp"><img src="images/sponsors/signatric.png" width="300" height="160" alt="Signatric" loading="lazy"></picture></span>
+          <p class="p-role">Funding and part manufacturing.</p>
         </li>
         <li class="reveal" style="--d:1">
-          <time datetime="2026-08-20">20 August</time>
-          <div><p class="tl-tag">Car</p><h3>SA-X revealed</h3></div>
+          <p class="p-tier">Sponsor</p>
+          <span class="p-logo"><picture><source type="image/webp" srcset="images/sponsors/bringcad.webp"><img src="images/sponsors/bringcad.png" width="792" height="160" alt="bringCAD" loading="lazy"></picture></span>
+          <p class="p-role">Funding and CAD support.</p>
         </li>
-        <li class="reveal is-latest" style="--d:2">
-          <time datetime="2026-08-26">26–27 August</time>
-          <div><p class="tl-tag">Race</p><h3>Central Regional Finals</h3></div>
+        <li class="reveal" style="--d:2">
+          <p class="p-tier">Sponsor</p>
+          <span class="p-logo"><picture><source type="image/webp" srcset="images/sponsors/colossum.webp"><img src="images/sponsors/colossum.png" width="333" height="160" alt="TR Colossum Motorsport" loading="lazy"></picture></span>
+          <p class="p-role">Funding and parts.</p>
+        </li>
+        <li class="reveal" style="--d:3">
+          <p class="p-tier">Media partner</p>
+          <span class="p-logo"><picture><source type="image/webp" srcset="images/sponsors/tempest.webp"><img src="images/sponsors/tempest.png" width="194" height="160" alt="Tempest Racing" loading="lazy"></picture></span>
+          <p class="p-role">Media coverage.</p>
+        </li>
+      </ul>
+
+      <div class="exposure reveal">
+        <p class="label">Where your brand races</p>
+        <p class="runin"><span>On the SA-X</span><span>At race events</span><span>Instagram @silverarrows_srt</span><span>This website</span></p>
+      </div>
+
+      <div class="join reveal">
+        <p class="join-h">Become a partner.</p>
+        <p class="muted">Tell us about your company and how you would like to support the team.</p>
+        <div class="cta">
+          <a href="#contact" class="btn btn-light" data-roll>Send a message</a>
+          <a href="mailto:silverarrows.contact@gmail.com?subject=Sponsorship%20enquiry" class="btn btn-ghost" data-roll>Email us</a>
+        </div>
+        <!-- Prospectus: upload the PDF to docs/ with this exact name, then delete the word "hidden" below. -->
+        <p class="prospectus" hidden>
+          <a href="docs/silver-arrows-sponsorship.pdf" class="btn btn-ghost" download><svg class="ic"><use href="#i-download" xlink:href="#i-download"/></svg> Download sponsorship prospectus</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 SEASON: three real dates on stacking cards, each date on a split-flap board -->
+  <section id="season" class="chapter night season" aria-labelledby="season-h">
+    <div class="wrap">
+      <header class="ch-head">
+        <p class="label"><span class="idx">04 / 05</span>Season 2026</p>
+        <h2 id="season-h" class="headline lines"><span class="ln"><span>On</span></span> <span class="ln"><span class="serif">track.</span></span></h2>
+      </header>
+      <ol class="stack">
+        <li class="st-card">
+          <p class="st-date"><time datetime="2026-07-26" class="board" data-flap="26 JUL">26 JUL</time></p>
+          <div class="st-body"><p class="st-tag">Partners</p><h3>Partners announced</h3><p>Signatric, bringCAD, TR Colossum Motorsport and Tempest Racing join the team.</p></div>
+          <span class="st-n" aria-hidden="true">01</span>
+        </li>
+        <li class="st-card">
+          <p class="st-date"><time datetime="2026-08-20" class="board" data-flap="20 AUG">20 AUG</time></p>
+          <div class="st-body"><p class="st-tag">Car</p><h3>SA-X revealed</h3></div>
+          <span class="st-n" aria-hidden="true">02</span>
+        </li>
+        <li class="st-card st-race">
+          <p class="st-date"><time datetime="2026-08-26" class="board" data-flap="26-27 AUG" aria-label="26 to 27 August">26-27 AUG</time></p>
+          <div class="st-body"><p class="st-tag">Race</p><h3>Central Regional Finals</h3></div>
+          <span class="st-n" aria-hidden="true">03</span>
         </li>
       </ol>
     </div>
   </section>
 
-  <!-- SPONSORS -->
-  <section id="sponsors" class="section dark sponsors">
-    <div class="sponsor-banner">
-      <picture><source type="image/webp" srcset="images/sa-x-wing.webp"><img src="images/sa-x-wing.jpg" width="1600" height="900" alt="" loading="lazy"></picture>
-      <div class="container banner-copy">
-        <p class="label">04 · Sponsors</p>
-        <h2 class="headline reveal lines"><span class="ln"><span>Your brand.</span></span> <span class="ln"><span class="tone">On the car.</span></span></h2>
-      </div>
-    </div>
-
-    <div class="container">
-      <div class="partners">
-        <div class="partner-row tier-main reveal">
-          <p class="partner-tier">Main sponsor</p>
-          <ul>
-            <li><span class="logo"><picture><source type="image/webp" srcset="images/sponsors/signatric.webp"><img src="images/sponsors/signatric.png" width="300" height="160" alt="Signatric" loading="lazy"></picture></span><p>Funding and part manufacturing.</p></li>
-          </ul>
-        </div>
-        <div class="partner-row tier-team reveal">
-          <p class="partner-tier">Sponsors</p>
-          <ul>
-            <li><span class="logo"><picture><source type="image/webp" srcset="images/sponsors/bringcad.webp"><img src="images/sponsors/bringcad.png" width="792" height="160" alt="bringCAD" loading="lazy"></picture></span><p>Funding and CAD support.</p></li>
-            <li><span class="logo"><picture><source type="image/webp" srcset="images/sponsors/colossum.webp"><img src="images/sponsors/colossum.png" width="333" height="160" alt="TR Colossum Motorsport" loading="lazy"></picture></span><p>Funding and parts.</p></li>
-          </ul>
-        </div>
-        <div class="partner-row tier-media reveal">
-          <p class="partner-tier">Media partner</p>
-          <ul>
-            <li><span class="logo"><picture><source type="image/webp" srcset="images/sponsors/tempest.webp"><img src="images/sponsors/tempest.png" width="194" height="160" alt="Tempest Racing" loading="lazy"></picture></span><p>Media coverage.</p></li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="exposure reveal">
-        <h3>Where your brand races</h3>
-        <ul>
-          <li>On the SA-X</li><li>At race events</li><li>Instagram @silverarrows_srt</li><li>This website</li>
-        </ul>
-      </div>
-
-      <div class="tiers-head partner-cta reveal">
-        <h3 class="headline-sm">Become a partner.</h3>
-        <p class="muted">Tell us about your company and how you would like to support the team.</p>
-        <div class="cta">
-          <a href="#contact" class="btn btn-light">Send a message <svg class="ic"><use href="#i-arrow" xlink:href="#i-arrow"/></svg></a>
-          <a href="mailto:silverarrows.contact@gmail.com?subject=Sponsorship%20enquiry" class="btn btn-ghost">Email us</a>
-        </div>
-      </div>
-
-      <!-- Prospectus: upload the PDF to docs/ with this exact name, then delete the word "hidden" below. -->
-      <p class="prospectus" hidden>
-        <a href="docs/silver-arrows-sponsorship.pdf" class="btn btn-ghost" download><svg class="ic"><use href="#i-download" xlink:href="#i-download"/></svg> Download sponsorship prospectus</a>
-      </p>
-    </div>
-  </section>
-
-  <!-- CONTACT -->
-  <section id="contact" class="section light">
-    <div class="container contact">
+  <!-- 05 CONTACT -->
+  <section id="contact" class="chapter night contact-ch" aria-labelledby="contact-h">
+    <div class="wrap contact">
       <div>
-        <div class="sec-head">
-          <p class="label">05 · Contact</p>
-          <h2 class="headline reveal lines"><span class="ln"><span>Let’s race</span></span> <span class="ln"><span class="tone">together.</span></span></h2>
-        </div>
+        <header class="ch-head">
+          <p class="label"><span class="idx">05 / 05</span>Contact</p>
+          <h2 id="contact-h" class="headline lines"><span class="ln"><span>Let’s race</span></span> <span class="ln"><span class="serif">together.</span></span></h2>
+        </header>
         <p class="big reveal">Want to sponsor us or learn more? Send us a message.</p>
         <ul class="contact-list reveal">
+          <li>
+            <svg class="ic"><use href="#i-mail" xlink:href="#i-mail"/></svg>
+            <div><span class="tag">Email</span><a href="mailto:silverarrows.contact@gmail.com?subject=Sponsorship%20enquiry">silverarrows.contact<wbr>@gmail.com</a></div>
+            <button type="button" class="copy-btn" data-copy="silverarrows.contact@gmail.com" aria-label="Copy email address">Copy</button>
+          </li>
           <li>
             <svg class="ic"><use href="#i-insta" xlink:href="#i-insta"/></svg>
             <div><span class="tag">Instagram</span><a href="https://www.instagram.com/silverarrows_srt/" target="_blank" rel="noopener">@silverarrows_srt</a></div>
             <button type="button" class="copy-btn" data-copy="@silverarrows_srt" aria-label="Copy Instagram handle">Copy</button>
           </li>
-          <li>
-            <svg class="ic"><use href="#i-mail" xlink:href="#i-mail"/></svg>
-            <div><span class="tag">Email</span><a href="mailto:silverarrows.contact@gmail.com">silverarrows.contact<wbr>@gmail.com</a></div>
-            <button type="button" class="copy-btn" data-copy="silverarrows.contact@gmail.com" aria-label="Copy email address">Copy</button>
-          </li>
-          <!-- Add WhatsApp: remove the comment marks and put the number in digits only, e.g. 60123456789.
-          <li>
-            <svg class="ic"><use href="#i-chat" xlink:href="#i-chat"/></svg>
-            <div><span class="tag">WhatsApp</span><a href="https://wa.me/60123456789" target="_blank" rel="noopener">+60 12-345 6789</a></div>
-          </li>
-          -->
         </ul>
       </div>
       <!-- Formspree form mrpqvndo. Messages go to the team inbox set up on formspree.io. -->
       <form class="form reveal" action="https://formspree.io/f/mrpqvndo" method="POST" novalidate>
         <input type="hidden" name="_subject" value="New message from the Silver Arrows website">
-        <div class="field"><label for="f-name">Name</label><input id="f-name" type="text" name="name" required autocomplete="name" aria-describedby="f-name-err"><p class="field-error" id="f-name-err"></p></div>
-        <div class="field"><label for="f-email">Email</label><input id="f-email" type="email" name="email" required autocomplete="email" inputmode="email" aria-describedby="f-email-err"><p class="field-error" id="f-email-err"></p></div>
-        <div class="field"><label for="f-company">Company <span class="opt">(optional)</span></label><input id="f-company" type="text" name="company" autocomplete="organization"></div>
+        <div class="field"><label for="f-name">Name</label><input id="f-name" type="text" name="name" required autocomplete="name" aria-describedby="f-name-err"><span class="line" aria-hidden="true"></span><p class="field-error" id="f-name-err"></p></div>
+        <div class="field"><label for="f-email">Email</label><input id="f-email" type="email" name="email" required autocomplete="email" inputmode="email" aria-describedby="f-email-err"><span class="line" aria-hidden="true"></span><p class="field-error" id="f-email-err"></p></div>
+        <div class="field"><label for="f-company">Company <span class="opt">(optional)</span></label><input id="f-company" type="text" name="company" autocomplete="organization"><span class="line" aria-hidden="true"></span></div>
         <div class="hp" aria-hidden="true"><label for="f-gotcha">Leave this empty</label><input id="f-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off"></div>
-        <div class="field"><label for="f-message">Message</label><textarea id="f-message" name="message" rows="4" required aria-describedby="f-message-err"></textarea><p class="field-error" id="f-message-err"></p></div>
-        <button type="submit" class="btn btn-dark btn-block"><span class="btn-label">Send message</span> <svg class="ic"><use href="#i-arrow" xlink:href="#i-arrow"/></svg></button>
+        <div class="field"><label for="f-message">Message</label><textarea id="f-message" name="message" rows="4" required aria-describedby="f-message-err"></textarea><span class="line" aria-hidden="true"></span><p class="field-error" id="f-message-err"></p></div>
+        <button type="submit" class="btn btn-light btn-block send"><span class="btn-label">Send message</span> <svg class="ic"><use href="#i-arrow" xlink:href="#i-arrow"/></svg></button>
         <p class="form-note" role="status" aria-live="polite"></p>
         <div class="form-done" tabindex="-1" hidden>
           <svg viewBox="0 0 52 52" class="done-mark" aria-hidden="true"><path d="M26 6L48 44H4z"/><path d="M17 29l6 6 12-13"/></svg>
@@ -331,19 +322,23 @@
 
 </main>
 
-<footer class="footer dark">
-  <div class="stripes stripes-thin" aria-hidden="true"></div>
-  <div class="container footer-inner">
-    <img src="images/wordmark-white.svg" alt="Silver Arrows STEM Racing Team" width="902" height="129" class="footer-mark" loading="lazy">
+<footer class="footer night">
+  <div class="foot-horizon" aria-hidden="true"></div>
+  <div class="wrap footer-inner">
+    <div class="foot-top">
+      <svg class="foot-mark" viewBox="0 0 857 777" width="64" height="58" aria-hidden="true" focusable="false"><use href="#i-mark" xlink:href="#i-mark"/></svg>
+      <p class="foot-line"><span class="serif">Greatness</span> engineered.</p>
+    </div>
     <nav class="footer-cols" aria-label="Footer">
-      <div><p class="footer-h">Team</p><ul><li><a href="#about">Who we are</a></li><li><a href="#car">The SA-X</a></li><li><a href="#season">Season 2026</a></li></ul></div>
+      <div><p class="footer-h">Team</p><ul><li><a href="#car">The SA-X</a></li><li><a href="#season">Season 2026</a></li></ul></div>
       <div><p class="footer-h">Sponsor</p><ul><li><a href="#sponsors">Partners</a></li><li><a href="#contact">Contact</a></li></ul></div>
       <div><p class="footer-h">Follow</p><ul><li><a href="https://www.instagram.com/silverarrows_srt/" target="_blank" rel="noopener">Instagram</a></li><li><a href="mailto:silverarrows.contact@gmail.com">Email</a></li></ul></div>
       <div><p class="footer-h">Legal</p><ul><li><a href="privacy.html">Privacy policy</a></li><li><a href="terms.html">Terms and conditions</a></li></ul></div>
     </nav>
+    <img src="images/wordmark-white.svg" alt="Silver Arrows STEM Racing Team" width="902" height="129" class="footer-mark" loading="lazy">
     <div class="footer-row">
       <p>© <span id="year">2026</span> Silver Arrows STEM Racing Team · The International School @ ParkCity, Kuala Lumpur</p>
-      <p><a href="#top">Back to top</a></p>
+      <p class="clock" hidden>Kuala Lumpur <time id="kl-time"></time></p>
     </div>
     <p class="fine">A student team competing in STEM Racing Malaysia. This site is not run by STEM Racing.</p>
   </div>
@@ -360,7 +355,7 @@
   </figure>
 </div>
 
-<script src="js/vendor/anime.min.js?v=20" defer></script>
-<script src="js/main.js?v=20" defer></script>
+<script src="js/vendor/anime.min.js?v=30" defer></script>
+<script src="js/main.js?v=30" defer></script>
 </body>
 </html>
