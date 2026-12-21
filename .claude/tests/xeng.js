@@ -19,19 +19,17 @@ for (const eng of ['webkit','firefox']){
    if(pg===''){
      const m=await p.evaluate(async()=>{const q=s=>getComputedStyle(document.querySelector(s)).transform;const go=async y=>{scrollTo(0,y);await new Promise(r=>setTimeout(r,180));};
        const top=e=>document.querySelector(e).getBoundingClientRect().top+scrollY;const o={};
-       await go(0);const h0=q('.hero-move');await go(innerHeight*0.6);o.hero=h0!==q('.hero-move');
-       await go(top('.drive-by')-innerHeight*0.7);const a=q('.db-car');await go(top('.drive-by')-innerHeight*0.2);o.db=a!==q('.db-car');
-       const st=document.querySelector('.stack');await go(top('.stack')-innerHeight*0.7);const l1=q('.lane-track');await go(top('.stack')+st.offsetHeight*0.6);o.lane=l1!==q('.lane-track');
-       o.sticky=getComputedStyle(document.querySelector('.lane')).position;
+       await go(0);const h0=q('.hero-side');await go(innerHeight*0.6);o.hero=h0!==q('.hero-side')&&!!document.querySelector('.hero-plan');
+       await go(top('.oncar')-innerHeight*0.2);const z0=q('.oc-zoom');document.querySelector('.oc-picks button').click();await new Promise(r=>setTimeout(r,900));o.oncar=z0!==q('.oc-zoom');
        await go(top('.park')-innerHeight*0.95);const pa=q('.park-car');await go(top('.park')-innerHeight*0.3);o.park=pa!==q('.park-car');
        o.font=document.fonts?[...document.fonts].some(f=>f.family.indexOf('Mona')>-1&&f.status==='loaded'):'n/a';
        o.cls=document.documentElement.className;return o;});
-     const bad=['hero','db','lane','park'].filter(k=>!m[k]);
-     if(bad.length||m.font!==true||!/sticky/.test(m.sticky)) fails.push(c.name+' cars '+JSON.stringify(m));
+     const bad=['hero','oncar','park'].filter(k=>!m[k]);
+     if(bad.length||m.font!==true) fails.push(c.name+' cars '+JSON.stringify(m));
    }
    if(errs.length) fails.push(c.name+' '+(pg||'index')+' '+errs.join(' | '));
    runs++;await p.close();}
   await ctx.close();}
- console.log(eng+': '+runs+' page runs. '+(fails.length?'\n  '+fails.join('\n  '):'no overflow, no errors, all four car moments move, font loaded, season road sticky'));
+ console.log(eng+': '+runs+' page runs. '+(fails.length?'\n  '+fails.join('\n  '):'no overflow, no errors, hero rise, partner zoom and park all move, font loaded'));
  await b.close();}
 })();

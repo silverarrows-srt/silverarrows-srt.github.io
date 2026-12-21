@@ -20,7 +20,7 @@
   <link rel="preload" href="fonts/mona-sans-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="images/sa-x-side.webp" as="image" type="image/webp">
   <script>document.documentElement.className += ' js';</script>
-  <link rel="stylesheet" href="css/style.css?v=36">
+  <link rel="stylesheet" href="css/style.css?v=37">
 </head>
 <body>
 
@@ -74,10 +74,10 @@
         <figure class="hero-car">
           <span class="track" aria-hidden="true"><i class="tk tk1"></i><i class="tk tk2"></i><i class="tk tk3"></i><i class="tk tk4"></i><span class="track-tag">SA-X<b>No. 1</b></span></span>
           <div class="hero-move">
-            <picture>
+            <span class="hero-side"><picture>
               <source type="image/webp" srcset="images/sa-x-side.webp">
               <img src="images/sa-x-side.png" width="739" height="274" alt="The SA-X, a glossy black miniature race car with partner logos on its sides" fetchpriority="high">
-            </picture>
+            </picture></span>
             <span class="car-floor" aria-hidden="true"></span>
           </div>
         </figure>
@@ -171,7 +171,7 @@
               <figcaption>Rear three-quarter</figcaption>
             </figure>
             <figure class="cam-v v3">
-              <picture><source type="image/webp" srcset="images/sa-x-top-cut.webp"><img src="images/sa-x-top-cut.png" width="552" height="860" alt="Top view of the SA-X nose, race number 1 and the front wing with partner logos" loading="lazy"></picture>
+              <picture><source type="image/webp" srcset="images/sa-x-top-cut.webp"><img src="images/sa-x-top-cut.png" width="889" height="1385" alt="Top view of the SA-X nose, race number 1 and the front wing with partner logos" loading="lazy"></picture>
               <figcaption>Top and front wing</figcaption>
             </figure>
             <span class="cam-floor" aria-hidden="true"></span>
@@ -232,7 +232,23 @@
         </li>
       </ul>
 
-      <div class="drive-by" aria-hidden="true"><span class="db-road"></span><span class="db-car"><picture><source type="image/webp" srcset="images/sa-x-side.webp"><img src="images/sa-x-side.png" width="739" height="274" alt="" loading="lazy"></picture></span></div>
+      <figure class="oncar reveal">
+        <div class="oc-frame">
+          <div class="oc-zoom">
+            <picture><source type="image/webp" srcset="images/sa-x-wing.webp?v=37"><img src="images/sa-x-wing.jpg?v=37" width="2576" height="1449" alt="Front wing and nose of the SA-X with the Signatric, bringCAD, TR Colossum Motorsport and Tempest Racing logos" loading="lazy"></picture>
+            <span class="oc-focus" aria-hidden="true"></span>
+          </div>
+        </div>
+        <figcaption class="oc-bar">
+          <p class="label">On the car</p>
+          <ul class="oc-picks" hidden>
+            <li><button type="button" data-oc="683,129,335,142" aria-pressed="false">Signatric</button></li>
+            <li><button type="button" data-oc="0,103,618,309" aria-pressed="false">bringCAD</button></li>
+            <li><button type="button" data-oc="1005,502,592,155" aria-pressed="false">TR Colossum</button></li>
+            <li><button type="button" data-oc="940,683,592,245" aria-pressed="false">Tempest Racing</button></li>
+          </ul>
+        </figcaption>
+      </figure>
 
       <div class="exposure reveal">
         <p class="label">Where your brand races</p>
@@ -278,10 +294,6 @@
           <span class="st-n" aria-hidden="true">03</span>
         </li>
       </ol>
-      <div class="lane" aria-hidden="true">
-        <div class="lane-track"><span class="lane-dash"></span><span class="lane-m m1 hit">26 JUL</span><span class="lane-m m2 hit">20 AUG</span><span class="lane-m m3 hit">26-27 AUG</span></div>
-        <span class="lane-car"><picture><source type="image/webp" srcset="images/sa-x-side.webp"><img src="images/sa-x-side.png" width="739" height="274" alt="" loading="lazy"></picture></span>
-      </div>
     </div>
   </section>
 
@@ -361,7 +373,7 @@
   </figure>
 </div>
 
-<script src="js/vendor/anime.min.js?v=36" defer></script>
-<script src="js/main.js?v=36" defer></script>
+<script src="js/vendor/anime.min.js?v=37" defer></script>
+<script src="js/main.js?v=37" defer></script>
 </body>
 </html>

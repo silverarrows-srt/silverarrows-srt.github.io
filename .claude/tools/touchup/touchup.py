@@ -119,27 +119,46 @@ edit_rear = (f[..., 0] > 0) | hsel
 check_outside(rear, np.clip(np.rint(new), 0, 255).astype(np.uint8), edit_rear, 'sa-x-rear')
 save(new, 'sa-x-rear', 'RGBA')
 
-# ---- top view: cut out of its white studio background, helmet toned, cropped to the car ----
+# ---- top views: cut out of the white studio background, helmet toned, cropped to the car ----
 from scipy import ndimage
-top = np.array(Image.open(os.path.join(SRC, 'sa-x-top.jpg')).convert('RGB')).astype(float)
-lum = top.mean(-1)
-bgc = lum > 200
-lab, n = ndimage.label(bgc)
-border = set(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) - {0}
-bg = np.isin(lab, list(border))          # only white connected to the edges; logos stay
-dist = ndimage.distance_transform_edt(~bg)
-alpha = np.ones_like(lum)
-alpha[bg] = 0
-band = (~bg) & (dist <= 2.5)
-alpha[band] = np.clip((255 - lum[band]) / 225.0, 0, 1)
-bge = bg & (lum < 250)
-alpha[bge] = np.clip((255 - lum[bge]) / 225.0, 0, 1)
-A = alpha[..., None]
-col = np.clip(np.where(A > 0.02, (top - (1 - A) * 255) / np.maximum(A, 1e-3), 0), 0, 255)
-cut = np.dstack([col, alpha * 255])
-cut, _ = tone_helmet(cut, (alpha * 255).astype(np.uint8), 774.5, 70, 58, 64)
-x0, x1, y0, y1 = 500, 1052, 0, 860
+
+
+def cutout(name):
+    top = np.array(Image.open(os.path.join(SRC, name)).convert('RGB')).astype(float)
+    lum = top.mean(-1)
+    lab, n = ndimage.label(lum > 200)
+    border = set(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) - {0}
+    bg = np.isin(lab, list(border))          # only white connected to the edges; logos stay
+    dist = ndimage.distance_transform_edt(~bg)
+    alpha = np.ones_like(lum)
+    alpha[bg] = 0
+    band = (~bg) & (dist <= 2.5)
+    alpha[band] = np.clip((255 - lum[band]) / 225.0, 0, 1)
+    bge = bg & (lum < 250)
+    alpha[bge] = np.clip((255 - lum[bge]) / 225.0, 0, 1)
+    A = alpha[..., None]
+    col = np.clip(np.where(A > 0.02, (top - (1 - A) * 255) / np.maximum(A, 1e-3), 0), 0, 255)
+    return np.dstack([col, alpha * 255]), (alpha * 255).astype(np.uint8)
+
+
+# nose and front wing (camera stage views 03 and 04). The team's 2576px render, same framing as the old
+# 1600px one, so every coordinate is the old one times k.
+k = 2576 / 1600.0
+cut, a8 = cutout('sa-x-top-hi.jpg')
+cut, _ = tone_helmet(cut, a8, 774.5 * k, 70 * k, 58 * k, 64 * k)
+x0, x1, y0, y1 = int(round(500 * k)), int(round(1052 * k)), 0, int(round(860 * k))
 save(cut[y0:y1, x0:x1], 'sa-x-top-cut', 'RGBA')
+
+# whole car from above (hero: the camera rises over the car). Turned so the nose points left, like the side view.
+cut, a8 = cutout('sa-x-plan.jpg')
+cut, _ = tone_helmet(cut, a8, 1317, 785, 32, 40)
+cut = cut[205:1201, 1127:1510]
+save(np.rot90(cut, -1), 'sa-x-plan', 'RGBA')
+
+# front wing close-up (partners: each partner's logo on the car). Dark studio, nothing cut out; EXIF dropped.
+w = Image.open(os.path.join(SRC, 'sa-x-wing-hi.jpg')).convert('RGB')  # full 2576x1449, so a zoomed logo stays sharp
+w.save(os.path.join(OUT, 'sa-x-wing.jpg'), quality=84, optimize=True, progressive=True)
+w.save(os.path.join(OUT, 'sa-x-wing.webp'), quality=82, method=6)
 
 # ---- share image (og.jpg, 1200x630): same sticker fill on the car in it ----
 og = np.array(Image.open(os.path.join(SRC, 'og.jpg')).convert('RGB'))

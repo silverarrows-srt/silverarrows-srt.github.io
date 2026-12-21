@@ -22,9 +22,9 @@ for (const d of ['iPhone SE','iPhone 13','iPad (gen 7)','iPad Pro 11 landscape',
  const moved=await p.evaluate(async()=>{document.documentElement.style.scrollBehavior='auto';const q=s=>getComputedStyle(document.querySelector(s)).transform;const out={};
    const go=async y=>{scrollTo(0,y);await new Promise(r=>setTimeout(r,250));};
    const top=e=>document.querySelector(e).getBoundingClientRect().top+scrollY;
-   await go(top('.drive-by')-innerHeight*0.7);const a=q('.db-car');await go(top('.drive-by')-innerHeight*0.2);const c=q('.db-car');out.db=a!==c;
+   document.documentElement.style.scrollBehavior='auto';await go(0);await new Promise(r=>setTimeout(r,2500));await go(0);const h0=q('.hero-side');await go(innerHeight*0.6);out.hero=h0!==q('.hero-side')&&!!document.querySelector('.hero-plan');
    await go(top('.park')-innerHeight*0.9);const pa=q('.park-car');await go(top('.park')-innerHeight*0.3);out.park=pa!==q('.park-car');
-   const st=document.querySelector('.stack');await go(top('.stack')-innerHeight*0.2);const l1=q('.lane-track');await go(top('.stack')+st.offsetHeight-innerHeight);out.lane=l1!==q('.lane-track');
+   await go(top('.oncar')-innerHeight*0.2);const z0=q('.oc-zoom');document.querySelector('.oc-picks button').click();await new Promise(r=>setTimeout(r,900));out.oncar=z0!==q('.oc-zoom');
    out.sw=document.documentElement.scrollWidth<=innerWidth;return out;});
  r.push('cars '+JSON.stringify(moved));
  res.push(d+' ('+vw+'): '+r.join(', ')+(errs.length?' ERR '+errs.join(';'):''));await ctx.close();}

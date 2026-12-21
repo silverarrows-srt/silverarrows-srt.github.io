@@ -217,7 +217,7 @@
           done.focus(); // the panel covers the button: move focus to it so screen readers read it out
           bar.style.opacity = '0';
           barTimer = setTimeout(function () { barTo(0, 0); ready(); }, 220);
-        }, 700);
+        }, 1000); // a full second on "Sent" so it reads as done before the panel covers it
       });
   }
 
@@ -708,7 +708,7 @@
   function loadCad() {
     if (!window.anime || !window.XMLHttpRequest) return;
     var x = new XMLHttpRequest();
-    x.open('GET', 'images/sa-x-lines.svg?v=36');
+    x.open('GET', 'images/sa-x-lines.svg?v=37');
     x.onload = function () { if (x.status === 200) buildCad(x.responseText); };
     x.send();
   }
@@ -816,45 +816,46 @@
     setX(growPic, p < 1 ? 'scale(' + (0.86 + 0.14 * p).toFixed(4) + ')' : '');
   }
 
-  // The car on every scroll. Always nose first (the render points left, so forward is leftwards).
-  // 01 the car speeds off as the hero scrolls away; 03 it drives past the partners, slowing in the middle;
-  // 04 a road along the foot of the screen, where the season dates come to the car; 05 it rolls in and parks.
+  // The car on scroll, real renders only. 01: as the hero scrolls away the camera rises over the car: the side
+  // view tips away and the team's top-down render takes its place, same length, nose still pointing left.
+  // 05: in the contact chapter it rolls in and parks (drives off when a message is sent).
   var heroCar = document.querySelector('.hero-car'), hMove = document.querySelector('.hero-move'),
-    hTrack = document.querySelector('.hero-car .track');
-  var dbWrap = document.querySelector('.drive-by'), dbCar = document.querySelector('.db-car');
-  var lane = document.querySelector('.lane'), laneTrack = document.querySelector('.lane-track'),
-    laneMs = document.querySelectorAll('.lane-m'), stackEl = document.querySelector('.stack');
+    hTrack = document.querySelector('.hero-car .track'), hSide = document.querySelector('.hero-side'), hPlan = null;
   var parkEl = document.querySelector('.park'), parkCar = document.querySelector('.park-car');
-  var rideOn = !!(motionOK && heroCar && hMove);
-  var laneK = [2.5, 1.5, 0.5]; // where each date sits on the road, in lane widths (oldest nearest the car)
-  if (rideOn && lane && canSticky2) lane.classList.add('lane-live');
+  var rideOn = !!(motionOK && heroCar && hMove && hSide);
   function put(el, v) { if (el._v === v) return; el._v = v; setX(el, v); }
+  function op(el, v) { v = v.toFixed(3); if (el && el._o !== v) { el._o = v; el.style.opacity = v; } }
+  if (rideOn) {
+    // The top view only loads after the page has (nothing it shows is needed for the first paint)
+    var addPlan = function () {
+      var pic = document.createElement('picture');
+      pic.className = 'hero-plan';
+      pic.setAttribute('aria-hidden', 'true');
+      pic.innerHTML = '<source type="image/webp" srcset="images/sa-x-plan.webp?v=37"><img src="images/sa-x-plan.png?v=37" width="996" height="383" alt="">';
+      hMove.appendChild(pic);
+      hPlan = pic;
+      docEl.classList.add('rise');
+      motionReq();
+    };
+    if (document.readyState === 'complete') setTimeout(addPlan, 0);
+    else window.addEventListener('load', function () { setTimeout(addPlan, 0); });
+  }
   function updRide(vh) {
     var r, p, e;
     // 01: measured from the top of the page, so the car is always home at rest (on phones it sits high on the first screen)
     r = heroCar.getBoundingClientRect();
     var sy = window.pageYOffset || docEl.scrollTop || 0;
-    p = clamp(sy / Math.max(200, r.top + sy + r.height * 0.6), 0, 1);
-    put(hMove, p > 0 ? 'translate3d(' + (-p * p * (r.right + 60)).toFixed(1) + 'px,0,0)' : '');
-    var tv = (1 - clamp(p * 2.2, 0, 1)).toFixed(3);
-    if (hTrack && hTrack._o !== tv) { hTrack._o = tv; hTrack.style.opacity = tv; }
-    if (dbWrap) {
-      r = dbWrap.getBoundingClientRect();
-      if (r.bottom > 0 && r.top < vh) {
-        p = clamp((vh - r.top) / (vh + r.height), 0, 1);
-        e = 0.5 + 4 * Math.pow(p - 0.5, 3); // fast in, slow past the middle, fast out
-        put(dbCar, 'translate3d(' + ((1 - 2 * e) * (r.width / 2 + dbCar.offsetWidth / 2 + 20)).toFixed(1) + 'px,0,0)');
-      }
+    p = clamp(sy / Math.max(200, r.top + sy + r.height * 0.9), 0, 1);
+    e = p * p * (3 - 2 * p);
+    if (hPlan) {
+      // the side view tips down and fades; the plan view opens up from a thin sliver, like a camera rising over it
+      var a = clamp((e - 0.1) / 0.32, 0, 1), b = clamp((e - 0.36) / 0.4, 0, 1); // one car at a time: a short handover, never a double image
+      put(hSide, a > 0 ? 'scale(' + (1 - 0.06 * a).toFixed(4) + ',' + (1 - 0.55 * a).toFixed(4) + ')' : '');
+      op(hSide, 1 - a);
+      put(hPlan, b < 1 ? 'scale(' + (0.94 + 0.06 * b).toFixed(4) + ',' + (0.25 + 0.75 * b).toFixed(4) + ')' : '');
+      op(hPlan, b);
     }
-    if (lane && stackEl) {
-      r = stackEl.getBoundingClientRect();
-      if (r.bottom > -200 && r.top < vh) {
-        p = clamp((vh * 0.75 - r.top) / Math.max(200, r.height - vh * 0.25), 0, 1); // from the first card coming in to the end of the stack, on any screen height
-        var tx = -72.667 + p * 76.667; // % of the road (3 lane widths): from before the first date to the race under the car
-        put(laneTrack, 'translate3d(' + tx.toFixed(3) + '%,0,0)');
-        each(laneMs, function (m, i) { m.classList.toggle('hit', tx * 0.03 + laneK[i] >= 0.6); });
-      }
-    }
+    op(hTrack, 1 - clamp(p * 2.2, 0, 1));
     if (parkEl && !parkCar.classList.contains('gone')) {
       r = parkEl.getBoundingClientRect();
       if (r.bottom > 0 && r.top < vh + 100) {
@@ -892,6 +893,35 @@
     motionFrame();
   }
 
+  // On the car (partners): pick a partner and the front wing photo zooms to their logo while the rest dims.
+  // Never past 1.25 screen pixels per photo pixel, so the logos stay sharp. Tap the same partner again to zoom out.
+  (function () {
+    var fig = document.querySelector('.oncar'), picks = fig && fig.querySelector('.oc-picks');
+    if (!picks) return;
+    var frame = fig.querySelector('.oc-frame'), zoom = fig.querySelector('.oc-zoom'), focus = fig.querySelector('.oc-focus');
+    var btns = picks.querySelectorAll('button'), IW = 2576, IH = 1449, cur = -1;
+    picks.hidden = false;
+    var show = function (i) {
+      cur = i;
+      each(btns, function (b, j) { b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+      if (i < 0) { fig.classList.remove('oc-on'); setX(zoom, ''); return; }
+      var r = btns[i].getAttribute('data-oc').split(',');
+      var x = +r[0], y = +r[1], w = +r[2], h = +r[3], FW = frame.offsetWidth, FH = frame.offsetHeight, f = FW / IW;
+      // the logo fills about 60% of the frame (80% on phones), capped at 1.25 css px per photo px
+      var z = Math.max(1, Math.min(FW * (FW < 640 ? 0.8 : 0.6) / (w * f), FH * 0.7 / (h * f), 1.25 / f));
+      var tx = FW / 2 - (x + w / 2) * f * z, ty = FH / 2 - (y + h / 2) * f * z;
+      tx = Math.min(0, Math.max(FW - FW * z, tx)); ty = Math.min(0, Math.max(FH - FH * z, ty));
+      setX(zoom, 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + z.toFixed(4) + ')');
+      var px = 12 / (f * z); // 12 screen px of breathing room round the logo, in photo px
+      focus.style.left = ((x - px) / IW * 100).toFixed(2) + '%'; focus.style.top = ((y - px) / IH * 100).toFixed(2) + '%';
+      focus.style.width = ((w + 2 * px) / IW * 100).toFixed(2) + '%'; focus.style.height = ((h + 2 * px) / IH * 100).toFixed(2) + '%';
+      fig.classList.add('oc-on');
+    };
+    each(btns, function (b, i) { b.addEventListener('click', function () { show(cur === i ? -1 : i); }); });
+    var lastOW = window.innerWidth;
+    window.addEventListener('resize', function () { if (window.innerWidth !== lastOW) { lastOW = window.innerWidth; if (cur >= 0) show(cur); } });
+  })();
+
   // Views (council v13): one stage, one car, and the camera moves round it: side, rear three-quarter, then it rises
   // over the car (top) and pushes in on the front wing logos. Only the team's real renders, lined up on one ground line.
   // Tablets and up: the stage pins and scroll moves the camera. Phones: no second pin; a swipe moves it.
@@ -907,8 +937,8 @@
     var camCount = camRead && camRead.querySelector('.cam-count'), camName = camRead && camRead.querySelector('.cam-name');
     var CAM_NAMES = ['Side', 'Rear three-quarter', 'Top', 'Front wing'];
     // image px: [width, height, alpha bottom, centre x] (side, rear) and the wing box in the top view
-    var SIDE = [739, 274, 261, 369], REAR = [649, 321, 308, 324], TOP = [552, 860, 848];
-    var WING = { x: 275, y: 752, w: 485, h: 195 };
+    var SIDE = [739, 274, 261, 369], REAR = [649, 321, 308, 324], TOP = [889, 1385, 1365];
+    var WING = { x: 443, y: 1211, w: 781, h: 314 };
     var camScroll = !!(canSticky && window.matchMedia && window.matchMedia('(min-width: 640px)').matches);
     var camT = 0, camShown = -1, camGeo = null, camDist = 1, camTop = 0, camAnim = null;
     docEl.classList.add('cam-live');

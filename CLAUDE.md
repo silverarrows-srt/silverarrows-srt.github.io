@@ -136,7 +136,7 @@ When something changes (a decision, a status, a filled-in detail), update this f
   - the page lifts away to reveal the footer (only when the footer fits the screen)
 - Rules kept: everything shows at once under reduced motion, without JS and in print. Old iOS (no IntersectionObserver or sticky) gets the static page.
 - Skipped on purpose: start-light preloader (makes people wait, F1 cue), squircles, AI video, confetti, cursor effects, liquid metal, CRT, glows, 8-bit look, cover flow, stacking cards, pinned horizontal scroll (judders on iOS 12), turntable crossfade, middle truncation.
-- CSS/JS links carry `?v=36` (og image `?v=10`; the car drawing `images/sa-x-lines.svg?v=36` in main.js). Bump it on every change so phones do not show the old file.
+- CSS/JS links carry `?v=37` (og image `?v=10`; the car drawing `images/sa-x-lines.svg?v=37` in main.js). Bump it on every change so phones do not show the old file.
 
 ## Next round (planned 17 Dec 2026, waiting for the user's picks)
 - Step 1 DONE (17 Dec): the cars drove in from the left while their noses point left, so they looked like they reversed. Both now arrive from the right, once, and nothing runs backwards on scroll up. Wind-tunnel airflow lines (traced from the car's outline with Python, animated with SVG/JS) sit behind the side-view car; pulses run nose to tail, paused off screen; static under reduced motion/no-JS, hidden in print. `.car-stage` clips its content.
@@ -180,6 +180,18 @@ When something changes (a decision, a status, a filled-in detail), update this f
   - The real team-mat photo stays under the stage (photo viewer, grows in on tablets and up). The front wing close-up photo and the 3/4 front render (shows a 7) are no longer used.
 - Rejected: a 3D model or AI turntable frames (invented geometry), mirroring a render to fake the other side (reverses logos), repainting the 7.
 
+## Council v14/v15: "is it too much?" (21 Dec 2026, user: "remove what you think is too much")
+- The user showed two ChatGPT-made sites with a drag-to-rotate 3D car and asked for a "flyover" using the car itself. Council v15 (5 advisors, 5 reviews): the page is already too busy.
+  - CUT: the ChatGPT 3D hero car (made-up geometry next to the real renders, about 800 KB gzipped, 4x all page code; the light version looked laggy). Only on a separate test branch, if ever, and only if it runs smoothly on an old iPad.
+  - CUT: the partners drive-by and the season road (`.lane`). Partner logos sit still; season keeps its stacking cards and split-flap dates.
+  - CUT: the sliding indicator on view buttons; any new pinned scroll.
+- Added (all real renders, no new pin):
+  - Hero "flyover": as the first screen scrolls away the camera rises over the car. The side view tips away and the team's top-down render (`images/sa-x-plan.*`, rotated so the nose points left, loaded after the page) takes its place. It replaces the old "speeds off".
+  - Partners "On the car" (`.oncar`): the front wing close-up (`images/sa-x-wing.*`, 2576px); four partner buttons zoom to that partner's logo and dim the rest, never past 1.25 screen px per photo px. Signatric uses the small nose logo because the big wing one is cut off at the photo edge.
+  - The "Sent" button holds for 1 s before the thank-you panel.
+- New renders from the team (21 Dec): a 2576px top view of the whole car, the same nose top view and wing close-up at 2576px. The camera stage's top view is now 889x1385. The 3/4 renders still show a 7 and the competition sticker: not used. All made by `touchup.py` (cut-outs, helmet tone, EXIF dropped).
+- Car moments now: 01 hero camera rise, 02 exploded blueprint pin, views camera stage, 05 contact park.
+
 ## Council v12: font and colours (19 Dec 2026, user: "the font looks shit and the colour scheme is wrong")
 - Council 5 of 5: the navy/ultramarine look read as crypto/SaaS, not the team; the extended caps copied the logo and fought it; the italic serif was a second voice nobody wanted; the chrome text looked like a game title.
 - The user picked Option 2 "Machined" from a two-option preview (artifact 7CbEZi8wBMFr2Ja7fHX7iH). Option 1 (Instrument Sans, sentence case) was not chosen.
@@ -189,10 +201,10 @@ When something changes (a decision, a status, a filled-in detail), update this f
 - Tried and removed: a floor reflection under the car (invisible on a black car).
 - This replaces the Council v11 palette and type notes below; its layout and effects stay.
 - The car on every scroll (19 Dec, user: "with every scroll make the car do something"; this lifts the old "no scroll-linked car" rule for these moments). Real render only, always nose first (leftwards), transform only:
-  - 01 hero: the car speeds off forward as the hero scrolls away (a `.hero-move` wrapper; the load drive-in stays on the picture); the tracking box fades.
+  - 01 hero: the car speeds off as the hero scrolls away (REPLACED 21 Dec by the camera rise, council v15); the tracking box fades.
   - 02 the car: the exploded blueprint pin, as before.
-  - 03 partners: `.drive-by`, the car drives past under the partner plates, slowing in the middle so the logos read.
-  - 04 season: `.lane`, a road stuck to the foot of the screen while the cards stack; the car holds still and the dates come to it, oldest first, until the race sits under it (marker turns white when reached).
+  - 03 partners: `.drive-by` (REMOVED 21 Dec, council v15).
+  - 04 season: `.lane` (REMOVED 21 Dec, council v15).
   - 05 contact: `.park`, the car rolls in and brakes beside the contact list; it drives off when a message is sent.
   - Without JS, reduced motion, old iOS and print: every car rests in its final place (the lane is not sticky).
   - No ChatGPT or other image model was used: the car pictures stay the team's real render.
