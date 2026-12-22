@@ -15,7 +15,7 @@ When something changes (a decision, a status, a filled-in detail), update this f
 - Test: `.claude/tests/trial.js <engine> <first size> <last size>` (server on port 8790; run two or three sizes at a time, two runs at once).
 
 ## CURRENT DIRECTION: the ChatGPT showroom site (22 Dec 2026). Read this first
-- The user compared both and said the ChatGPT site is better, then picked "ChatGPT's site as base". It is on branch `claude/eager-allen-gq3t9w`, built from `chatgpt/sa-x-3d` (their PR #6, "review-6"). NOT merged. Merge only with the user's yes.
+- The user compared both and said the ChatGPT site is better, then picked "ChatGPT's site as base". It is on branch `claude/eager-allen-gq3t9w`, built from `chatgpt/sa-x-3d` (their PR #6, "review-6"). MERGED to `main` on 22 Dec 2026 (v48) with the user's yes, so this is the live site. Later changes need a new yes before they go live. `_config.yml` keeps `trial/` and the `.md` notes off the public site.
 - The council v2 to v15 design (PR #5, `claude/laughing-curie-1nayu5`) is kept there, untouched. The design sections below describe THAT site, not this one. The facts, hard rules and working style below still apply to both.
 - What this site is: `index.html` + `sax/` (style.css, app.js, studio.js = the 3D showroom, model.js = the car, gpu.js = graphics-chip renderer, unfold.js = the scroll story, charts.js = the small drawings). Archivo font. The legal pages and 404 still use `css/style.css`.
 - The hero car is a made-up 3D model. The user accepted that for the hero only ("it's just a design in the front page"). The Team section uses the team's real photo and renders only.
@@ -311,6 +311,7 @@ When something changes (a decision, a status, a filled-in detail), update this f
 - "Back to site" on the legal pages goes back in history, so the visitor returns to the same scroll position.
 
 ## Status (update this)
+- 22 Dec 2026: v48 (the showroom site) is live on `main`. The lines below are older.
 - The redesign is live on `main` (PR #3, merged 1 Dec 2026). New work goes on branch `claude/laughing-curie-1nayu5`, then a pull request.
 - PR #5 (car-led hero, blueprint lines, partners row, animation round) is open and NOT merged, so the live site still shows the older version. Merge only with the user's yes.
 - PR #2 (Claude skills, `claude/add-claude-skills`) is open.
