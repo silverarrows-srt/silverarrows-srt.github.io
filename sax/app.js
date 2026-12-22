@@ -60,14 +60,6 @@ function loadModule(file){
 function start(){
  if(started||reduced.matches)return
  started=true
- const streaks=$('.streaks')
- let seed=71825
- function random(){seed=seed*16807%2147483647;return seed/2147483647}
- for(let i=0;i<(innerWidth<760?14:28);i++){
-  const line=document.createElement('i'),d=random()**2*(random()>.45?1:-1),wide=i%7===0
-  line.style.cssText='top:'+(50+d*42)+'%;width:'+(29+random()*72)+'%;height:'+(wide?8:1)+'px;opacity:'+((.25+random()*.62)*(1-Math.abs(d)*.77))+';filter:blur('+(wide?10:random()*1.3)+'px);animation-delay:'+random()*.44+'s'
-  streaks.appendChild(line)
- }
  loadModule('studio')
  loadModule('assembly')
 }

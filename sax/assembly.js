@@ -25,56 +25,12 @@ for(const layer of layers){
  parts[name]=Object.assign({},layer,{g})
 }
 
-// Decode only the projection currently in view. The paths remain live vector
-// elements for pointer hit testing, accessible HTML labels and a crisp zoom.
-function decode(encoded){
- const bytes=atob(encoded)
- let at=0
- function read(){
-  let value=0,shift=0,b
-  do{
-   b=bytes.charCodeAt(at++)
-   value|=(b&127)<<shift
-   shift+=7
-  }while(b&128)
-  return value
- }
- function delta(){
-  const n=read()
-  return (n>>>1)^-(n&1)
- }
- function path(close){
-  let d='',n
-  while((n=read())){
-   let x=0,y=0
-   for(let i=0;i<n;i++){
-    x+=delta();y+=delta()
-    d+=(i?' ':'M')+x/10+' '+y/10
-   }
-   if(close)d+='Z'
-  }
-  return d
- }
- return layers.map(()=>({outline:path(true),detail:path(false)}))
-}
 const sequence=root.closest('.assembly-sequence')
 const pin=root.closest('.assembly-pin')
 const drawing=Object.values(parts)
-const cache=new Map([[0,layers]])
-let frames,current=0
-function camera(step){
- if(step===current)return
- if(!cache.has(step))cache.set(step,decode(frames[step-1]))
- const view=cache.get(step)
- drawing.forEach((p,i)=>{
-  p.g.firstChild.setAttribute('d',view[i].outline)
-  p.g.lastChild.setAttribute('d',view[i].detail)
- })
- current=step
-}
 // All anchors use the same world coordinates and camera as the 3D model.
-function project([x,y,z],u){
- const a=.23+.45*u,e=.185+.381*u
+function project([x,y,z]){
+ const a=.68,e=.566
  return [110*(x*Math.cos(a)+z*Math.sin(a)),110*(-Math.sin(e)*x*Math.sin(a)-Math.cos(e)*y+Math.sin(e)*z*Math.cos(a))]
 }
 const origins={fr:[-2.17,.5,-.69],fl:[-2.17,.5,.69],rr:[1.73,.5,-.81],rl:[1.73,.5,.81],
@@ -121,13 +77,12 @@ function render(t){
  progress=t
  if(!w||!h)return
  const turn=curve(t,0,.76)
- camera(frames?Math.round(frames.length*turn):0)
- const u=frames?current/frames.length:0, pull=curve(t,.17,.94)
- const angle=compact?-15-12*turn-6*Math.sin(turn*Math.PI):2-2*turn-4*Math.sin(turn*Math.PI)
+ const pull=curve(t,.17,.94)
+ const angle=compact?-6-21*turn:12-12*turn
  const c=Math.cos(angle*Math.PI/180),s=Math.sin(angle*Math.PI/180)
- const k=compact?Math.min(w/(898+86*pull),h/(784+561*turn+175*Math.sin(turn*Math.PI))):
-  Math.min(w/(1050+278*pull),h/(469+200*turn+110*pull))
- const mid=104+2*u,center=h*(compact ? .50-.024*turn : .50)
+ const k=compact?Math.min(w/(898+86*pull),h/(825+520*pull)):
+  Math.min(w/(1050+278*pull),h/(618+254*pull))
+ const mid=106,center=h*(compact ? .50-.024*turn : .50)
  model.setAttribute('transform','translate('+w/2+' '+center+') scale('+k+') rotate('+angle+') translate(0 '+mid+')')
  axes.style.opacity=curve(t,.23,.71)
  for(const p of drawing){
@@ -135,12 +90,12 @@ function render(t){
   const f=curve(t,...timing[p.name])
   p.x=p.dx*f;p.y=p.dy*f
   p.g.setAttribute('transform','translate('+p.x+' '+p.y+')')
-  const [x,y]=project(origins[p.name],u)
+  const [x,y]=project(origins[p.name])
   p.guide.setAttribute('x1',x);p.guide.setAttribute('y1',y)
   p.guide.setAttribute('x2',x+p.x);p.guide.setAttribute('y2',y+p.y)
  }
  for(const {part,anchor,lx,ly,line,path,side,vertical} of labels){
-  const [x,y]=project(!compact&&part.name==='wing'?[-3.38,.19,-.52]:anchor,u)
+  const [x,y]=project(!compact&&part.name==='wing'?[-3.38,.19,-.52]:anchor)
   const a=x+part.x,b=y+mid+part.y
   const cx=w/2+k*(c*a-s*b),cy=center+k*(s*a+c*b)
   const dx=lx-cx,dy=ly-cy
@@ -168,7 +123,7 @@ function onScreen(){
 }
 function update(){
  raf=0
- if(!w||!h||document.hidden)return
+ if(!w||!h||document.hidden||document.body.classList.contains('lock'))return
  if(!onScreen()){manual=null;return}
  const y=plate.getBoundingClientRect().top
  let t=clamp((start-y)/distance)
@@ -211,7 +166,7 @@ addEventListener('scroll',sync,{passive:true})
 if(!window.ResizeObserver)addEventListener('resize',layout)
 addEventListener('pageshow',layout)
 sequence.classList.add('scrub')
-sequence.parentNode.classList.add('interactive')
+
 document.addEventListener('visibilitychange',sync)
 layout()
 if(window.ResizeObserver){
@@ -220,20 +175,3 @@ if(window.ResizeObserver){
  resize.observe(sequence)
 }
 if(document.fonts)document.fonts.ready.then(layout)
-// The larger orbit data is only needed as the user approaches the drawing.
-function fetchOrbit(){
- const script=document.createElement('script')
- script.src='sax/orbit.js'
- script.onload=()=>{
-  frames=window.saxOrbit
-  delete window.saxOrbit
-  redraw=true;sync()
- }
- document.head.appendChild(script)
-}
-if(window.IntersectionObserver){
- const watch=new IntersectionObserver(entries=>{
-  if(entries[0].isIntersecting){watch.disconnect();fetchOrbit()}
- },{rootMargin:'600px 0px'})
- watch.observe(sequence)
-}else fetchOrbit()

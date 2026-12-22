@@ -45,25 +45,15 @@ function tube(path,thick,width,mat=0){
 }
 function texture(w,h,paint){
  let canvas=document.createElement('canvas');canvas.width=w;canvas.height=h
- let ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';paint(ctx,w,h)
- // A monochrome mip chain keeps markings legible through the camera sweep.
- const chain=[]
- for(;;){
-  const pix=ctx.getImageData(0,0,w,h).data
-  for(let i=0;i<pix.length;i+=4){
-   let l=(pix[i]*.28+pix[i+1]*.60+pix[i+2]*.12)*pix[i+3]/255
-   pix[i]=pix[i+1]=pix[i+2]=l
-  }
-  chain.push({w,h,pix:new Uint32Array(pix.buffer)})
-  if(w<12||h<8)break
-  const next=document.createElement("canvas")
-  w=next.width=Math.ceil(w/2);h=next.height=Math.ceil(h/2)
-  ctx=next.getContext('2d',{willReadFrequently:true})
-  ctx.drawImage(canvas,0,0,w,h);canvas=next
- }
- return T.push(chain)-1
+ let ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';paint(ctx,w,h)
+ // Use power-of-two textures so WebGL 1 can filter small lettering.
+ const image=document.createElement('canvas')
+ image.width=Math.pow(2,Math.ceil(Math.log2(w)))
+ image.height=Math.pow(2,Math.ceil(Math.log2(h)))
+ image.getContext('2d').drawImage(canvas,0,0,image.width,image.height)
+ return T.push(image)-1
 }
-export async function makeCar(){
+export async function makeCar(light=false){
  const marks={}
  await Promise.all(['signatric','bringcad','colossum','tempest','arrow','wordline-white'].map(async k=>{
  const a=new Image()
@@ -87,7 +77,7 @@ export async function makeCar(){
  for(let [x,z] of [[-2.17,.69],[1.73,.81]]){
  ring([[-z,.135],[z,.135]],[x,.5,0],'z',3,32)
  for(let s of [-1,1]){
- const spin=(pf,m)=>ring(pf.map(([a,b])=>[a*s,b]),[x,.5,z*s],'z',m,96)
+ const spin=(pf,m)=>ring(pf.map(([a,b])=>[a*s,b]),[x,.5,z*s],'z',m,light?36:96)
  spin([[-.29,.001],[-.29,.4],[-.29,.473],[-.287,.49],[-.275,.498],[-.25,.5],[-.17,.5],[0,.5],[.21,.5],[.258,.5],[.276,.497],[.287,.489],[.29,.476],[.29,.46],[.29,.416],[.29,.405],[.288,.39],[.282,.382],[.27,.379],[.2,.379]],1)
  spin([[.24,.379],[.266,.379],[.276,.376],[.273,.367],[.254,.364],[.231,.364],[.199,.364],[.181,.364]],3)
  spin([[.181,.365],[.188,.357],[.196,.349],[.199,.337],[.200,.305],[.201,.244],[.202,.135],[.202,0]],7)
