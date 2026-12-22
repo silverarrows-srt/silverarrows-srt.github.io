@@ -1,10 +1,8 @@
 // The team part of the ride: the same camera, now flying over the team's real
 // pictures. The car drives off, its light goes out behind it, and the lights come up
 // on the first picture. It glides over each one, and whips from one to the next.
-// The season dates sit on a plate of glass that is drawn here too, so it really bends
-// the picture under it, in every browser. The team's words have no plate: the picture
-// just gets darker behind them.
-import {ease} from './unfold.js?v=47'
+// Words over a picture have no box: the picture gives way to plain black or silver there.
+import {ease} from './unfold.js?v=48'
 const {max,min,round,floor,sqrt}=Math
 const kind=i=>shots[i].silver?1:shots[i].busy?.25:0
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),mix=(a,b,k)=>a+(b-a)*k
@@ -31,7 +29,6 @@ varying vec2 p;
 uniform sampler2D left,right,leftSoft,rightSoft;
 uniform vec4 leftNow,leftWas,rightNow,rightWas;
 uniform vec2 silver,there,size;
-uniform vec4 plate,glass;
 uniform float slide,sweep,tall,steps,dawn,lit;
 float s(float a,float b,float x){return smoothstep(a,b,x);}
 vec4 shot(sampler2D pic,sampler2D soft,vec4 was,vec4 now,float back,float metal,vec2 at){
@@ -64,29 +61,6 @@ vec4 shot(sampler2D pic,sampler2D soft,vec4 was,vec4 now,float back,float metal,
  return vec4(mix(c,vec3(.024),cover),1.);
 }
 float grain(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}
-// What lies under the glass: glass.w says on which side of the cut.
-vec3 under(vec2 at,float frost){
- if(glass.w<.5)return mix(shot(left,leftSoft,leftNow,leftNow,0.,silver.x,at).rgb,shot(leftSoft,leftSoft,leftNow,leftNow,0.,silver.x,at).rgb,frost);
- return mix(shot(right,rightSoft,rightNow,rightNow,0.,silver.y,at).rgb,shot(rightSoft,rightSoft,rightNow,rightNow,0.,silver.y,at).rgb,frost);
-}
-// glass: how far it is there, corner, width of the curved edge, side.
-vec3 lay(vec3 base,float unit){
- vec2 px=p*size,room=plate.zw*.5,off=px-plate.xy-room,q=abs(off)-room+glass.y;
- float d=length(max(q,0.))+min(max(q.x,q.y),0.)-glass.y;
- float bright=step(.5,glass.w<.5?silver.x:silver.y);
- // A soft shadow lifts it off the picture.
- base*=1.-mix(.4,.16,bright)*glass.x*(1.-s(0.,34.*unit,d))*s(-2.*unit,2.*unit,d);
- if(d>unit)return base;
- vec2 n=(q.x>0.&&q.y>0.?normalize(q+.0001):q.x>q.y?vec2(1.,0.):vec2(0.,1.))*vec2(off.x<0.?-1.:1.,off.y<0.?-1.:1.);
- // The edge is round, like a drop of water: it pulls in light from further inside.
- float t=clamp(-d/glass.z,0.,1.),b=1.-sqrt(max(0.,1.-(1.-t)*(1.-t)));
- vec3 c=under((px-n*b*glass.z*1.7)/size,s(.05,.8,t));
- c=mix(mix(c*1.25,vec3(.05),.3)+.055,mix(c,vec3(.97),.42),bright);
- float e=dot(n,vec2(-.55,-.835)),shine=e>0.?e*e:.5*e*e;
- float rim=1.-s(.5*unit,1.9*unit,-d);
- c+=rim*mix(.1+.62*shine,.05+.5*shine,bright)+b*shine*.16;
- return mix(base,c,glass.x*(1.-s(-unit,unit,d)));
-}
 void main(){
  vec2 q=floor(p*size);
  float dust=grain(q);
@@ -106,7 +80,6 @@ void main(){
   float q=dawn*1.9-(1.-p.x)*.9,dark=s(0.,.5,q);
   sum=vec4(mix(vec3(.024),sum.rgb,s(.35,1.,q))*dark,dark);
  }
- if(glass.x>.001)sum.rgb=lay(sum.rgb,glass.z/22.);
  gl_FragColor=vec4(sum.rgb+(dust-.5)*.018*sum.a,sum.a);
 }`
 function program(gl){
@@ -117,7 +90,7 @@ function program(gl){
  gl.useProgram(it)
  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
  const at=gl.getAttribLocation(it,'at');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0)
- const u={};for(const n of ['left','right','leftNow','leftWas','rightNow','rightWas','silver','there','size','slide','sweep','tall','steps','dawn','lit','leftSoft','rightSoft','plate','glass'])u[n]=gl.getUniformLocation(it,n)
+ const u={};for(const n of ['left','right','leftNow','leftWas','rightNow','rightWas','silver','there','size','slide','sweep','tall','steps','dawn','lit','leftSoft','rightSoft'])u[n]=gl.getUniformLocation(it,n)
  return u
 }
 // first: the scroll number at which the first of these scenes fills the screen.
@@ -196,8 +169,6 @@ export function film(stage,first){
  }
  // -1 is the 3D car. at runs from one shot to the next.
  let from=-1,to=-1,k=1,was=0,lastT=0,wide=0,high=0,tick=0
- // The glass: what it carries, on which picture, and how far it has come up.
- let words=null,held=null,on=-1,clear=0
  const wanted=t=>t<first-EARLY?-1:clamp(floor((t-first+.5)/2),0,shots.length-1)
  const api={
   dirty:true,wake(){},
@@ -205,13 +176,11 @@ export function film(stage,first){
   covers:false,share:0,
   gone:0, // how far the 3D car has driven off
   lit:0, // how far the season's lights are up
-  // Put the glass under these words, or take it away.
-  hold(el){if(el!==words){words=el;api.dirty=true;api.wake()}},
   // Returns true while something still moves.
   step(t,now,jump,weak){
    if(t>.2)ask()
    const want=wanted(t)
-   if(want<0&&to<0&&k===1){api.share=api.gone=0;if(api.covers||canvas.style.display==='block'){api.covers=false;api.shot=-1;canvas.style.display='none'};lastT=t;api.lit=clear=0;return false}
+   if(want<0&&to<0&&k===1){api.share=api.gone=0;if(api.covers||canvas.style.display==='block'){api.covers=false;api.shot=-1;canvas.style.display='none'};lastT=t;api.lit=0;return false}
    if(!started){start();if(asked){asked=false;ask()}}
    if(k===1&&want!==to){from=to;to=want;k=0;was=now;api.dirty=true}
    if(jump&&want!==-2){from=to=want;k=1;api.dirty=true}
@@ -228,10 +197,7 @@ export function film(stage,first){
    if(jump)api.lit=bright?1:0
    else if(!bright)api.lit=max(0,api.lit-dt/FALL)
    else if(k>.75&&textures[to])api.lit=min(1,api.lit+dt/(late?RISE/4:RISE))
-   if(words&&k===1&&(held!==words||on!==to)&&!clear){held=words;on=to}
-   const up=words&&words===held&&k===1?1:0
-   clear=jump?up:up?min(1,clear+dt/380):max(0,clear-dt/150)
-   const moved=t!==lastT,going=k<1||speed>0||clear!==up||!!words&&words!==held||bright&&api.lit<1&&!!textures[to]||!bright&&api.lit>0
+   const moved=t!==lastT,going=k<1||speed>0||bright&&api.lit<1&&!!textures[to]||!bright&&api.lit>0
    api.shot=k===1&&textures[to]&&(!bright||api.lit>.8)?to:-1;api.covers=k===1&&to>=0
    api.share=to<0?1-k:from<0?k:1
    api.gone=Math.pow(clamp(api.share/.6),2)
@@ -251,7 +217,7 @@ export function film(stage,first){
   const lights=k<1&&(from<0||to<0),dawn=lights?api.share:1,back=1+.07*Math.pow(1-dawn,2)
   const ahead=to>from||from===to,l=lights?max(from,to):ahead?from:to,r=lights?l:ahead?to:from,slide=lights?0:ahead?done:1-done
   const L=l>=0&&textures[l],R=r>=0&&textures[r]
-  if(ctx){flat(l,r,L,R,slide,t,cw,ch,w,h,dawn,back,d);return}
+  if(ctx){flat(l,r,L,R,slide,t,cw,ch,w,h,dawn,back);return}
   const sweep=weak||lights?0:min(.42,speed*85)*(ahead?1:-1),pan=moving&&!weak
   gl.viewport(0,0,cw,ch)
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,L||R||null);gl.uniform1i(u.left,0)
@@ -263,21 +229,11 @@ export function film(stage,first){
   gl.uniform2f(u.silver,L?kind(l):0,R?kind(r):0)
   gl.uniform2f(u.there,L?1:0,R?1:0);gl.uniform2f(u.size,cw,ch)
   gl.uniform1f(u.slide,slide);gl.uniform1f(u.sweep,sweep);gl.uniform1f(u.tall,h>w?1:0);gl.uniform1f(u.dawn,dawn);gl.uniform1f(u.lit,api.lit)
-  const plate=glass(w,h,d)
-  if(plate)gl.uniform4f(u.plate,...plate.at)
-  gl.uniform4f(u.glass,plate&&(on===l||on===r)?ease(clear,0,1):0,plate?plate.corner:0,22*d,on===r&&slide>0?1:0)
   gl.uniform1f(u.steps,sweep?16:pan?8:4)
   gl.drawArrays(gl.TRIANGLES,0,3)
  }
- // The words' own box, with some room around it, in picture pixels.
- function glass(w,h,d){
-  if(!held||!clear)return null
-  const box=held.getBoundingClientRect(),room=stage.getBoundingClientRect(),x=h>w?14:24,y=h>w?16:22
-  if(!box.width)return null
-  return {at:[box.left-room.left-x,box.top-room.top-y,box.width+2*x,box.height+2*y].map(v=>v*d),corner:(h>w?20:24)*d}
- }
  // Without the graphics chip: the same moves as plain pictures, no blur.
- function flat(l,r,L,R,slide,t,cw,ch,w,h,dawn,back,d){
+ function flat(l,r,L,R,slide,t,cw,ch,w,h,dawn,back){
   ctx.clearRect(0,0,cw,ch)
   if(dawn<1){ctx.fillStyle='rgba(6,6,6,'+ease(dawn,.1,.6).toFixed(3)+')';ctx.fillRect(0,0,cw,ch)}
   for(const [i,img,x] of [[l,L,-slide*cw],[r,R,(1-slide)*cw]]){
@@ -291,14 +247,6 @@ export function film(stage,first){
    if(s.silver)veil(0,ch*.97,0,ch*.76,1)
    if(s.silver&&api.lit<1){ctx.fillStyle='rgba(9,9,10,'+(.92*(1-ease(api.lit,0,1))).toFixed(3)+')';ctx.fillRect(0,0,cw,ch)}
    ctx.restore()
-  }
-  const plate=glass(w,h,d)
-  if(plate){
-   const [x,y,a,b]=plate.at,c=plate.corner,light=shots[on].silver
-   ctx.save();ctx.globalAlpha=ease(clear,0,1);ctx.beginPath();ctx.moveTo(x+c,y);ctx.arcTo(x+a,y,x+a,y+b,c);ctx.arcTo(x+a,y+b,x,y+b,c);ctx.arcTo(x,y+b,x,y,c);ctx.arcTo(x,y,x+a,y,c);ctx.closePath()
-   ctx.fillStyle=light?'rgba(255,255,255,.4)':'rgba(40,42,46,.72)';ctx.fill()
-   const g=ctx.createLinearGradient(x,y,x+a*.4,y+b);g.addColorStop(0,'rgba(255,255,255,.7)');g.addColorStop(.5,'rgba(255,255,255,.12)');g.addColorStop(1,'rgba(255,255,255,.4)')
-   ctx.strokeStyle=g;ctx.lineWidth=1.3*d;ctx.stroke();ctx.restore()
   }
  }
  return api

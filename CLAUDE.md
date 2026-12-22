@@ -58,14 +58,14 @@ When something changes (a decision, a status, a filled-in detail), update this f
     - `#about` overlaps the section above by 40vh, so there is less empty scrolling before the team words. The other whips (team to front wing, front wing to season) are unchanged.
     - Seen in the user's recording but NOT confirmed by them, so not touched: the season camera crops the car on the last date and moves again on every scroll back; black space under the team pictures on phones.
   - Seventh round (22 Dec, v46, user: "liquid glass is so good", "different lightings, saturation, opacity", Season "just goes to white", "the font is irregular"):
-    - Glass is for things that float over the page, never for logos and never glass on glass: the top bar and phone menu (CSS blur, `header:before`), the plate under the season dates (drawn in `film.js`, `lay()` in the shader, so they really bend the picture in every browser), and the logo-spot buttons (painted only, no live blur). The contact panel is painted smoked glass.
+    - Glass is for things that float over the page, never for logos and never glass on glass: the top bar and phone menu (CSS blur, `header:before`), and the logo-spot buttons (painted only, no live blur). The contact panel is painted smoked glass.
     - The top bar turns light with dark text when silver or the white drawing is behind it (`tone()` in studio.js). Without blur, with "reduce transparency", or on very slow devices (`plain`) it is nearly solid.
     - The logo spots are real buttons: a press takes the camera there.
     - Light: `mood(t)` (studio light per scene) and `lamp(t)` (a strip light that slides over the car) in unfold.js. Metal bands in the silver. Upright screens show a soft reflection of the team picture where it was flat black (`fold`).
     - Season: the camera lands in the dark, then the light comes up from the right in 1.5 s (`RISE`, `lit` in film.js), then the words. Going back, the light drops during the whip. Menu jumps land already lit.
     - Type rule, all pages: Archivo at normal width, 900 capitals for headings and big numbers, 700 for titles, dates and buttons, 400 for the rest. One h3 size. `font-display:block`, so no other font flashes first. The font file has no arrows: do not type them.
   - Eighth round (22 Dec, v47, user: "don't make the text bubble liquid glass because it looks off", "just don't use liquid glass" for the team; the rest "is fine"):
-    - No glass, box or plate of any kind on the two team captions. The words sit straight on the picture, which gets darker behind them. The season dates keep their glass.
+    - No glass, box or plate of any kind on the two team captions. The words sit straight on the picture, which gets darker behind them. The season dates followed in v48 (user: "remove the glass from the season dates too"); the glass drawing code in `film.js` is deleted. Glass is left only on the top bar, phone menu, logo-spot buttons and contact panel.
     - The front wing shot keeps the Colossum and Tempest logos whole from first frame to last (they were cut off by the screen edge in the user's screenshot).
     - Research, not built (needs facts from the team): sponsor levels and what each gets, what past sponsors got back, team faces and roles, results, next season, community work, WhatsApp. The World Finals 2026 rules score sponsorship and return on investment out of 20, community impact out of 20 and team identity out of 20 (scorecards on pages 49 and 50). Malaysia's own rules not checked.
   - The line drawing is a second pass in `gpu.js`. Parts and sheets are tagged in `model.js`. Without WebGL the car stays solid but still opens up. Reduced motion, no JS and print: a normal page with the still car.
@@ -73,7 +73,7 @@ When something changes (a decision, a status, a filled-in detail), update this f
   - Removed as too much: full view, zoom, the 5 view buttons, the airflow button (it now runs by itself with the numbers), partner pop-ups and "View on car" buttons, the nose render, the old flat exploded drawing.
   - The top bar must never be fully solid: Chrome then drops a strip of the 3D car (seen in headless Chromium).
 - Test: `.claude/tests/glass.js <w> <h>` (words on glass, logo buttons) and `.claude/tests/site.js <chromium|webkit|firefox>` (needs a local server on port 8790; run one browser at a time, or slow frames look like failures).
-- Bump `?v=47` everywhere (index.html, app.js, studio.js, unfold.js, film.js, and css/style.css in the legal pages) on every change.
+- Bump `?v=48` everywhere (index.html, app.js, studio.js, unfold.js, film.js, and css/style.css in the legal pages) on every change.
 
 ## What this is
 - The website is for a friend's team, **Silver Arrows STEM Racing Team** (Instagram @silverarrows_srt).
