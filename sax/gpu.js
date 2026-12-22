@@ -1,20 +1,23 @@
 // Draws the SA-X on the graphics chip. Same lights and materials as the
 // software renderer in studio.js, which stays as the fallback.
-const vertex=`
+const vertex=parts=>`
 attribute vec3 pos,nor;
 attribute vec2 uv;
 attribute vec4 mat;
-attribute vec2 kind;
+attribute vec4 kind;
 uniform vec3 cam;
 uniform vec4 turn;
 uniform vec3 lens;
 uniform vec4 view;
 uniform vec2 near;
+uniform vec2 roll;
+uniform vec3 shift[${parts}];
 varying highp vec4 v;
+varying highp vec4 trace;
 float sq(float x){return x*x;}
 void main(){
  float cy=turn.x,sy=turn.y,ce=turn.z,se=turn.w;
- vec3 q=pos-cam;
+ vec3 q=pos+shift[int(kind.z+.5)]-cam;
  float X=cy*q.x-sy*q.z,k=sy*q.x+cy*q.z,Y=ce*q.y-se*k,iz=1./(lens.x-se*q.y-ce*k);
  vec3 n=vec3(cy*nor.x-sy*nor.z,nor.y,sy*nor.x+cy*nor.z);
  float facing=-n.x*X*iz+n.y*(se-Y*iz*ce)+n.z*(ce+Y*iz*se);
@@ -34,8 +37,11 @@ void main(){
  float shade=(mat.x+fill+spec+(f*44.+max(0.,n.y)*3.)*mat.z)*kind.x;
  if(kind.y==2.)shade+=max(-38.,n.y*63.+12.);
  v=vec4(uv*iz,iz,max(0.,shade));
- float x=view.x+lens.y*X*lens.x*iz,y=view.y-lens.y*Y*lens.x*iz;
- gl_Position=vec4(x/view.z*2.-1.,1.-y/view.w*2.,1.-2.*(iz-near.x)/(near.y-near.x),1.);
+ float depth=(iz-near.x)/(near.y-near.x);
+ trace=vec4(n.x,ce*n.y-se*n.z,kind.w,depth);
+ vec2 flatXY=vec2(roll.x*X-roll.y*Y,roll.y*X+roll.x*Y);
+ float x=view.x+lens.y*flatXY.x*lens.x*iz,y=view.y-lens.y*flatXY.y*lens.x*iz;
+ gl_Position=vec4(x/view.z*2.-1.,1.-y/view.w*2.,1.-2.*depth,1.);
 }`
 const pixel=`
 precision highp float;
@@ -48,6 +54,37 @@ void main(){
  vec4 t=texture2D(art,v.xy/v.z);
  if(t.a<.02)discard;
  gl_FragColor=vec4(vec3(t.r*(.76+min(.2,r*.0034))),t.a);
+}`
+// The drawing takes two steps. First note which way each surface faces, which
+// sheet it is and how near it is. Then draw ink wherever those change.
+const note=`
+precision highp float;
+varying highp vec4 trace;
+void main(){if(trace.z<.002)discard;gl_FragColor=vec4(trace.xy*.5+.5,trace.z,trace.w*.98+.01);}`
+const cover=`
+attribute vec2 pos;
+varying highp vec2 at;
+void main(){at=pos*.5+.5;gl_Position=vec4(pos,0.,1.);}`
+const pen=`
+precision highp float;
+varying highp vec2 at;
+uniform sampler2D notes;
+uniform vec2 px;
+uniform float amount;
+uniform vec3 page;
+float line(vec4 c,vec2 d){
+ vec4 a=texture2D(notes,at+d),b=texture2D(notes,at-d);
+ float sheet=max(step(.002,abs(a.z-c.z)),step(.002,abs(b.z-c.z)));
+ float bend=smoothstep(.09,.22,max(distance(a.xy,c.xy),distance(b.xy,c.xy)));
+ float gap=smoothstep(.02,.045,abs(a.w+b.w-2.*c.w));
+ return max(sheet,max(bend*.7,gap));
+}
+void main(){
+ vec4 c=texture2D(notes,at);
+ float ink=(line(c,vec2(px.x,0.))+line(c,vec2(0.,px.y))+line(c,px*.7)+line(c,vec2(px.x,-px.y)*.7))*.25;
+ float solid=step(.005,c.w);
+ float edge=smoothstep(0.,.55,ink);
+ gl_FragColor=vec4(mix(page,vec3(.09),edge),1.)*max(solid,edge)*amount;
 }`
 // Marks are resized to power-of-two sheets so every browser can mip them.
 function sheetOf(level){
@@ -66,35 +103,50 @@ function sheetOf(level){
  }
  return {w,h,out}
 }
-export function makeGPU(verts,F,T,materials,occlusion){
+export function makeGPU(verts,F,T,materials,occlusion,PART,SHEET,parts){
  const canvas=document.createElement('canvas')
  const gl=canvas.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:true,depth:true,powerPreference:'high-performance'})
  if(!gl||!gl.getExtension('OES_element_index_uint'))return null
  const precise=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT)
  if(!precise||!precise.precision)return null
- const program=gl.createProgram()
- for(const [type,code] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,pixel]]){
-  const shader=gl.createShader(type)
-  gl.shaderSource(shader,code);gl.compileShader(shader);gl.attachShader(program,shader)
+ const names=['pos','nor','uv','mat','kind']
+ function build(v,f){
+  const program=gl.createProgram()
+  for(const [type,code] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){
+   const shader=gl.createShader(type)
+   gl.shaderSource(shader,code);gl.compileShader(shader);gl.attachShader(program,shader)
+  }
+  names.forEach((name,i)=>gl.bindAttribLocation(program,i,name))
+  gl.linkProgram(program)
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null
+  const at={}
+  for(const name of ['cam','turn','lens','view','near','inked','roll','shift','px','amount','page'])at[name]=gl.getUniformLocation(program,name)
+  return {program,at}
  }
- gl.linkProgram(program)
- if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null
- gl.useProgram(program)
- const count=verts.length/9,size=14,data=new Float32Array(count*size)
+ const paint=build(vertex(parts),pixel),sketch=build(vertex(parts),note),draft=build(cover,pen)
+ if(!paint)return null
+ const count=verts.length/9,size=16,data=new Float32Array(count*size)
  for(let i=0;i<count;i++){
   const a=i*9,o=i*size,m=verts[a+8]
   for(let j=0;j<8;j++)data[o+j]=verts[a+j]
   for(let j=0;j<4;j++)data[o+8+j]=materials[m][j]
   data[o+12]=occlusion[i]
   data[o+13]=m===0&&verts[a]<-1.65&&Math.abs(verts[a+2])<.34?1:m===4||m===6?2:0
+  data[o+14]=PART[i]
+  // Neighbouring sheets need clearly different shades.
+  data[o+15]=SHEET[i]?(SHEET[i]*83%251+3)/255:0
  }
- gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer())
+ const mesh=gl.createBuffer(),square=gl.createBuffer()
+ gl.bindBuffer(gl.ARRAY_BUFFER,square)
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW)
+ gl.bindBuffer(gl.ARRAY_BUFFER,mesh)
  gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
- for(const [name,n,at] of [['pos',3,0],['nor',3,3],['uv',2,6],['mat',4,8],['kind',2,12]]){
-  const place=gl.getAttribLocation(program,name)
-  gl.enableVertexAttribArray(place)
-  gl.vertexAttribPointer(place,n,gl.FLOAT,false,size*4,at*4)
+ names.forEach((name,i)=>gl.enableVertexAttribArray(i))
+ function useMesh(){
+  gl.bindBuffer(gl.ARRAY_BUFFER,mesh)
+  ;[[3,0],[3,3],[2,6],[4,8],[4,12]].forEach(([n,at],i)=>gl.vertexAttribPointer(i,n,gl.FLOAT,false,size*4,at*4))
  }
+ useMesh()
  // Keep the model's own draw order. Only split where the artwork changes.
  const index=new Uint32Array(F.length/4*3),runs=[]
  for(let q=0,o=0;q<F.length;q+=4,o+=3){
@@ -118,27 +170,73 @@ export function makeGPU(verts,F,T,materials,occlusion){
   if(sharp)gl.texParameterf(gl.TEXTURE_2D,sharp.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(sharp.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))
   return t
  })
- const at={}
- for(const name of ['cam','turn','lens','view','near','inked'])at[name]=gl.getUniformLocation(program,name)
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS)
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
  gl.clearColor(0,0,0,0)
- let lost=false
- const api={canvas,limit:gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),onlost:null,
+ let lost=false,pad=null,padW=0,padH=0
+ function notebook(w,h){
+  if(!pad)pad={frame:gl.createFramebuffer(),image:gl.createTexture(),depth:gl.createRenderbuffer()}
+  gl.bindTexture(gl.TEXTURE_2D,pad.image)
+  gl.bindFramebuffer(gl.FRAMEBUFFER,pad.frame)
+  if(padW===w&&padH===h)return
+  padW=w;padH=h
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null)
+  for(const [k,v] of [['MIN_FILTER',gl.LINEAR],['MAG_FILTER',gl.LINEAR],['WRAP_S',gl.CLAMP_TO_EDGE],['WRAP_T',gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_'+k],v)
+  gl.bindRenderbuffer(gl.RENDERBUFFER,pad.depth)
+  gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h)
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,pad.image,0)
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,pad.depth)
+ }
+ function pose({program,at},o){
+  gl.useProgram(program)
+  gl.uniform3f(at.cam,o.cam[0],o.cam[1],o.cam[2])
+  gl.uniform4f(at.turn,o.cy,o.sy,o.ce,o.se)
+  gl.uniform3f(at.lens,o.dist,o.scale,0)
+  gl.uniform4f(at.view,o.mx,o.my,o.W,o.H)
+  gl.uniform2f(at.near,o.far,o.near)
+  gl.uniform2f(at.roll,o.roll[0],o.roll[1])
+  gl.uniform3fv(at.shift,o.shift)
+ }
+ const api={canvas,limit:Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),gl.getParameter(gl.MAX_TEXTURE_SIZE)),onlost:null,
+  draws:!!(sketch&&draft),
   draw(o){
    if(lost||gl.isContextLost())return false
    if(canvas.width!==o.W||canvas.height!==o.H){canvas.width=o.W;canvas.height=o.H}
    gl.viewport(0,0,o.W,o.H)
+   const ink=api.draws?o.ink:0
+   if(ink>0){
+    notebook(o.W,o.H)
+    gl.disable(gl.BLEND)
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+    pose(sketch,o)
+    for(const run of runs)if(run.art<0)gl.drawElements(gl.TRIANGLES,run.n,gl.UNSIGNED_INT,run.at*4)
+    gl.enable(gl.BLEND)
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null)
+   }
    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
-   gl.uniform3f(at.cam,o.cam[0],o.cam[1],o.cam[2])
-   gl.uniform4f(at.turn,o.cy,o.sy,o.ce,o.se)
-   gl.uniform3f(at.lens,o.dist,o.scale,0)
-   gl.uniform4f(at.view,o.mx,o.my,o.W,o.H)
-   gl.uniform2f(at.near,o.far,o.near)
-   for(const run of runs){
-    gl.uniform1f(at.inked,run.art<0?0:1)
-    if(run.art>=0)gl.bindTexture(gl.TEXTURE_2D,art[run.art])
-    gl.drawElements(gl.TRIANGLES,run.n,gl.UNSIGNED_INT,run.at*4)
+   if(ink<1){
+    pose(paint,o)
+    for(const run of runs){
+     gl.uniform1f(paint.at.inked,run.art<0?0:1)
+     if(run.art>=0)gl.bindTexture(gl.TEXTURE_2D,art[run.art])
+     gl.drawElements(gl.TRIANGLES,run.n,gl.UNSIGNED_INT,run.at*4)
+    }
+   }
+   if(ink>0){
+    gl.useProgram(draft.program)
+    gl.disable(gl.DEPTH_TEST)
+    gl.bindTexture(gl.TEXTURE_2D,pad.image)
+    gl.bindBuffer(gl.ARRAY_BUFFER,square)
+    gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)
+    // The other inputs are not read here, but must still point somewhere valid.
+    for(let i=1;i<names.length;i++)gl.disableVertexAttribArray(i)
+    gl.uniform2f(draft.at.px,o.pen/o.W,o.pen/o.H)
+    gl.uniform1f(draft.at.amount,ink)
+    gl.uniform3f(draft.at.page,o.page[0],o.page[1],o.page[2])
+    gl.drawArrays(gl.TRIANGLES,0,3)
+    for(let i=1;i<names.length;i++)gl.enableVertexAttribArray(i)
+    gl.enable(gl.DEPTH_TEST)
+    useMesh()
    }
    return true
   }}

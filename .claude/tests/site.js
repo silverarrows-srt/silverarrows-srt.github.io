@@ -16,10 +16,19 @@ for(const v of ['front','side','top','rear','launch']){await p.click(`[data-cam=
 await p.waitForTimeout(1300);
 await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(100);const bx=await p.locator('#motor').boundingBox();await p.mouse.move(bx.x+w*.6,bx.y+h*.6);await p.mouse.down();await p.mouse.move(bx.x+w*.3,bx.y+h*.6,{steps:4});await p.mouse.up();if(await hash()!=='free')no(t,'drag');
 await p.click('#wind');await p.waitForTimeout(500);await p.click('#wind');
-await p.click('#spin');await p.waitForSelector('.tourMark:not([hidden])').catch(()=>no(t,'tour'));await p.click('#spin');
+// the scroll story: parts named in the middle, whole again at both ends
+const go=f=>p.evaluate(f=>{const h=document.querySelector('#home'),i=document.querySelector('.studio').clientHeight;document.documentElement.style.scrollBehavior='auto';scrollTo(0,f?i*.02+f*(h.offsetHeight-i*1.02):0)},f);
+const paper=()=>p.evaluate(()=>+getComputedStyle(document.querySelector('.paper')).opacity),shown=()=>p.evaluate(()=>getComputedStyle(document.querySelector('.intro')).visibility);
+await go(.64);await p.waitForFunction(()=>document.querySelector('.paper').style.opacity==='1'&&[...document.querySelectorAll('.names li:not([hidden])')].every(l=>+l.style.opacity===1)).catch(()=>no(t,'story middle'));
+if(await shown()!=='hidden')no(t,'intro still shown');
+const nm=await p.evaluate(()=>{const top=document.querySelector('header').getBoundingClientRect().bottom,r=[...document.querySelectorAll('.names li:not([hidden])')].map(l=>[l.textContent,l.getBoundingClientRect()]),out=[];if(r.length<5)out.push('names '+r.length);
+r.forEach(([n,a],i)=>{if(a.top<top||a.bottom>innerHeight||a.left<0||a.right>innerWidth)out.push(n+' off page');r.slice(i+1).forEach(([m,b])=>{if(a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom)out.push(n+' on '+m)})});
+document.querySelectorAll('.leads path').forEach(x=>{const d=x.getAttribute('d');if(d&&/NaN|Infinity/.test(d))out.push('line '+d)});return out});nm.forEach(x=>no(t,'story',x));
+await go(1);await p.waitForFunction(()=>[...document.querySelectorAll('.names li')].every(l=>+l.style.opacity===0)).catch(()=>no(t,'story end'));if(await paper()!==1)no(t,'paper at end');
+await go(0);await p.waitForFunction(()=>getComputedStyle(document.querySelector('.intro')).visibility==='visible'&&+document.querySelector('.paper').style.opacity===0).catch(()=>no(t,'story back'));
 await p.click('#explore');await p.waitForTimeout(500);await p.click('#plusZoom');await p.waitForFunction(()=>document.querySelector('#fit').textContent!=='1×').catch(()=>no(t,'zoom'));await p.keyboard.press('Escape');if(await p.locator('.immersive').count())no(t,'esc');
 for(const n of ['signatric','bringcad','colossum','tempest']){await p.click(`[data-partner=${n}] button`);await p.waitForTimeout(1700);if(await p.locator('#spot').isHidden())no(t,'partner',n);await p.click('#wide')}
-}
+}else if(await p.evaluate(()=>document.querySelector('#home').offsetHeight>innerHeight*1.3))no(t,'story runs without motion');
 await p.fill('[name=name]','Test');await p.fill('[name=email]','a@b.co');await p.fill('[name=message]','Hi');await p.click('form button');await p.waitForTimeout(350);if(await p.textContent('form button')!=='Sent')no(t,'sent',await p.textContent('form button'));await p.waitForTimeout(1000);if(await p.textContent('form button')!=='Send message')no(t,'reset');
 if(await p.evaluate(()=>cls)>.01)no(t,'cls',await p.evaluate(()=>cls));
 const im=await p.evaluate(()=>[...document.images].filter(i=>i.complete&&!i.naturalWidth&&i.src&&!i.closest('#spot')).map(i=>i.src));if(im.length)no(t,'img',im);

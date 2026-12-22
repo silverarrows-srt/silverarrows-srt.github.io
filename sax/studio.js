@@ -1,26 +1,30 @@
-import {V,F,T,makeCar} from './model.js?v=38'
-import {makeGPU} from './gpu.js?v=38'
+import {V,F,T,PART,SHEET,PARTS,makeCar} from './model.js?v=39'
+import {makeGPU} from './gpu.js?v=39'
+import {shift,open,loose,paper,inked,camera,labels} from './unfold.js?v=39'
 const {cos,sin,abs,min,max,exp,sqrt,hypot,PI,ceil,floor}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),mix=(a,b,t)=>a+(b-a)*t,sq=x=>x*x
 const stage=document.querySelector('.studio'),canvas=document.querySelector('#motor'),ctx=canvas.getContext('2d')
 const sheet=document.createElement('canvas'),sc=sheet.getContext('2d')
 let frame,zbuf,data,pts,tri,verts,running=false,dirty=true,scheduled=0,ready=false
-let gpu=null,quality=1,lastFrame=0,slow=0,depth=null,depthW=0,depthH=0,depthOf=0,iNear=0,iFar=1
+let owner,gpu=null,quality=1,lastFrame=0,slow=0,depth=null,depthW=0,depthH=0,depthOf=0,iNear=0,iFar=1
 let mx=0,my=0,scale=0,W,H,camX,camY,camZ,dist,cy,sy,ce,se
 const reduced=matchMedia('(prefers-reduced-motion:reduce)')
 const views={
  launch:[-.715,.268,1,0,.72,0],side:[0,.027,1,0,.73,0],front:[-PI/2,.127,1,0,.77,0],top:[0,PI/2,1,0,.65,0],rear:[PI-.993,.363,1,0,.76,0],
- aero:[-1.19,.605,2.84,-3.121,.26,.037],wheel:[-.31,.18,3.36,-2.17,.506,.777],pod:[-.184,.385,2.32,-.197,.55,.877],foil:[2.06,.451,2.01,2.78,1.40,.028],
- hoop:[-.78,.63,2.55,-.84,1.18,.03],gas:[2.18,.29,3.75,3.30,1.17,0],
  signatric:[-.21,1.04,2.57,-.09,.93,.59],bringcad:[-1.35,1.04,3.88,-3.035,.265,-.42],colossum:[-1.79,1.04,3.88,-3.035,.265,.42],tempest:[-1.46,1.18,4.04,-3.318,.212,.42]
 }
 for(const pose of Object.values(views))pose.push(pose[2]>1?1:0)
-let pos=views.launch.slice(),move=null,drag=null,selected='launch',rotating=false
+let pos=views.launch.slice(),move=null,drag=null,selected='launch'
+// fold is how far the scroll story has run. eye is the camera it asks for.
+const home=document.getElementById('home'),sheetOfPaper=stage.querySelector('.paper'),story=labels(stage)
+const header=document.querySelector('header')
+let fold=0,eye=pos,roll=[1,0],lastFold=0
 const opts=[...document.querySelectorAll('[data-cam]')]
-function point(x,y,z){
- x-=camX;y-=camY;z-=camZ
+function point(x,y,z,p=0){
+ x+=shift[p*3]-camX;y+=shift[p*3+1]-camY;z+=shift[p*3+2]-camZ
  let X=cy*x-sy*z,k=sy*x+cy*z,Y=ce*y-se*k,D=dist-se*y-ce*k
- return [X*dist/D,Y*dist/D,1/D]
+ const u=X*dist/D,v=Y*dist/D
+ return [roll[0]*u-roll[1]*v,roll[1]*u+roll[0]*v,1/D]
 }
 // Base value, response to softbox, rim reflectance and fill.
 const materials=[
@@ -46,14 +50,17 @@ function bakeContact(){
  }
 }
 function project(){
- const yaw=pos[0],elev=pos[1]
+ const small=stage.clientWidth<761,tall=stage.clientHeight>stage.clientWidth
+ if(fold){const c=camera(fold,pos,tall);eye=c.eye;roll=[cos(c.roll),sin(c.roll)]}else{eye=pos;roll=[1,0]}
+ open(fold)
+ const yaw=eye[0],elev=eye[1]
  cy=cos(yaw);sy=sin(yaw);ce=cos(elev);se=sin(elev)
- camX=pos[3];camY=pos[4];camZ=pos[5];dist=17+26*se**6+30*(1-abs(sy))**5
- let l=10,r=-10,b=10,t=-10;iNear=0;iFar=1;depthOf=0;const full=stage.classList.contains('immersive'),small=stage.clientWidth<761,land=stage.clientHeight<590&&!small
+ camX=eye[3];camY=eye[4];camZ=eye[5];dist=17+26*se**6+30*(1-abs(sy))**5
+ let l=10,r=-10,b=10,t=-10;iNear=0;iFar=1;depthOf=0;const full=stage.classList.contains('immersive'),land=stage.clientHeight<590&&!small
  const a=verts,p=pts
  for(let i=0;i<a.length;i+=9){
- const x=a[i]-camX,y=a[i+1]-camY,z=a[i+2]-camZ,X=cy*x-sy*z,k=sy*x+cy*z,Y=ce*y-se*k,D=dist-se*y-ce*k,iz=1/D
- let dx=X*dist*iz,dy=Y*dist*iz
+ const o=owner[i/9]*3,x=a[i]+shift[o]-camX,y=a[i+1]+shift[o+1]-camY,z=a[i+2]+shift[o+2]-camZ,X=cy*x-sy*z,k=sy*x+cy*z,Y=ce*y-se*k,D=dist-se*y-ce*k,iz=1/D
+ const u=X*dist*iz,w=Y*dist*iz,dx=roll[0]*u-roll[1]*w,dy=roll[1]*u+roll[0]*w
  p[i]=dx;p[i+1]=dy;p[i+2]=iz
  if(dx<l)l=dx;if(dx>r)r=dx;if(dy<b)b=dy;if(dy>t)t=dy
  if(iz<iFar)iFar=iz;if(iz>iNear)iNear=iz
@@ -91,13 +98,20 @@ function project(){
   const widthRatio=min(maxW,(r-l)*maxH/(t-b))/W
   targetX+=clamp((.70-widthRatio)/.38)*.082
  }
- const zoom=pos[2],off=clamp((zoom-1)/.75)
+ // In the story the car takes the middle of the page and leaves room for names.
+ if(fold){
+  const f=clamp(fold/.3)**2*(3-2*clamp(fold/.3))
+  const top=header.offsetHeight/stage.clientHeight
+  maxW=mix(maxW,W*(tall?.90:.70),f);maxH=mix(maxH,H*(1-top)*(tall?.61:.8),f)
+  targetX=mix(targetX,.5,f);targetY=mix(targetY,(1+top)/2-(tall?.02:0),f)
+ }
+ const zoom=eye[2],off=clamp((zoom-1)/.75)
  const framing=min(maxW/(r-l),maxH/(t-b))
  // Hold the lens steady when orbiting a detail. Avoid sudden magnification at the ends.
  const fixed=min(.90*W/7.1,.65*H/3.3)
  // Free zoom is relative to the starting view. Presets use an absolute lens
  // so the same wing or wheel stays in frame while the camera orbits it.
- const lens=pos[6]||0
+ const lens=eye[6]||0
  scale=mix(framing,fixed,lens)*zoom
  if(full)syncZoom(zoom)
  mx=targetX*W-(l+r)/2*scale*(1-off);my=targetY*H+(t+b)/2*scale*(1-off)
@@ -182,6 +196,7 @@ function dropGPU(){
  if(!gpu)return
  gpu.canvas.remove();gpu=null;dirty=true;schedule()
 }
+const PAGE=[.953,.953,.953]
 function paint(moving){
  if(!ready)return
  let rect=stage.getBoundingClientRect(),pixels
@@ -202,18 +217,23 @@ function paint(moving){
   sheet.width=w;sheet.height=h
   frame=sc.createImageData(W,H);data=new Uint32Array(frame.data.buffer);zbuf=new Float32Array(W*H)
  }
+ const tall=stage.clientHeight>stage.clientWidth
  project()
  if(gpu){
   const pad=(iNear-iFar)*.01
-  if(!gpu.draw({W,H,cy,sy,ce,se,dist,scale,mx,my,cam:[camX,camY,camZ],near:iNear+pad,far:iFar-pad})){dropGPU();return paint(moving)}
+  if(!gpu.draw({W,H,cy,sy,ce,se,dist,scale,mx,my,cam:[camX,camY,camZ],near:iNear+pad,far:iFar-pad,roll,shift,ink:inked(fold),pen:max(1,W/stage.clientWidth*(tall?.44:.58)),page:PAGE})){dropGPU();return paint(moving)}
  }else raster()
  ctx.clearRect(0,0,W,H)
- shadow(-.33,0,4.22,1.99,.86);shadow(-.13,0,3.78,1.32,.95)
- for(let x of [-2.17,1.73])for(let s of [-1,1]){
- let z=(x<0? 0.69:.81)*s
- shadow(x,z,.88,.7,.77);shadow(x,z,.42,.51,1);shadow(x,z,.34,.46,1)
+ // The ground shadow belongs to a whole car. It leaves as the parts do.
+ const whole=1-loose(fold),soft=whole*(1-.45*paper(fold))
+ if(whole>0){
+  shadow(-.33,0,4.22,1.99,.86*soft);shadow(-.13,0,3.78,1.32,.95*soft)
+  for(let x of [-2.17,1.73])for(let s of [-1,1]){
+   let z=(x<0? 0.69:.81)*s
+   shadow(x,z,.88,.7,.77*soft);shadow(x,z,.42,.51,soft);shadow(x,z,.34,.46,soft)
+  }
+  shadow(-3.18,0,.9,1.27,.76*soft);shadow(2.7,0,.82,1.28,.8*soft)
  }
- shadow(-3.18,0,.9,1.27,.76);shadow(2.7,0,.82,1.28,.8)
  if(!gpu)ctx.drawImage(sheet,0,0)
  if(windOn)drawFlow(performance.now())
 }
@@ -231,7 +251,7 @@ let arrival=0
 function trace(now){
  if(!arrival)return
  const t=clamp((now-arrival)/1620)
- if(t===1||drag||rotating||reduced.matches||!move){
+ if(t===1||drag||reduced.matches||!move){
   sparks.width=sparks.height=1;arrival=0;return
  }
  if(sparks.width!==W||sparks.height!==H){sparks.width=W;sparks.height=H}
@@ -245,44 +265,32 @@ function trace(now){
   spark.fillRect(x+off*unit*34*(n+.5),y+off*n*unit*37,unit*(1+off*6),unit*(1.18-.4*a))
  }
 }
-// Camera moves in one uninterrupted take. Interpolate rotations across the 2π seam.
-const tourMark=document.querySelector('.tourMark')
-let entryRate=0,pausedAt=0,shot=0,travel=0,origin=0,startPose
-const shots=[
- ['Wheel level',.13,.06,4100],
- ['Rear wing',1.08,.275,4650],
- ['Tail',1.86,.47,3700],
- ['Overhead',2.95,1.36,4900],
- ['Cockpit',3.89,.48,4650],
- ['Front wing',4.87,.152,4400],
- ['SA-X',2*PI+views.launch[0],views.launch[1],3900]
-]
-function fly(now){
- let item=shots[shot],u=clamp((now-travel)/item[3]),f=u*u*(3-2*u)
- let target=[origin+item[1],item[2],1,0,.72,0,0]
- pos=startPose.map((v,i)=>mix(v,target[i],f))
- // Match angular velocity at each cut, with stationary endpoints at the reveal and finish.
- const rate=j=>(shots[j+1][1]-shots[j][1])*1000/shots[j+1][3]
- const end=shots.length-1,firstSpeed=(target[0]-startPose[0])*1000/item[3]
- const v0=shot===0?0:shot===1?entryRate:Math.min(rate(shot-2),rate(shot-1))
- const v1=shot===end?0:Math.max(0,Math.min(firstSpeed,rate(shot)))
- if(!shot)entryRate=v1
- pos[0]+=u*(1-u)*((1-u)*v0-u*v1)*item[3]/1000
- tourMark.style.setProperty('--progress',u)
- if(u>=1){
-  if(++shot===shots.length){auto(false);mark('launch');return}
-  cue(now)
- }
+// The story follows the scroll with a little give, forwards and backwards.
+const tells=()=>!reduced.matches&&!immersive()&&home.offsetHeight>stage.clientHeight*1.5
+function target(){
+ if(!tells())return 0
+ const r=home.getBoundingClientRect()
+ return clamp((-r.top-stage.clientHeight*.02)/(r.height-stage.clientHeight*1.02))
 }
-function cue(now){
- travel=now;startPose=pos.slice()
- tourMark.querySelector('em').textContent='0'+(shot+1)
- tourMark.querySelector('span').textContent=shots[shot][0]
+function follow(now){
+ const want=target()
+ if(want===fold)return false
+ const dt=lastFold?min(64,now-lastFold):16,next=mix(fold,want,1-exp(-dt/110))
+ lastFold=now
+ if(!fold){move=null;drag=null;arrival=0;if(windOn)windMode(false)}
+ fold=abs(next-want)<.0005?want:next
+ if(fold===want)lastFold=0
+ const gone=clamp(fold/.07),clear=String(1-gone)
+ for(const el of chrome){el.style.opacity=fold?clear:'';el.style.visibility=gone===1?'hidden':''}
+ sheetOfPaper.style.opacity=paper(fold)
+ return true
 }
+const chrome=[home.querySelector('.intro'),stage.querySelector('.viewbar')]
 function schedule(){if(!scheduled&&ready&&visible())scheduled=requestAnimationFrame(step)}
 function step(now){
  scheduled=0
  if(!ready||!visible())return
+ const told=follow(now)
  if(move){
  let t=clamp((now-move.start)/move.time),s=t*t*(3-2*t)
  pos=move.from.map((v,i)=>mix(v,move.to[i],s))
@@ -293,24 +301,13 @@ function step(now){
  }
  if(t>=1)move=null
  }
- if(rotating&&!drag){fly(now)}
- let moving=!!(move||rotating||drag)
+ let moving=!!(move||drag||told)
  pace(now,moving)
- if(dirty||moving||running){paint(moving);trace(now);dirty=false;stage.classList.add("loaded")}
+ if(dirty||moving||running){paint(moving);trace(now);dirty=false
+  story.draw(fold,(part,at)=>{const [x,y]=point(at[0],at[1],at[2],part),k=stage.clientWidth/W;return [(mx+scale*x)*k,(my-scale*y)*k]})
+  stage.classList.add("loaded")}
  running=moving
- if(move||rotating)schedule()
-}
-function auto(flag,hold=false){
- if(!flag)pausedAt=hold&&rotating?performance.now():0
- rotating=flag
- spin.setAttribute('aria-pressed',flag)
- spin.title=flag?'Pause camera tour':pausedAt?'Resume camera tour':'Play camera tour';tourMark.hidden=!flag
- spin.setAttribute('aria-label',spin.title)
- if(flag&&pausedAt){travel+=performance.now()-pausedAt;pausedAt=0;schedule();return}
- if(flag){
-  move=null;mark('');shot=0;origin=2*PI*Math.round((pos[0]-shots[0][1])/(2*PI))
-  cue(performance.now());schedule()
- }
+ if(move||told)schedule()
 }
 function mark(name){
  selected=name
@@ -318,14 +315,14 @@ function mark(name){
  opts.forEach(o=>o.setAttribute('aria-pressed',o.dataset.cam===name))
 }
 export function view(name,time=1180){
- auto(false);mark(name)
+ mark(name)
  let to=views[name].slice(),d=to[0]-pos[0]
  to[0]=pos[0]+Math.atan2(sin(d),cos(d))
  const pull=pos[2]>1.35&&to[2]>1.35?clamp((abs(pos[3]-to[3])-.75)*.24,0,.91):0
  move={from:pos.slice(),to,pull,start:performance.now(),time:reduced.matches?1:time+pull*400}
  dirty=true;schedule()
 }
-const spin=document.getElementById('spin'),wide=document.getElementById('wide')
+const wide=document.getElementById('wide')
 let previousFocus=null,returnY=0
 function expand(flag){
  if(flag===immersive())return
@@ -342,13 +339,13 @@ function expand(flag){
  stage.classList.toggle('immersive',flag);document.body.classList.toggle('lock',flag);wide.setAttribute('aria-pressed',flag)
  wide.title=flag?'Exit full view':'Full view';wide.setAttribute('aria-label',wide.title)
  if(!flag){
-  resetSpot();clearGesture();auto(false);mark('launch')
+  resetSpot();clearGesture();mark('launch')
   move=null;pos=views.launch.slice()
   const focusTarget=previousFocus||wide
   focusTarget.focus({preventScroll:true})
   window.scrollTo(0,returnY)
  }
- else {auto(false);canvas.focus({preventScroll:true})}
+ else {fold=0;sheetOfPaper.style.opacity=0;for(const el of chrome)el.style.opacity=el.style.visibility='';canvas.focus({preventScroll:true})}
  dirty=true;schedule()
 }
 export function partner(name){
@@ -359,30 +356,16 @@ export function partner(name){
  box.querySelector('img').alt=link.querySelector('img').alt
  box.querySelector('p').textContent=link.querySelector('p').textContent
 }
-const partsNav=document.querySelector('.parts-nav'),partKeys=['aero','wheel','pod','foil','hoop','gas']
 const fit=document.getElementById('fit'),minus=document.getElementById('minus'),plus=document.getElementById('plusZoom')
 const immersive=()=>stage.classList.contains('immersive')
-let partIndex=0,lastFactor=''
+let lastFactor=''
 function syncZoom(z){
  const label=Number(z.toFixed(1))+'×'
  if(lastFactor!==label){fit.textContent=label;lastFactor=label}
  if(minus.disabled!==(z<=1.001))minus.disabled=z<=1.001
  if(plus.disabled!==(z>=4.99))plus.disabled=z>=4.99
 }
-export function inspect(index){
- partIndex=(index+partKeys.length)%partKeys.length
- if(!immersive()){expand(true);windMode(false)}
- document.getElementById('spot').hidden=true
- const feature=document.querySelector('[data-feature="'+partIndex+'"]')
- feature.click()
- partsNav.hidden=false
- partsNav.querySelector('span').textContent='0'+(partIndex+1)+' / 0'+partKeys.length
- partsNav.querySelector('strong').textContent=feature.getAttribute('aria-label')
- view(partKeys[partIndex],1250)
-}
-document.getElementById('prevPart').onclick=()=>inspect(partIndex-1)
-document.getElementById('nextPart').onclick=()=>inspect(partIndex+1)
-function resetSpot(){document.getElementById('spot').hidden=true;partsNav.hidden=true}
+function resetSpot(){document.getElementById('spot').hidden=true}
 function adjustZoom(factor,focus=null,instant=false){
  if(!immersive())return
  let z=clamp(factor,1,5)
@@ -391,7 +374,7 @@ function adjustZoom(factor,focus=null,instant=false){
   resetSpot();to.splice(3,4,0,.72,0,0)
  }else if(focus)to.splice(3,3,...focus)
  to[2]=z
- auto(false);mark('')
+ mark('')
  if(instant||reduced.matches){pos=to;move=null}
  else move={from:pos.slice(),to,start:performance.now(),time:focus?560:285,zoom:true}
  dirty=true;schedule()
@@ -413,7 +396,6 @@ function atSurface(clientX,clientY){
  return [camX+cy*X+sy*k,camY+ce*Y+se*along,camZ-sy*X+cy*k]
 }
 opts.forEach(o=>o.addEventListener('click',()=>{resetSpot();view(o.dataset.cam)}))
-spin.onclick=()=>{resetSpot();auto(!rotating,true)}
 wide.onclick=()=>expand(!stage.classList.contains('immersive'))
 document.getElementById('explore').onclick=()=>{expand(true);view('side')}
 document.addEventListener('keydown',e=>{
@@ -429,7 +411,8 @@ function clearGesture(){contacts.clear();pinch=null;drag=null;lastTap=null}
 function begin(p){drag={id:p.id,x:p.x,y:p.y,a:pos[0],e:pos[1],moved:false}}
 function press(e){
  if(e.button!==0||contacts.size>=(immersive()?2:1))return
- move=null;auto(false)
+ if(fold)return
+ move=null
  const p={id:e.pointerId,x:e.clientX,y:e.clientY}
  contacts.set(p.id,p);if(canvas.setPointerCapture&&window.PointerEvent)canvas.setPointerCapture(p.id)
  if(contacts.size===1){begin(p);return}
@@ -497,12 +480,13 @@ function zoomWheel(e){
  adjustZoom(pos[2]*exp(-clamp(e.deltaY*(e.deltaMode?16:1),-150,150)*.002),focus,true)
 }
 canvas.addEventListener('keydown',e=>{
+ if(fold)return
  if(immersive()&&['+','=','-','0'].includes(e.key)){
   e.preventDefault();adjustZoom(e.key==='0'?1:intended()*(e.key==='-'?1/1.35:1.35));return
  }
  if(e.key==='Home'){resetSpot();view('launch');e.preventDefault();return}
  let dirs={ArrowLeft:[-.19,0],ArrowRight:[.19,0],ArrowUp:[0,.14],ArrowDown:[0,-.14]}
- let k=dirs[e.key];if(!k)return;e.preventDefault();auto(false);mark('');move=null;pos[0]+=k[0];pos[1]=clamp(pos[1]+k[1],.025,PI/2);dirty=true;schedule()
+ let k=dirs[e.key];if(!k)return;e.preventDefault();mark('');move=null;pos[0]+=k[0];pos[1]=clamp(pos[1]+k[1],.025,PI/2);dirty=true;schedule()
 })
 // Qualitative streamlines are tied to the car coordinates, never to screen pixels.
 const stream=document.getElementById('stream'),flow=stream.getContext('2d'),wind=document.getElementById('wind')
@@ -549,7 +533,7 @@ function windMode(active){
  document.getElementById('windLabel').hidden=!active
  if(!ready||!W)return
  if(!active){flow.clearRect(0,0,stream.width,stream.height);return}
- if(partsNav.hidden){resetSpot();if(pos[2]>1.01||move&&move.to[2]>1.01)view('launch')}
+ {resetSpot();if(pos[2]>1.01||move&&move.to[2]>1.01)view('launch')}
  drawFlow(performance.now());if(!reduced.matches)flowRAF=requestAnimationFrame(flowLoop)
 }
 wind.onclick=()=>windMode(!windOn)
@@ -560,56 +544,53 @@ function visible(){
 }
 function refresh(){
  if(!visible()){
-  if(rotating)auto(false,true)
   cancelAnimationFrame(scheduled);scheduled=0
   cancelAnimationFrame(flowRAF);flowRAF=0
   return
  }
- if(dirty||move||running)schedule()
+ if(dirty||move||running||target()!==fold)schedule()
  if(windOn&&!flowRAF)flowRAF=requestAnimationFrame(flowLoop)
 }
 let lastW=0,lastH=0
 function resize(){
  const width=stage.clientWidth,height=stage.clientHeight
  if(width!==lastW||height!==lastH){
-  lastW=width;lastH=height;dirty=true
+  lastW=width;lastH=height;dirty=true;story.size(width,height,header.offsetHeight)
  }
  refresh()
 }
 if(window.ResizeObserver)new ResizeObserver(resize).observe(stage)
 if(window.IntersectionObserver)new IntersectionObserver(refresh).observe(stage)
-else window.addEventListener('scroll',refresh,{passive:true})
+window.addEventListener('scroll',refresh,{passive:true})
 window.addEventListener('resize',resize)
 document.addEventListener('visibilitychange',refresh)
-const inspectButton=document.getElementById('inspect')
 const partnerButtons=document.querySelectorAll('[data-partner] button')
 function preference(){
  if(reduced.matches&&immersive())expand(false)
  document.getElementById('explore').hidden=reduced.matches
  partnerButtons.forEach(el=>el.hidden=reduced.matches)
- inspectButton.hidden=reduced.matches
  resize()
 }
 makeCar().then(()=>{
  verts=new Float32Array(V.length*9)
  V.forEach((v,i)=>verts.set(v,i*9))
+ owner=Uint8Array.from(PART)
  pts=new Float32Array(verts.length);tri=Int32Array.from(F,(x,i)=>i%4===3?x:x*9)
  const faces=F.slice()
  V.length=0;F.length=0
  bakeContact()
- try{gpu=makeGPU(verts,faces,T,materials,occlusion)}catch(error){gpu=null}
+ try{gpu=makeGPU(verts,faces,T,materials,occlusion,PART,SHEET,PARTS.length)}catch(error){gpu=null}
  if(gpu){
   gpu.canvas.id='body';gpu.canvas.setAttribute('aria-hidden','true')
   canvas.parentNode.insertBefore(gpu.canvas,canvas.nextSibling)
   gpu.onlost=dropGPU
  }
  ready=true
- inspectButton.onclick=()=>inspect(Number(document.querySelector('[data-feature][aria-pressed="true"]').dataset.feature))
  partnerButtons.forEach(el=>el.onclick=()=>partner(el.parentNode.dataset.partner))
  reduced.addListener(preference)
  // Swing in from the side, unless the still car is already on screen.
  const still=stage.querySelector('.backup')
- if(visible()&&!move&&!drag&&!rotating&&selected==='launch'&&getComputedStyle(still).opacity<.05){
+ if(visible()&&!move&&!drag&&!target()&&selected==='launch'&&getComputedStyle(still).opacity<.05){
   pos=[-.084,.148,.94,0,.72,0,0];arrival=performance.now()
   view('launch',1650)
  }

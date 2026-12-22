@@ -62,7 +62,7 @@ let started=false
 function loadModule(file){
  const script=document.createElement('script')
  script.type='module'
- script.src='sax/'+file+'.js?v=38'
+ script.src='sax/'+file+'.js?v=39'
  document.head.appendChild(script)
 }
 function start(){
@@ -77,7 +77,6 @@ function start(){
   streaks.appendChild(line)
  }
  loadModule('studio')
- loadModule('assembly')
 }
 window.addEventListener('load',()=>{
  reduced.addListener(start)

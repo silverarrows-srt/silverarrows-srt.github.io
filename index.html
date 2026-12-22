@@ -17,8 +17,9 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="sax/style.css?v=38">
-  <script defer src="sax/app.js?v=38"></script>
+  <link rel="stylesheet" href="sax/style.css?v=39">
+  <script>document.documentElement.className="js"</script>
+  <script defer src="sax/app.js?v=39"></script>
 </head>
 <body id="top">
 <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -26,8 +27,6 @@
 <symbol id="rotate" viewBox="0 0 24 24"><path d="M6 9C2.8 10 1 11.3 1 13.2c0 2.7 4.9 4.8 11 4.8s11-2.1 11-4.8c0-1.9-1.8-3.2-5-4.2M11.7 15l3 3-3 3"/><path d="M12 4v7M9 6l3-3 3 3"/></symbol>
 <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
 <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
-<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="3.4" d="M8 5v14m8-14v14"/></symbol>
-<symbol id="play" viewBox="0 0 24 24"><path d="M6 3 20 12 6 21Z"/></symbol>
 <symbol id="plus" viewBox="0 0 24 24"><path d="M3 12h18M12 3v18"/></symbol>
 <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
 </svg>
@@ -39,30 +38,27 @@
 </header>
 <main id="main" tabindex="-1">
 <section id="home" aria-labelledby="title">
+<div class="pin">
  <div class="studio" aria-label="SA-X interactive showroom">
   <div class="haze"></div><div class="ground"></div>
   <div class="streaks" aria-hidden="true"></div>
+  <div class="paper" aria-hidden="true"></div>
   <canvas id="motor" tabindex="0" aria-label="3D model of the SA-X. Drag or use arrow keys to rotate. In full view use plus and minus to zoom, or double tap a detail. Press Home to reset."></canvas>
   <canvas aria-hidden="true" id="traces" width="1" height="1"></canvas><canvas aria-hidden="true" id="stream"></canvas><div id="windLabel" hidden>Illustrative airflow</div><img class="backup" src="sax/sa-x.png" alt="Glossy black Silver Arrows SA-X, race number 1, front three-quarter view">
   <div class="focusBrand"><img src="images/mark-white.svg" alt="">SA-X</div>
-  <div class="parts-nav" hidden>
-    <button aria-label="Previous part" id="prevPart"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div aria-live="polite"><span></span><strong></strong></div>
-    <button aria-label="Next part" id="nextPart"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-  </div>
   <div class="zoom" role="group" aria-label="Magnification">
    <button aria-label="Zoom out" id="minus" title="Zoom out"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button>
    <button aria-label="Fit entire car" id="fit" title="Fit entire car">1×</button>
    <button aria-label="Zoom in" id="plusZoom" title="Zoom in"><svg><use xlink:href="#plus"/></svg></button>
   </div>
   <div id="spot" hidden><img alt=""><p></p></div>
-  <div class="tourMark" hidden><em></em><span></span><i></i></div><div class="viewbar">
+  <div class="viewbar">
    <div class="drag"><svg><use xlink:href="#rotate"/></svg>Drag to rotate</div>
    <div class="controls" role="group" aria-label="Camera views">
     <button data-cam="launch" aria-pressed="true">3/4 view</button>
     <button data-cam="front">Front</button><button data-cam="side">Side</button><button data-cam="top">Top</button><button data-cam="rear">Rear</button>
    </div>
-   <div class="tools"><button id="wind" class="disc" aria-label="Show airflow" title="Show airflow" aria-pressed="false"><span>Airflow</span><svg viewBox="0 0 24 24"><path d="M2 8h11a3 3 0 1 0-3-3M2 12h17a2.4 2.4 0 1 0-2.4-2.4M3 16h10a2.8 2.8 0 1 1-2.8 2.8"/></svg></button><button class="disc" id="spin" title="Play camera tour" aria-label="Play camera tour" aria-pressed="false"><svg><use xlink:href="#play"/></svg><svg><use xlink:href="#pause"/></svg></button>
+   <div class="tools"><button id="wind" class="disc" aria-label="Show airflow" title="Show airflow" aria-pressed="false"><span>Airflow</span><svg viewBox="0 0 24 24"><path d="M2 8h11a3 3 0 1 0-3-3M2 12h17a2.4 2.4 0 1 0-2.4-2.4M3 16h10a2.8 2.8 0 1 1-2.8 2.8"/></svg></button>
    <button class="disc" id="wide" title="Full view" aria-label="Full view" aria-pressed="false"><svg><use xlink:href="#expand"/></svg><svg><use xlink:href="#close"/></svg></button></div>
   </div>
  </div>
@@ -70,35 +66,11 @@
   <h1 id="title">Greatness<br><span>Engineered<span class="dot">.</span></span></h1>
   <button class="primary" id="explore" hidden><svg><use xlink:href="#cube"/></svg>Explore the SA-X</button>
  </div>
-</section>
-<div class="marques"><span class="micro">Our partners</span>
- <a href="#sponsors"><img src="images/sponsors/signatric.png" alt="Signatric"></a><a href="#sponsors"><img src="images/sponsors/bringcad.png" alt="bringCAD"></a><a href="#sponsors"><img src="images/sponsors/colossum.png" alt="TR Colossum Motorsport"></a><a href="#sponsors"><img src="images/sponsors/tempest.png" alt="Tempest Racing"></a>
 </div>
+</section>
 <section id="car" class="page light">
  <div class="eyebrow"><i></i>The car</div>
- <div class="pair"><h2>SA-X<span class="dot">.</span></h2><p>The glossy black SA-X weighs 64 g and runs on a gas cartridge.<span class="scroll-intro"> Scroll to separate the parts.</span></p></div>
- <div class="assembly-sequence">
- <div class="assembly-pin">
- <img class="static-car" src="sax/sa-x.png" alt="SA-X, number 1">
- <div class="assembly">
-  <div class="plate" role="group" aria-label="SA-X component drawing">
-   <svg aria-hidden="true" class="drawing"></svg>
-   <button data-feature="0" aria-label="Front wing" aria-pressed="true"><span>Front wing</span></button>
-   <button data-feature="1" aria-label="Wheel" aria-pressed="false"><span>Wheel</span></button>
-   <button data-feature="2" aria-label="Sidepod" aria-pressed="false"><span>Sidepod</span></button>
-   <button data-feature="3" aria-label="Rear wing" aria-pressed="false"><span>Rear wing</span></button>
-   <button data-feature="4" aria-label="Halo" aria-pressed="false"><span>Halo</span></button>
-   <button data-feature="5" aria-label="Nozzle" aria-pressed="false"><span>Nozzle</span></button>
-  </div>
-  <div class="assembly-controls" role="group" aria-label="Assembly view">
-   <button data-level="0" aria-pressed="true">Assembled</button>
-   <input type="range" min="0" max="100" value="0" aria-label="Separate car parts">
-   <button data-level="1" aria-pressed="false">Exploded</button>
-  </div>
- </div>
- <div class="part" aria-live="polite"><h3>Front wing</h3><button id="inspect" hidden class="primary"><svg><use xlink:href="#cube"/></svg>View in 3D</button></div>
- </div>
- </div>
+ <div class="pair"><h2>SA-X<span class="dot">.</span></h2><p>The glossy black SA-X weighs 64 g and runs on a gas cartridge.</p></div>
  <dl class="stats">
   <div><dt>Race number</dt><dd>1</dd></div>
   <div><dt>Top speed</dt><dd>80 <span>km/h</span></dd></div>
@@ -107,9 +79,9 @@
   <div><dt>Drag force</dt><dd>0.33 <span>N</span><small>Includes all variables</small></dd></div>
  </dl>
  <div class="gallery">
-  <figure><picture><source srcset="images/sa-x-wing.webp?v=38" type="image/webp"><img src="images/sa-x-wing.jpg?v=38" width="2576" height="1449" loading="lazy" alt="SA-X front wing with partner logos"></picture><figcaption>Front wing, 2026</figcaption></figure>
-  <figure><picture><source srcset="images/sa-x-top.webp?v=38" type="image/webp"><img src="images/sa-x-top.jpg?v=38" width="1600" height="900" loading="lazy" alt="Top view of the SA-X nose and front wheels"></picture><figcaption>Top view, 2026</figcaption></figure>
-  <figure><picture><source srcset="images/sa-x-rear-view.webp?v=38" type="image/webp"><img src="images/sa-x-rear-view.jpg?v=38" width="720" height="405" loading="lazy" alt="Rear three-quarter view of the SA-X and silver nozzle"></picture><figcaption>Rear view, 2026</figcaption></figure>
+  <figure><picture><source srcset="images/sa-x-wing.webp?v=39" type="image/webp"><img src="images/sa-x-wing.jpg?v=39" width="2576" height="1449" loading="lazy" alt="SA-X front wing with partner logos"></picture><figcaption>Front wing, 2026</figcaption></figure>
+  <figure><picture><source srcset="images/sa-x-top.webp?v=39" type="image/webp"><img src="images/sa-x-top.jpg?v=39" width="1600" height="900" loading="lazy" alt="Top view of the SA-X nose and front wheels"></picture><figcaption>Top view, 2026</figcaption></figure>
+  <figure><picture><source srcset="images/sa-x-rear-view.webp?v=39" type="image/webp"><img src="images/sa-x-rear-view.jpg?v=39" width="720" height="405" loading="lazy" alt="Rear three-quarter view of the SA-X and silver nozzle"></picture><figcaption>Rear view, 2026</figcaption></figure>
  </div>
 </section>
 <section id="about" class="page">
