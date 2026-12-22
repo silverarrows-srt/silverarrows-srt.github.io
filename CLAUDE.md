@@ -35,7 +35,7 @@ When something changes (a decision, a status, a filled-in detail), update this f
     - Words come up as the camera arrives and leave before it does, so they never pass over logos. Only the last card stays.
     - Camera stops reordered to travel one way: bringCAD and Tempest front wing, nose, rear wing; Colossum nose, front wing. The `<li>` order in index.html must match the `eyes` order.
     - Design tips used: type scale (16px, x1.5 up, /1.2 down), scrims that fade out with no line, one shared second column for team, season and contact, no orphans (`text-wrap`), fewer hairlines, bigger closing "Sponsor us", silver paper, button words swap with a slide, the front-page car leans toward the mouse (this lifts the old cursor ban for that one thing).
-    - Tips skipped: colours (user: silver and white instead of blue), liquid glass, venom button, particle portrait, spiral gallery, dither, ASCII, rounded-corner rules (added in v44).
+    - Tips skipped: colours (user: silver and white instead of blue), venom button, particle portrait, spiral gallery, dither, ASCII, rounded-corner rules (added in v44).
     - A blend mode on a photo slowed the whole page in Safari, so there are none left. Paint big gradients once on a canvas, never as live CSS over the car.
   - Fourth round (22 Dec, v43, user: the jump from black to white after the sponsors "doesn't look good", "fix anything buggy", more design tips, plus a council on 15 effect libraries):
     - (Replaced in v44: the page now ends on silver.) The whole page is dark now. White is kept for the line drawing only (council 5 of 5 against a fade to white). No `.light` sections any more. The studio light melts into the page black at its foot (`charts.js`).
@@ -57,12 +57,19 @@ When something changes (a decision, a status, a filled-in detail), update this f
     - Now, in 1.15 s and in time, not tied to the scroll: the words go, the car drives off with motion blur, its light goes out behind it, and the lights come up on the team mat with the whole car in view (`LIGHTS`, `EARLY`, `dawn` in film.js, `reel.gone` in studio.js). Scrolling back plays it in reverse, and the words wait for the car (`parked`).
     - `#about` overlaps the section above by 40vh, so there is less empty scrolling before the team words. The other whips (team to front wing, front wing to season) are unchanged.
     - Seen in the user's recording but NOT confirmed by them, so not touched: the season camera crops the car on the last date and moves again on every scroll back; black space under the team pictures on phones.
+  - Seventh round (22 Dec, v46, user: "liquid glass is so good", "different lightings, saturation, opacity", Season "just goes to white", "the font is irregular"):
+    - Glass is for things that float over the page, never for logos and never glass on glass: the top bar and phone menu (CSS blur, `header:before`), the plates under the team words and season dates (drawn in `film.js`, `lay()` in the shader, so they really bend the picture in every browser), and the logo-spot buttons (painted only, no live blur). The contact panel is painted smoked glass.
+    - The top bar turns light with dark text when silver or the white drawing is behind it (`tone()` in studio.js). Without blur, with "reduce transparency", or on very slow devices (`plain`) it is nearly solid.
+    - The logo spots are real buttons: a press takes the camera there.
+    - Light: `mood(t)` (studio light per scene) and `lamp(t)` (a strip light that slides over the car) in unfold.js. Metal bands in the silver. Upright screens show a soft reflection of the team picture where it was flat black (`fold`).
+    - Season: the camera lands in the dark, then the light comes up from the right in 1.5 s (`RISE`, `lit` in film.js), then the words. Going back, the light drops during the whip. Menu jumps land already lit.
+    - Type rule, all pages: Archivo at normal width, 900 capitals for headings and big numbers, 700 for titles, dates and buttons, 400 for the rest. One h3 size. `font-display:block`, so no other font flashes first. The font file has no arrows: do not type them.
   - The line drawing is a second pass in `gpu.js`. Parts and sheets are tagged in `model.js`. Without WebGL the car stays solid but still opens up. Reduced motion, no JS and print: a normal page with the still car.
   - No gears: the real car has none. The inside is the gas cartridge, axles and body. The cartridge's hidden half is a plain cylinder.
   - Removed as too much: full view, zoom, the 5 view buttons, the airflow button (it now runs by itself with the numbers), partner pop-ups and "View on car" buttons, the nose render, the old flat exploded drawing.
-  - Keep the solid header at `#090909fe`, never fully solid: Chrome then drops the bottom strip of the 3D car (seen here in headless Chromium; Safari's engine is fine). `site.js` checks it.
-- Test: `.claude/tests/site.js <chromium|webkit|firefox>` (needs a local server on port 8790; run one browser at a time, or slow frames look like failures).
-- Bump `?v=45` everywhere (index.html, app.js, studio.js, unfold.js, film.js) on every change.
+  - The top bar must never be fully solid: Chrome then drops a strip of the 3D car (seen in headless Chromium).
+- Test: `.claude/tests/glass.js <w> <h>` (words on glass, logo buttons) and `.claude/tests/site.js <chromium|webkit|firefox>` (needs a local server on port 8790; run one browser at a time, or slow frames look like failures).
+- Bump `?v=46` everywhere (index.html, app.js, studio.js, unfold.js, film.js, and css/style.css in the legal pages) on every change.
 
 ## What this is
 - The website is for a friend's team, **Silver Arrows STEM Racing Team** (Instagram @silverarrows_srt).

@@ -44,6 +44,8 @@ form.addEventListener('submit',async e=>{
 const header=$('header'),toggle=$('#toggle')
 function menu(open){
  header.classList.toggle('open',open)
+ // The glass bar grows down until it holds the whole menu.
+ header.style.setProperty('--menu',(open?$('#nav').offsetHeight-7:0)+'px')
  toggle.setAttribute('aria-expanded',open)
  if(open)$('nav a').focus()
 }
@@ -60,7 +62,6 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 function track(){
  tracking=false
  const active=links.filter(a=>$(a.hash).getBoundingClientRect().top<innerHeight*.4).pop()
- header.classList.toggle('solid',scrollY>30)
  links.forEach(a=>a.classList.toggle('active',a===active))
 }
 track()
@@ -72,7 +73,7 @@ let started=false
 function loadModule(file){
  const script=document.createElement('script')
  script.type='module'
- script.src='sax/'+file+'.js?v=45'
+ script.src='sax/'+file+'.js?v=46'
  document.head.appendChild(script)
 }
 function start(){

@@ -1,8 +1,8 @@
-import {V,F,T,PART,SHEET,PARTS,makeCar} from './model.js?v=45'
-import {makeGPU} from './gpu.js?v=45'
-import {shift,open,loose,paper,shot,labels,ease,rows,focus,count,firstLogo} from './unfold.js?v=45'
-import {ruler,timeline,studio} from './charts.js?v=45'
-import {film} from './film.js?v=45'
+import {V,F,T,PART,SHEET,PARTS,makeCar} from './model.js?v=46'
+import {makeGPU} from './gpu.js?v=46'
+import {shift,open,loose,paper,shot,labels,ease,rows,focus,mood,lamp,count,firstLogo} from './unfold.js?v=46'
+import {ruler,timeline,studio} from './charts.js?v=46'
+import {film} from './film.js?v=46'
 const {cos,sin,abs,min,max,exp,sqrt,hypot,PI,ceil,floor}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),mix=(a,b,t)=>a+(b-a)*t,sq=x=>x*x
 const stage=document.querySelector('.studio'),canvas=document.querySelector('#motor'),ctx=canvas.getContext('2d')
@@ -17,7 +17,7 @@ let pos=START.slice(),move=null,drag=null
 const ride=document.querySelector('.ride'),pin=ride.querySelector('.pin'),header=document.querySelector('header')
 const scenes=[...ride.querySelectorAll('.scene')],cards=scenes.map(s=>s.querySelector('.card'))
 const front=[pin.querySelector('.intro'),pin.querySelector('.hints')],keys=pin.querySelector('.keys'),headings=[...ride.querySelectorAll('section>h2')]
-const sheetOfPaper=stage.querySelector('.paper'),shade=stage.querySelector('.shade'),streaks=stage.querySelector('.streaks'),story=labels(stage)
+const sheetOfPaper=stage.querySelector('.paper'),shade=stage.querySelector('.shade'),streaks=stage.querySelector('.streaks'),sky=stage.querySelector('.sky'),story=labels(stage)
 let t=0,rested=0,before=null,edges=[0,0,0,0],weak=false,crawl=0,leanX=0,leanY=0,aimX=0,aimY=0,lastLean=0,wash=0,lastWash=0,snap=false,eye=pos,roll=[1,0],lastFold=0
 function point(x,y,z,p=0){
  x+=shift[p*3]-camX;y+=shift[p*3+1]-camY;z+=shift[p*3+2]-camZ
@@ -249,7 +249,7 @@ function paint(moving,now){
  project()
  if(gpu){
   const pad=(iNear-iFar)*.01
-  const view={W,H,cy,sy,ce,se,dist,scale,mx,my,cam:[camX,camY,camZ],roll}
+  const view={W,H,cy,sy,ce,se,dist,scale,mx,my,cam:[camX,camY,camZ],roll,lamp:lamp(t)}
   if(!gpu.draw({...view,lens:lensFor(now,view),near:iNear+pad,far:iFar-pad,shift,ink:sheetUp(),pen:max(1,W/stage.clientWidth*(tall?.44:.58)),page:PAGE})){dropGPU();return paint(moving,now)}
  }else raster()
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.scale(soften,soften)
@@ -276,7 +276,7 @@ function pace(now,moving){
  if(!moving||arrival||gap>250||gap===now)return
  // Half a second of very slow frames: do without the motion blur.
  crawl=crawl*.94+(gap>48?1:0)*.06
- if(crawl>.8)weak=true
+ if(crawl>.8&&!weak){weak=true;header.classList.add('plain')}
  slow=slow*.82+(gap>24?1:0)*.18
  if(slow>.72&&quality>.5){quality=max(.5,quality*.84);slow=0}
 }
@@ -344,6 +344,13 @@ function develop(now){
  dress()
  return true
 }
+// The bar on top is dark glass over dark pages and clear glass over light ones.
+let bar=false
+function tone(){
+ const past=ride.getBoundingClientRect().bottom<=header.offsetHeight
+ const light=tells()&&(past||wash>.5||reel.lit>.45)
+ if(light!==bar){bar=light;header.classList.toggle('light',light)}
+}
 // Write a style only when it has really changed.
 const wrote=new Map()
 function fade(el,v){
@@ -374,6 +381,20 @@ cards.forEach(card=>{
  value.textContent='';value.appendChild(read);value.appendChild(show)
 })
 const rulers=cards.map(card=>card.querySelector('.ruler')),spots=cards.map(card=>[...card.querySelectorAll('.spots li,ol li')])
+// Each logo spot becomes a small glass button that takes the camera there.
+const tabs=cards.map((card,i)=>{
+ const list=card.querySelector('.spots')
+ if(!list)return null
+ spots[i].forEach((li,k)=>{
+  const button=document.createElement('button')
+  button.type='button';button.textContent=li.textContent;li.textContent='';li.appendChild(button)
+  button.addEventListener('click',()=>{
+   const r=scenes[i].getBoundingClientRect(),at=clamp(k/(spots[i].length-1),.04,.86),top=Math.round(scrollY+r.top+(r.height-stage.clientHeight)*at)
+   if('scrollBehavior' in document.documentElement.style)scrollTo({top,behavior:'smooth'});else scrollTo(0,top)
+  })
+ })
+ return list
+})
 const drawn=new Map()
 // Text, light and small charts for this point on the page.
 function dress(){
@@ -399,10 +420,22 @@ function dress(){
      li.classList.toggle('on',k===Math.round(at))
      li.style.setProperty('--f',clamp((at-from)/(to-from)).toFixed(2))
     })
+    if(tabs[i]){
+     const on=spots[i][Math.round(max(0,at))]
+     tabs[i].style.setProperty('--x',on.offsetLeft+'px');tabs[i].style.setProperty('--w',on.offsetWidth+'px')
+     spots[i].forEach(li=>{li===on?li.firstChild.setAttribute('aria-current','true'):li.firstChild.removeAttribute('aria-current')})
+    }
    }
   }
  })
  const logos=2+firstLogo*2,last=2+(count-1)*2
+ // The words over the team's pictures lie on glass.
+ const over=on?cards.findIndex((el,i)=>i>=count&&wrote.get(el)):-1
+ const lies=over<0?null:cards[over].firstElementChild
+ // Gone again before it slides under the bar: no glass on glass.
+ reel.hold(lies&&lies.getBoundingClientRect().bottom>header.offsetHeight+40?lies:null)
+ // A different light for every scene, so the studio never looks the same twice.
+ if(gpu||!on)fade(sky,on?mood(t):1)
  show(headings[0],!on||t>1.86&&t<logos-1.09)
  show(headings[1],!on||t>logos-.14&&t<last+.9&&parked)
  show(headings[2],!on||t>last+1.86&&t<last+4.9&&(landed(0)||landed(1)||t>last+3&&reel.share===1&&t<last+4))
@@ -430,6 +463,7 @@ function step(now){
  // The words about the car wait until it has driven back in.
  const back=reel.share<.3
  if(shown!==reel.shot||parked!==back){shown=reel.shot;parked=back;dress()}
+ tone()
  if(covered!==reel.covers){set.style.visibility=reel.covers?'hidden':'';dirty=true}
  if(move){
   const k=clamp((now-move.start)/move.time),s=k*k*(3-2*k)
@@ -551,6 +585,7 @@ function visible(){
 }
 function refresh(){
  if(!visible()){
+  tone()
   cancelAnimationFrame(scheduled);scheduled=0
   cancelAnimationFrame(flowRAF);flowRAF=0
   return

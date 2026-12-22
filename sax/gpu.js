@@ -10,7 +10,7 @@ uniform vec4 turn;
 uniform vec3 lens;
 uniform vec4 view;
 uniform vec2 near;
-uniform vec2 roll;
+uniform vec2 roll,lamp;
 uniform vec3 shift[${parts}];
 varying highp vec4 v;
 varying highp vec4 trace;
@@ -33,6 +33,8 @@ void main(){
  float rail=exp(-sq((ry-.815-.032*rx)*18.)-sq((rz+.56)*4.));
  float spec=(roof*103.+rail*81.+box*81.+sweep*44.+rim*90.+edge*111.+ground*10.)*mat.y;
  float fill=(3.+max(0.,n.y)*8.+max(0.,-n.x)*4.+max(0.,n.z)*3.6)*mat.w;
+ // The strip light that slides past. Only glossy parts catch it.
+ spec+=exp(-sq((rx-lamp.x)*4.6)-sq((ry-.42)*1.5))*lamp.y*78.*mat.y;
  if(kind.y==1.)spec=spec/(1.+spec/67.);
  float shade=(mat.x+fill+spec+(f*44.+max(0.,n.y)*3.)*mat.z)*kind.x;
  if(kind.y==2.)shade+=max(-38.,n.y*63.+12.);
@@ -151,7 +153,7 @@ export function makeGPU(verts,F,T,materials,occlusion,PART,SHEET,parts){
   gl.linkProgram(program)
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null
   const at={}
-  for(const name of ['cam','turn','lens','view','near','inked','roll','shift','px','amount','page','back','focus','shape','shutter'])at[name]=gl.getUniformLocation(program,name)
+  for(const name of ['cam','turn','lens','view','near','inked','roll','shift','px','amount','page','back','focus','shape','shutter','lamp'])at[name]=gl.getUniformLocation(program,name)
   return {program,at}
  }
  const paint=build(vertex(parts),pixel),sketch=build(vertex(parts),note),draft=build(cover,pen),full=build(cover,optics(10))
@@ -226,6 +228,7 @@ export function makeGPU(verts,F,T,materials,occlusion,PART,SHEET,parts){
   gl.uniform4f(at.view,o.mx,o.my,o.W,o.H)
   gl.uniform2f(at.near,o.far,o.near)
   gl.uniform2f(at.roll,o.roll[0],o.roll[1])
+  gl.uniform2f(at.lamp,o.lamp[0],o.lamp[1])
   gl.uniform3fv(at.shift,o.shift)
  }
  // One big triangle over the whole picture.

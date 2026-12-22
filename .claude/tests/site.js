@@ -34,7 +34,7 @@ if((k>9)!==(await css('.film','display')==='block'))no(t,'film',k);
 if(k>9){const lit=await p.waitForFunction(k=>{const c=document.querySelector('.film'),o=document.createElement('canvas');o.width=o.height=16;return new Promise(r=>requestAnimationFrame(()=>{window.dispatchEvent(new Event('scroll'));const x=o.getContext('2d');requestAnimationFrame(()=>{r(getComputedStyle(document.querySelector('.set')).visibility==='hidden'&&c.width>100)})}))},k,{timeout:8000}).catch(()=>0);if(!lit)no(t,'film did not land',k)}
 if(k===2&&await css('#stream','opacity')==='0')no(t,'airflow');
 if(k>0&&k<5&&await p.evaluate(k=>{const c=document.querySelectorAll('.card')[k].querySelector('.ruler');return !c.getContext('2d').getImageData(1,c.height-2,c.width-2,1).data.some(x=>x>200)},k))no(t,'ruler empty',k);
-if(k===5&&!/rgba/.test(await css('header','backgroundColor')))no(t,'solid header cuts the car in Chrome')}
+if(k===5&&!/rgba/.test(await p.evaluate(()=>getComputedStyle(document.querySelector('header'),':before').backgroundColor)))no(t,'solid header cuts the car in Chrome')}
 // every number still reads as the true number
 const read=await p.evaluate(()=>[...document.querySelectorAll('.value .read')].map(x=>x.textContent.trim()).join('|'));if(read!=='1|64 g|0.33 N|80 km/h|1.371 s')no(t,'numbers',read);
 if(+await css('.paper','opacity'))no(t,'paper left on');

@@ -2,7 +2,7 @@
 //  0 to 1  the car opens up, turns into a drawing, names its parts, closes again
 //  then every scene takes two steps: it arrives at 2, 4, 6 and holds until 3, 5, 7
 //  the last step is the car leaving as the page moves on
-import {PARTS} from './model.js?v=45'
+import {PARTS} from './model.js?v=46'
 const {max,min,abs,sign}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),mix=(a,b,t)=>a+(b-a)*t
 export const ease=(p,a,b)=>{const x=clamp((p-a)/(b-a));return x*x*(3-2*x)}
@@ -72,6 +72,18 @@ export function focus(t){
  if(!on(n))return 0
  const x=held*(scenes[n].eyes.length-1)%1
  return max(1-ease(x,.2,.5),ease(x,.55,.85))
+}
+// The studio light behind the car, scene by scene: low for the airflow, full for the lap.
+const moods=[.62,1,.5,.8,1,.7,.7,.7,.7,1]
+export function mood(t){
+ if(t<=1)return 1
+ const {n}=place(t),from=t<2?1:moods[n],to=t<2?moods[0]:moods[min(count-1,n+1)]
+ return mix(from,to,ease(t<2?t-1:clamp(t-3-n*2),0,1))
+}
+// A long strip light that slides over the car's body while each scene holds.
+export function lamp(t){
+ const {n,held}=place(t)
+ return t<2?[0,0]:[mix(1.15,-1.15,held),Math.sin(Math.PI*held)*(scenes[n].frame==='logo'?.45:1)]
 }
 function pose(n,held,f,near){
  const {eyes,glide,frame,to}=scenes[n],legs=eyes.length-1,i=min(legs-1,Math.floor(held*legs)),x=held*legs-i
