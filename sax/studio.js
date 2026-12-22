@@ -1,23 +1,23 @@
-import {V,F,T,PART,SHEET,PARTS,makeCar} from './model.js?v=40'
-import {makeGPU} from './gpu.js?v=40'
-import {shift,open,loose,paper,inked,shot,labels,ease} from './unfold.js?v=40'
+import {V,F,T,PART,SHEET,PARTS,makeCar} from './model.js?v=41'
+import {makeGPU} from './gpu.js?v=41'
+import {shift,open,loose,paper,inked,shot,labels,ease,rows,place,count,firstLogo} from './unfold.js?v=41'
+import {ruler,timeline,studio} from './charts.js?v=41'
 const {cos,sin,abs,min,max,exp,sqrt,hypot,PI,ceil,floor}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),mix=(a,b,t)=>a+(b-a)*t,sq=x=>x*x
 const stage=document.querySelector('.studio'),canvas=document.querySelector('#motor'),ctx=canvas.getContext('2d')
 const sheet=document.createElement('canvas'),sc=sheet.getContext('2d')
 let frame,zbuf,data,pts,tri,verts,running=false,dirty=true,scheduled=0,ready=false
 let owner,gpu=null,quality=1,lastFrame=0,slow=0,depth=null,depthW=0,depthH=0,depthOf=0,iNear=0,iFar=1
-let mx=0,my=0,scale=0,W,H,camX,camY,camZ,dist,cy,sy,ce,se
+let mx=0,my=0,scale=0,soften=1,W,H,camX,camY,camZ,dist,cy,sy,ce,se
 const reduced=matchMedia('(prefers-reduced-motion:reduce)')
 const START=[-.715,.268,1,0,.72,0,0]
 let pos=START.slice(),move=null,drag=null
-// t is how far the page has scrolled the car: 0 the front page, 1 opened and
-// closed again, 2 the numbers, then one for each partner. See unfold.js.
+// t is how far the page has scrolled the car. See unfold.js.
 const ride=document.querySelector('.ride'),pin=ride.querySelector('.pin'),header=document.querySelector('header')
 const scenes=[...ride.querySelectorAll('.scene')],cards=scenes.map(s=>s.querySelector('.card'))
-const front=[pin.querySelector('.intro'),pin.querySelector('.hints')],heading=document.querySelector('#sponsors h2')
+const front=[pin.querySelector('.intro'),pin.querySelector('.hints')],keys=pin.querySelector('.keys'),headings=[...ride.querySelectorAll('section>h2')]
 const sheetOfPaper=stage.querySelector('.paper'),shade=stage.querySelector('.shade'),streaks=stage.querySelector('.streaks'),story=labels(stage)
-let t=0,eye=pos,roll=[1,0],lastFold=0
+let t=0,rested=0,eye=pos,roll=[1,0],lastFold=0
 function point(x,y,z,p=0){
  x+=shift[p*3]-camX;y+=shift[p*3+1]-camY;z+=shift[p*3+2]-camZ
  let X=cy*x-sy*z,k=sy*x+cy*z,Y=ce*y-se*k,D=dist-se*y-ce*k
@@ -149,7 +149,7 @@ function raster(){
 function depthAt(x,y){
  if(x<0||y<0||x>=W||y>=H)return 0
  if(!gpu)return zbuf[(x|0)+(y|0)*W]
- const k=min(1,sqrt(200000/(W*H))),w=ceil(W*k),h=ceil(H*k)
+ const k=min(1,sqrt(60000/(W*H))),w=ceil(W*k),h=ceil(H*k)
  if(!depthOf){
   depthOf=1
   if(!depth||depthW!==w||depthH!==h){depth=new Float32Array(w*h);depthW=w;depthH=h}else depth.fill(0)
@@ -188,8 +188,9 @@ function paint(moving){
  if(!ready)return
  let rect=stage.getBoundingClientRect(),pixels
  if(gpu){
-  pixels=min(3,max(2,devicePixelRatio))*(moving?quality:1)
-  pixels=min(pixels,sqrt((moving?5000000*quality:7000000)/(rect.width*rect.height)),gpu.limit/max(rect.width,rect.height))
+  // Lighter while it moves. Full sharpness comes back once the page has rested.
+  pixels=min(max(1.5,min(2.5,devicePixelRatio)),sqrt((moving?2200000*quality:4000000)/(rect.width*rect.height)))
+  pixels=min(pixels,gpu.limit/max(rect.width,rect.height))
  }else{
   pixels=moving?max(1.1,min(1.8,1060/rect.width))*quality:min(2.4,max(2,devicePixelRatio*1.15))
   pixels=min(pixels,sqrt((moving?1540000*quality:6250000)/(rect.width*rect.height)))
@@ -197,7 +198,10 @@ function paint(moving){
  let w=Math.round(rect.width*pixels),h=Math.round(rect.height*pixels)
  if(w<2||h<2)return
  if(w!==W||h!==H){
-  canvas.width=W=w;canvas.height=H=h
+  W=w;H=h
+  // With the graphics chip this canvas only holds soft shadows, so it can be small.
+  soften=gpu?min(1,sqrt(260000/(w*h))):1
+  canvas.width=Math.round(w*soften);canvas.height=Math.round(h*soften)
   if(!gpu)sheet.width=0
  }
  if(!gpu&&(sheet.width!==w||sheet.height!==h)){
@@ -210,10 +214,12 @@ function paint(moving){
   const pad=(iNear-iFar)*.01
   if(!gpu.draw({W,H,cy,sy,ce,se,dist,scale,mx,my,cam:[camX,camY,camZ],near:iNear+pad,far:iFar-pad,roll,shift,ink:inked(t),pen:max(1,W/stage.clientWidth*(tall?.44:.58)),page:PAGE})){dropGPU();return paint(moving)}
  }else raster()
- ctx.clearRect(0,0,W,H)
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.scale(soften,soften)
  // The ground shadow belongs to a whole car. It leaves as the parts do.
  const whole=1-loose(t),soft=whole*(1-.45*paper(t))
- if(whole>0){
+ const grounded=whole>0&&eye[2]<2.2
+ if(gpu)canvas.style.opacity=grounded?'':0
+ if(grounded){
   shadow(-.33,0,4.22,1.99,.86*soft);shadow(-.13,0,3.78,1.32,.95*soft)
   for(let x of [-2.17,1.73])for(let s of [-1,1]){
    let z=(x<0? 0.69:.81)*s
@@ -222,6 +228,7 @@ function paint(moving){
   shadow(-3.18,0,.9,1.27,.76*soft);shadow(2.7,0,.82,1.28,.8*soft)
  }
  if(!gpu)ctx.drawImage(sheet,0,0)
+ flowPath=null
  if(windy)drawFlow(performance.now())
 }
 // Trade sharpness for speed only while the car is moving, and only if this device needs it.
@@ -230,7 +237,7 @@ function pace(now,moving){
  lastFrame=moving?now:0
  if(!moving||arrival||gap>250||gap===now)return
  slow=slow*.82+(gap>24?1:0)*.18
- if(slow>.72&&quality>.4){quality=max(.4,quality*.8);slow=0}
+ if(slow>.72&&quality>.5){quality=max(.5,quality*.84);slow=0}
 }
 // Use projected mesh samples for the brief particle pass on entry.
 const sparks=document.getElementById('traces'),spark=sparks.getContext('2d')
@@ -239,7 +246,7 @@ function trace(now){
  if(!arrival)return
  const t=clamp((now-arrival)/1620)
  if(t===1||drag||reduced.matches||!move){
-  sparks.width=sparks.height=1;arrival=0;return
+  sparks.width=sparks.height=1;sparks.style.display='none';arrival=0;return
  }
  if(sparks.width!==W||sparks.height!==H){sparks.width=W;sparks.height=H}
  spark.clearRect(0,0,W,H)
@@ -257,7 +264,10 @@ const tells=()=>!reduced.matches&&ride.offsetHeight>stage.clientHeight*1.5
 function target(){
  if(!tells())return 0
  const h=stage.clientHeight,rects=scenes.map(s=>s.getBoundingClientRect())
- const at=[ride.getBoundingClientRect().top+h*.02,rects[0].top-h*.7,...rects.map(r=>r.top+(r.height-h)/2)]
+ const whole=ride.getBoundingClientRect(),at=[whole.top+h*.02,rects[0].top-h*.7]
+ // A scene arrives when it fills the screen and holds until its end comes up.
+ for(const r of rects)at.push(r.top,r.bottom-h)
+ at.push(whole.bottom)
  if(at[0]>=0)return 0
  for(let i=1;i<at.length;i++)if(at[i]>0)return i-1+at[i-1]/(at[i-1]-at[i])
  return at.length-1
@@ -266,26 +276,76 @@ function target(){
 function follow(now){
  const want=target()
  if(want===t)return false
- const dt=lastFold?min(64,now-lastFold):16,next=abs(want-t)>1.4?want:mix(t,want,1-exp(-dt/110))
+ const dt=lastFold?min(64,now-lastFold):16,next=abs(want-t)>2.6?want:mix(t,want,1-exp(-dt/75))
  lastFold=now
- if(!t){move=null;drag=null;arrival=0}
+ if(!t){move=null;drag=null;arrival=0;sparks.style.display='none'}
  t=abs(next-want)<.0005?want:next
  if(t===want)lastFold=0
  dress()
  return true
 }
-const fade=(el,v)=>{el.style.opacity=v;el.style.visibility=v>0?'':'hidden'}
-// Text and light for this point on the page.
+// Write a style only when it has really changed.
+const wrote=new Map()
+function fade(el,v){
+ v=v<.004?0:v>.996?1:+v.toFixed(3)
+ if(wrote.get(el)===v)return
+ wrote.set(el,v);el.style.opacity=v;el.style.visibility=v>0?'':'hidden'
+}
+// Big numbers are split so their digits can come up one after another. The whole
+// number stays in the page for screen readers.
+const digits=cards.map(card=>{
+ const value=card.querySelector('.value')
+ if(!value)return []
+ const read=document.createElement('span'),show=document.createElement('b')
+ read.className='read';read.textContent=value.textContent
+ show.setAttribute('aria-hidden','true')
+ const unit=value.querySelector('span'),out=[]
+ for(const char of value.firstChild.textContent.trim()){
+  const slot=document.createElement('i'),face=document.createElement('em')
+  face.textContent=char;slot.appendChild(face);show.appendChild(slot);out.push(face)
+ }
+ if(unit)show.appendChild(unit)
+ value.textContent='';value.appendChild(read);value.appendChild(show)
+ return out
+})
+const rulers=cards.map(card=>card.querySelector('.ruler')),spots=cards.map(card=>[...card.querySelectorAll('.spots li')])
+const drawn=new Map()
+// Text, light and small charts for this point on the page.
 function dress(){
- const on=tells()
+ const on=tells(),upright=stage.clientHeight>stage.clientWidth
  front.forEach(el=>fade(el,on?1-clamp(t/.07):1))
- cards.forEach((el,i)=>fade(el,on?1-ease(abs(t-i-2),.1,.22):1))
- fade(heading,on?ease(t,2.78,2.9):1)
- sheetOfPaper.style.opacity=paper(t)
- shade.style.opacity=stage.clientHeight>stage.clientWidth?ease(t,1.4,1.85):ease(t,2.4,2.9)
- streaks.style.opacity=t>1?.66*(1-ease(t,2.2,2.6)):''
- const air=on?1-ease(abs(t-2),.12,.24):0
- stream.style.opacity=air
+ cards.forEach((el,i)=>{
+  const came=t-2-i*2,left=came-1,seen=on?ease(came,-.42,-.12)*(1-ease(left,.1,.38)):1
+  fade(el,seen)
+  if(!seen)return
+  digits[i].forEach((d,k)=>{
+   const f=on?1-ease(came,-.5+k*.07,-.18+k*.07):0
+   d.style.transform=f?'translate3d(0,'+(f*105).toFixed(1)+'%,0)':''
+  })
+  if(rulers[i]){
+   const p=on?ease(came,-.1,.72):1,mark=p+'/'+rulers[i].clientWidth
+   if(drawn.get(rulers[i])!==mark){drawn.set(rulers[i],mark);ruler(rulers[i],+rulers[i].dataset.lines,p)}
+  }
+  if(spots[i].length){
+   const now=on?Math.round(clamp(came)*(spots[i].length-1)):-1
+   if(drawn.get(el)!==now){drawn.set(el,now);spots[i].forEach((li,k)=>li.classList.toggle('on',k===now))}
+  }
+ })
+ const logos=2+firstLogo*2,last=2+(count-1)*2
+ fade(headings[0],on?ease(t,1.5,1.85)*(1-ease(t,logos-.8,logos-.6)):1)
+ fade(headings[1],on?ease(t,logos-.45,logos-.2):1)
+ fade(sheetOfPaper,paper(t))
+ fade(shade,on?(upright?ease(t,1.35,1.8):ease(t,logos-.7,logos-.2)*(1-ease(t,last-.8,last-.3))):0)
+ // The streaks run hard when the car is at speed, and rest behind the logos.
+ const fast=ease(t,7.2,7.9)*(1-ease(t,logos-.9,logos-.4)),end=ease(t,last-.7,last)
+ fade(streaks,!on||t<1?1-paper(t):max(.45*(1-ease(t,logos-.9,logos-.4)),fast,end))
+ const push=on?fast*clamp((t-7)/4)+clamp((t-last)/2):0
+ streaks.style.transform=push?'skewY(-7deg) translate3d('+(-push*7).toFixed(2)+'%,0,0) scaleX('+(1+push*.6).toFixed(3)+')':''
+ const chart=on?ease(t,.03,.09)*(1-ease(t,.985,1.02)):0
+ fade(keys,chart)
+ if(chart)timeline(keys,rows,t,paper(t)>.5)
+ const air=on?1-ease(abs(t-6.5),.62,.9):0
+ fade(stream,air)
  if(!!air!==windy)blow(!!air)
 }
 function schedule(){if(!scheduled&&ready&&visible())scheduled=requestAnimationFrame(step)}
@@ -300,13 +360,16 @@ function step(now){
  }
  const moving=!!(move||drag||told)
  pace(now,moving)
- if(dirty||moving||running){
-  paint(moving);trace(now);dirty=false
+ if(moving)rested=now+350
+ const resting=!moving&&rested&&now>=rested
+ if(dirty||moving||resting){
+  if(resting)rested=0
+  paint(!!rested);trace(now);dirty=false
   story.draw(t,(part,at)=>{const [x,y]=point(at[0],at[1],at[2],part),k=stage.clientWidth/W;return [(mx+scale*x)*k,(my-scale*y)*k]})
   stage.classList.add('loaded')
  }
  running=moving
- if(move||told)schedule()
+ if(move||told||rested)schedule()
 }
 // Drag to turn, on the front page only. Up and down still scrolls the page.
 function press(id,x,y){if(!t&&!drag){move=null;drag={id,x,y,a:pos[0],e:pos[1],moved:false}}}
@@ -357,27 +420,31 @@ for(let k=-5;k<=5;k++){
  }
  paths.push(line)
 }
+let flowPath=null
 function drawFlow(now){
  if(!windy||!W||!visible())return
- const f=min(1.7,devicePixelRatio)
+ const f=min(1.5,devicePixelRatio),k=stage.clientWidth/W
  if(stream.width!==Math.round(stage.clientWidth*f)||stream.height!==Math.round(stage.clientHeight*f)){
   stream.width=Math.round(stage.clientWidth*f);stream.height=Math.round(stage.clientHeight*f)
  }
- flow.clearRect(0,0,stream.width,stream.height)
- flow.save();flow.scale(stream.width/W,stream.height/H)
- for(let i=0;i<paths.length;i++){
- let path=paths[i],pen=false
- flow.beginPath()
- for(let j=0;j<path.length;j++){
- const [x,y,d]=point(...path[j]),u=mx+scale*x,v=my-scale*y
- if(depthAt(u,v)>d+.00012){pen=false;continue}
- if(!pen)flow.moveTo(u,v);else flow.lineTo(u,v);pen=true
- }
- let unit=W/stage.clientWidth
- flow.lineWidth=unit*.88;flow.strokeStyle='rgba(212,212,212,.4)';flow.setLineDash([]);flow.stroke()
- flow.lineWidth=unit*1.55;flow.strokeStyle='rgba(255,255,255,.89)';flow.setLineDash([unit*40,unit*(175+i*4)]);flow.lineDashOffset=unit*(-now*.26+i*53);flow.stroke()
- }
- flow.restore()
+ // Work out what the car hides once for each pose. After that only the dashes move.
+ if(!flowPath)flowPath=paths.map(path=>{
+  const line=[]
+  let pen=false
+  for(const at of path){
+   const [x,y,d]=point(...at),u=mx+scale*x,v=my-scale*y
+   if(depthAt(u,v)>d+.00012){pen=false;continue}
+   line.push(pen,u*k,v*k);pen=true
+  }
+  return line
+ })
+ flow.setTransform(f,0,0,f,0,0);flow.clearRect(0,0,stage.clientWidth,stage.clientHeight)
+ flowPath.forEach((line,i)=>{
+  flow.beginPath()
+  for(let j=0;j<line.length;j+=3)line[j]?flow.lineTo(line[j+1],line[j+2]):flow.moveTo(line[j+1],line[j+2])
+  flow.lineWidth=.88;flow.strokeStyle='rgba(212,212,212,.4)';flow.setLineDash([]);flow.stroke()
+  flow.lineWidth=1.55;flow.strokeStyle='rgba(255,255,255,.89)';flow.setLineDash([40,175+i*4]);flow.lineDashOffset=-now*.26+i*53;flow.stroke()
+ })
 }
 function flowLoop(now){if(!windy||!visible()){flowRAF=0;return}if(!running)drawFlow(now);flowRAF=requestAnimationFrame(flowLoop)}
 function blow(on){
@@ -396,14 +463,22 @@ function refresh(){
   cancelAnimationFrame(flowRAF);flowRAF=0
   return
  }
- if(dirty||move||running||target()!==t)schedule()
+ if(dirty||move||running||rested||target()!==t)schedule()
  if(windy&&!flowRAF)flowRAF=requestAnimationFrame(flowLoop)
 }
-let lastW=0,lastH=0
+let lastW=0,lastH=0,skyW=0,skyH=0
+function light(){
+ const w=stage.clientWidth,h=stage.clientHeight
+ if(w===skyW&&abs(h-skyH)<h*.12)return
+ skyW=w;skyH=h
+ // Show the canvases first: a hidden one has no size.
+ stage.classList.add('lit');studio(stage.querySelector('.sky'),streaks,w<761)
+}
+light()
 function resize(){
  const width=stage.clientWidth,height=stage.clientHeight
  if(width!==lastW||height!==lastH){
-  lastW=width;lastH=height;dirty=true;story.size(width,height,header.offsetHeight)
+  lastW=width;lastH=height;dirty=true;light();story.size(width,height,header.offsetHeight);drawn.clear();if(ready)dress()
  }
  refresh()
 }
@@ -412,7 +487,7 @@ if(window.IntersectionObserver)new IntersectionObserver(refresh).observe(stage)
 window.addEventListener('scroll',refresh,{passive:true})
 window.addEventListener('resize',resize)
 document.addEventListener('visibilitychange',refresh)
-function preference(){if(reduced.matches){t=0;dress()}resize()}
+function preference(){if(reduced.matches)t=0;dress();resize()}
 makeCar().then(()=>{
  verts=new Float32Array(V.length*9)
  V.forEach((v,i)=>verts.set(v,i*9))

@@ -46,8 +46,15 @@ document.addEventListener('click',e=>{if(!header.contains(e.target))menu(false)}
 document.addEventListener('focusin',e=>{if(!header.contains(e.target))menu(false)})
 const links=Array.from(document.querySelectorAll('nav a'))
 let tracking=false
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const grow=Array.from(document.querySelectorAll('figure img,ol li'))
 function track(){
  tracking=false
+ // Lines that draw themselves and pictures that open up as they come into view.
+ if(!reduced.matches)grow.forEach(el=>{
+  const box=el.getBoundingClientRect()
+  el.style.setProperty('--p',Math.max(0,Math.min(1,(innerHeight*.98-box.top)/(innerHeight*.55))).toFixed(3))
+ })
  const active=links.filter(a=>$(a.hash).getBoundingClientRect().top<innerHeight*.4).pop()
  header.classList.toggle('solid',scrollY>30)
  links.forEach(a=>a.classList.toggle('active',a===active))
@@ -57,25 +64,16 @@ window.addEventListener('scroll',()=>{
  if(!tracking){tracking=true;requestAnimationFrame(track)}
 },{passive:true})
 
-const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 let started=false
 function loadModule(file){
  const script=document.createElement('script')
  script.type='module'
- script.src='sax/'+file+'.js?v=40'
+ script.src='sax/'+file+'.js?v=41'
  document.head.appendChild(script)
 }
 function start(){
  if(started||reduced.matches)return
  started=true
- const streaks=$('.streaks')
- let seed=71825
- function random(){seed=seed*16807%2147483647;return seed/2147483647}
- for(let i=0;i<(innerWidth<760?18:36);i++){
-  const line=document.createElement('i'),d=random()**2*(random()>.45?1:-1),wide=i%7===0
-  line.style.cssText='top:'+(50+d*42)+'%;width:'+(29+random()*72)+'%;height:'+(wide?8:1)+'px;opacity:'+((.25+random()*.62)*(1-Math.abs(d)*.77))+';filter:blur('+(wide?10:random()*1.3)+'px);animation-delay:'+random()*.44+'s'
-  streaks.appendChild(line)
- }
  loadModule('studio')
 }
 window.addEventListener('load',()=>{

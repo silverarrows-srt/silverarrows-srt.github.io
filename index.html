@@ -17,9 +17,9 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="sax/style.css?v=40">
+  <link rel="stylesheet" href="sax/style.css?v=41">
   <script>document.documentElement.className="js"</script>
-  <script defer src="sax/app.js?v=40"></script>
+  <script defer src="sax/app.js?v=41"></script>
 </head>
 <body id="top">
 <a href="#main" class="skip">Skip to content</a>
@@ -34,7 +34,7 @@
 <section class="pin" aria-labelledby="title">
  <div class="studio">
   <div class="haze"></div><div class="ground"></div>
-  <div class="streaks" aria-hidden="true"></div>
+  <canvas class="sky" aria-hidden="true"></canvas><canvas class="streaks" aria-hidden="true"></canvas>
   <div class="paper" aria-hidden="true"></div>
   <canvas id="motor" tabindex="0" role="img" aria-label="3D model of the SA-X. Drag or use the arrow keys to turn it."></canvas>
   <canvas aria-hidden="true" id="traces" width="1" height="1"></canvas><canvas aria-hidden="true" id="stream"></canvas>
@@ -45,47 +45,78 @@
   <h1 id="title">Greatness<br>Engineered.</h1>
   <p>A miniature race car by five students in Kuala Lumpur.</p>
  </div>
+ <canvas class="keys" aria-hidden="true"></canvas>
  <div class="hints" aria-hidden="true"><span>Drag to turn</span><span>Scroll to open</span></div>
 </section>
 <div class="unfold"></div>
-<section id="car" class="scene"><div class="card">
- <div class="title"><h2>SA-X</h2><p>A glossy black car that runs on a gas cartridge.<span class="live"> Airflow is illustrative.</span></p></div>
- <dl class="stats">
-  <div><dt>Race number</dt><dd>1</dd></div>
-  <div><dt>Top speed</dt><dd>80 <span>km/h</span></dd></div>
-  <div><dt>Best lap time</dt><dd>1.371 <span>s</span></dd></div>
-  <div><dt>Weight</dt><dd>64 <span>g</span></dd></div>
-  <div><dt>Drag force, all variables</dt><dd>0.33 <span>N</span></dd></div>
- </dl>
-</div></section>
+<section id="car">
+ <h2>SA-X</h2>
+ <article class="scene"><div class="card">
+  <h3>Race number</h3>
+  <p class="value">1</p>
+  <p class="note">A glossy black car that runs on a gas cartridge.</p>
+ </div></article>
+ <article class="scene"><div class="card">
+  <h3>Weight</h3>
+  <p class="value">64 <span>g</span></p>
+  <p class="note"><span class="live">One line for every gram.</span></p>
+  <canvas class="ruler" data-lines="64" aria-hidden="true"></canvas>
+ </div></article>
+ <article class="scene"><div class="card">
+  <h3>Drag force</h3>
+  <p class="value">0.33 <span>N</span></p>
+  <p class="note">With every variable included. <span class="live">One line for every 0.01 N. The airflow is an illustration.</span></p>
+  <canvas class="ruler" data-lines="33" aria-hidden="true"></canvas>
+ </div></article>
+ <article class="scene"><div class="card">
+  <h3>Top speed</h3>
+  <p class="value">80 <span>km/h</span></p>
+  <p class="note"><span class="live">One line for every km/h.</span></p>
+  <canvas class="ruler" data-lines="80" aria-hidden="true"></canvas>
+ </div></article>
+ <article class="scene"><div class="card">
+  <h3>Best lap time</h3>
+  <p class="value">1.371 <span>s</span></p>
+  <p class="note"><span class="live">One line for every hundredth of a second.</span></p>
+  <canvas class="ruler" data-lines="137" aria-hidden="true"></canvas>
+ </div></article>
+</section>
 <section id="sponsors">
  <h2>Partners</h2>
  <article class="scene" data-partner="signatric"><div class="card">
   <img src="images/sponsors/signatric.png" alt="Signatric">
   <h3>Main sponsor</h3><p>Funding and part manufacturing.</p>
+  <ul class="spots" aria-label="Where the Signatric logo is on the car"><li>Sidepods</li><li>Front wing</li><li>Nose</li></ul>
  </div></article>
  <article class="scene" data-partner="bringcad"><div class="card">
   <img src="images/sponsors/bringcad.png" alt="bringCAD">
   <h3>Sponsor</h3><p>Funding and CAD support.</p>
+  <ul class="spots" aria-label="Where the bringCAD logo is on the car"><li>Front wing</li><li>Rear wing</li><li>Nose</li></ul>
  </div></article>
  <article class="scene" data-partner="colossum"><div class="card">
   <img src="images/sponsors/colossum.png" alt="TR Colossum Motorsport">
   <h3>Sponsor</h3><p>Funding and parts.</p>
+  <ul class="spots" aria-label="Where the TR Colossum Motorsport logo is on the car"><li>Front wing</li><li>Nose</li></ul>
  </div></article>
  <article class="scene" data-partner="tempest"><div class="card">
   <img src="images/sponsors/tempest.png" alt="Tempest Racing">
   <h3>Media partner</h3>
+  <ul class="spots" aria-label="Where the Tempest Racing logo is on the car"><li>Front wing</li><li>Rear wing</li><li>Nose</li></ul>
+ </div></article>
+ <article class="scene last"><div class="card">
+  <h3>All four are on the car.</h3>
+  <a class="button" href="#contact">Sponsor us</a>
  </div></article>
 </section>
 </div>
 <section id="about" class="page light">
  <div class="team">
   <div><h2>Five students</h2><p>The International School @ ParkCity, Kuala Lumpur. We race in STEM Racing Malaysia.</p></div>
-  <figure class="photo"><picture><source srcset="images/sa-x-mat.webp?v=40" type="image/webp"><img src="images/sa-x-mat.jpg?v=40" width="1138" height="640" loading="lazy" alt="Top view of the black SA-X on the team mat with the Silver Arrows logo"></picture><figcaption>The SA-X on the team mat</figcaption></figure>
+  <figure class="photo"><picture><source srcset="images/sa-x-mat.webp?v=41" type="image/webp"><img src="images/sa-x-mat.jpg?v=41" width="1138" height="640" loading="lazy" alt="Top view of the black SA-X on the team mat with the Silver Arrows logo"></picture><figcaption>The SA-X on the team mat</figcaption></figure>
  </div>
  <div class="gallery">
-  <figure><picture><source srcset="images/sa-x-wing.webp?v=40" type="image/webp"><img src="images/sa-x-wing.jpg?v=40" width="2576" height="1449" loading="lazy" alt="SA-X front wing with partner logos"></picture><figcaption>Front wing</figcaption></figure>
-  <figure><picture><source srcset="images/sa-x-rear-view.webp?v=40" type="image/webp"><img src="images/sa-x-rear-view.jpg?v=40" width="720" height="405" loading="lazy" alt="Rear three-quarter view of the SA-X and silver nozzle"></picture><figcaption>Rear</figcaption></figure>
+  <figure><picture><source srcset="images/sa-x-wing.webp?v=41" type="image/webp"><img src="images/sa-x-wing.jpg?v=41" width="2576" height="1449" loading="lazy" alt="SA-X front wing with partner logos"></picture><figcaption>Front wing</figcaption></figure>
+  <figure><picture><source srcset="images/sa-x-rear-view.webp?v=41" type="image/webp"><img src="images/sa-x-rear-view.jpg?v=41" width="720" height="405" loading="lazy" alt="Rear three-quarter view of the SA-X and silver nozzle"></picture><figcaption>Rear</figcaption></figure>
  </div>
 </section>
 <section id="season" class="page light">

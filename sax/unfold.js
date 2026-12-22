@@ -1,7 +1,8 @@
-// The scroll story. One number drives everything. From 0 to 1 the car opens up,
-// turns into a drawing, names its parts and closes again. 2 is the numbers.
-// 3 to 6 are the partners, each at their own logo on the car.
-import {PARTS} from './model.js?v=40'
+// The scroll story. One number, t, drives everything.
+//  0 to 1  the car opens up, turns into a drawing, names its parts, closes again
+//  then every scene takes two steps: it arrives at 2, 4, 6 and holds until 3, 5, 7
+//  the last step is the car leaving as the page moves on
+import {PARTS} from './model.js?v=41'
 const {max,min,abs,sign}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),mix=(a,b,t)=>a+(b-a)*t
 export const ease=(p,a,b)=>{const x=clamp((p-a)/(b-a));return x*x*(3-2*x)}
@@ -14,40 +15,89 @@ const moves={
  wheelFL:[[-.15,0,1.15],.22],wheelFR:[[-.15,0,-1.15],.22],wheelRL:[[.15,0,1.15],.24],wheelRR:[[.15,0,-1.15],.24],
  cartridge:[[1.75,.12,0],.26]
 }
+// Last out is first home, so the cover always closes over the cartridge.
+const OUT=.2,HOME=.12,home=at=>.71+(.26-at)*.87
 export const shift=new Float32Array(PARTS.length*3)
 export function open(p){
  PARTS.forEach((name,i)=>{
   if(!moves[name])return
-  const [to,at]=moves[name]
-  // Last out is first home, so the cover always closes over the cartridge.
-  const f=ease(p,at,at+.2)*(1-ease(p,1.02-at-.2,1.02-at))
+  const [to,at]=moves[name],back=home(at)
+  const f=ease(p,at,at+OUT)*(1-ease(p,back,back+HOME))
   for(let k=0;k<3;k++)shift[i*3+k]=to[k]*f
  })
 }
-export const loose=p=>ease(p,.07,.2)*(1-ease(p,.84,.97))
-export const paper=p=>ease(p,.36,.47)*(1-ease(p,.8,.92))
+// When each part travels, for the little timeline under the car.
+export const rows=['cover','podL','bladeL','halo','helmet','nose','wheelFL','wheelRL','cartridge'].map(n=>{
+ const at=moves[n][1];return [[at,at+OUT],[home(at),home(at)+HOME]]
+})
+export const loose=p=>ease(p,.07,.2)*(1-ease(p,.88,.99))
+export const paper=p=>ease(p,.34,.44)*(1-ease(p,.83,.93))
 export const inked=paper
-export const named=(p,i)=>ease(p,.47+i*.012,.54+i*.012)*(1-ease(p,.70,.75))
+export const named=(p,i)=>ease(p,.45+i*.03,.51+i*.03)*(1-ease(p,.69,.73))
 const blend=(a,b,f)=>a.map((v,i)=>mix(v,b[i],f))
 // Camera: turn, height, zoom, the point it looks at, and 1 for a fixed lens.
-const side=[-.1,.09,1,0,.72,0,0]
-const logos=[[-.21,1.04,2.2,-.09,.93,.59,1],[-1.35,1.04,3.3,-3.035,.265,-.42,1],[-1.79,1.04,3.3,-3.035,.265,.42,1],[-1.46,1.18,3.4,-3.318,.212,.42,1]]
+const whole=(turn,height,zoom=1)=>[turn,height,zoom,0,.72,0,0]
+const pod=[-.21,1.04,2.2,-.09,.93,.59,1],nose=(x,y,turn)=>[turn,1.02,6.2,x,y,0,1]
+const wingL=(x,z)=>[-1.35,1.04,3.5,x,.265,z,1],wingR=(x,z)=>[-1.79,1.04,3.5,x,.265,z,1]
+// Every scene: the poses it moves through while it holds, and its framing.
+const scenes=[
+ {eyes:[[-1.2,.72,4,-2.35,.62,0,1],[-1.75,.86,4.5,-2.3,.65,0,1]],glide:1,frame:'near'},
+ {eyes:[whole(.1,1.5),whole(-.16,1.36)],glide:1,frame:'number'},
+ {eyes:[whole(.06,.05),whole(-.2,.13)],glide:1,frame:'number'},
+ {eyes:[whole(-1.16,.07),whole(-.66,.1)],glide:1,frame:'number'},
+ {eyes:[whole(-.03,.04),whole(-.03,.04)],glide:1,frame:'start',to:'finish'},
+ {eyes:[pod,wingL(-3.3,-.42),nose(-3.12,.4,-1.45)],frame:'logo'},
+ {eyes:[wingL(-3.02,-.42),[-1.4,1.1,3.3,2.82,1.88,.78,1],nose(-2.93,.48,-1.7)],frame:'logo'},
+ {eyes:[wingR(-3.02,.44),nose(-3.02,.45,-1.45)],frame:'logo'},
+ {eyes:[wingR(-3.3,.42),[-1.74,1.1,3.3,2.82,1.88,-.78,1],nose(-2.8,.53,-1.7)],frame:'logo'},
+ {eyes:[whole(-1.02,.34),whole(-.6,.2)],glide:1,frame:'last'}
+]
+export const count=scenes.length,firstLogo=5
 // Frame: how much of the page the car may fill, and where its middle goes.
+const frames=(tall,low)=>tall?{
+ near:[.9,.6,.5,.4],number:[.94,.36,.5,.42],start:[.94,.34,.86,.42],finish:[.94,.34,.14,.42],logo:[.9,.6,.5,.41],last:[.94,.4,.5,.42]
+}:low?{
+ near:[.7,.7,.7,.56],number:[.52,.5,.71,.45],start:[.42,.4,.9,.47],finish:[.42,.4,.6,.47],logo:[.7,.7,.7,.56],last:[.54,.62,.7,.56]
+}:{
+ near:[.7,.7,.62,.46],number:[.7,.5,.56,.43],start:[.52,.4,.8,.45],finish:[.52,.4,.3,.45],logo:[.7,.7,.68,.54],last:[.6,.62,.67,.53]
+}
+// The step, how far through it, and which logo spot is on show.
+export function place(t){
+ const n=min(count-1,max(0,Math.floor((t-2)/2))),held=clamp(t-2-n*2)
+ return {n,held,spot:Math.round(held*(scenes[n].eyes.length-1))}
+}
+function pose(n,held,f,near){
+ const {eyes,glide,frame,to}=scenes[n],legs=eyes.length-1,i=min(legs-1,Math.floor(held*legs)),x=held*legs-i
+ // Glide the whole way, or rest at each spot and never quite stop.
+ const k=glide?x:.07*x+.93*ease(x,.24,.86)
+ return {eye:travel(eyes[i],eyes[i+1],k,near),frame:to?blend(f[frame],f[to],held):f[frame]}
+}
+// Move between two poses. Step back on the way when they are far apart.
+function travel(a,b,k,near){
+ const eye=blend(a,b,k),za=a[2]*(a[6]?near:1),zb=b[2]*(b[6]?near:1)
+ eye[2]=za*Math.pow(zb/za,k)
+ const far=a[6]&&b[6]?clamp(Math.hypot(a[3]-b[3],a[5]-b[5])*.2-.04,0,.6):0
+ eye[2]*=1-far*4*k*(1-k)
+ return eye
+}
 export function shot(t,from,hero,top,tall){
- const open=[tall?.9:.7,(1-top)*(tall?.61:.8),.5,(1+top)/2-(tall?.02:0)]
+ const open=[tall?.9:.7,(1-top)*(tall?.61:.76),.5,(1+top)/2-(tall?.02:.015)],shut=whole(-.42,.2)
  if(t<=1){
   // A slow turn that never stops half way.
-  const a=ease(t,0,.52),b=ease(t,.46,1),mid=[tall?.74:.46,tall?.74:.44,1,0,.8,0,0]
-  return {eye:blend(blend(from,mid,a),[-.42,.2,1,0,.72,0,0],b),roll:(tall?-.92:-.12)*a*(1-b),frame:blend(hero,open,ease(t,0,.3))}
+  const a=ease(t,0,.55),b=ease(t,.5,1),mid=[tall?.74:.46,tall?.74:.44,1,0,.8,0,0]
+  return {eye:blend(blend(from,mid,a),shut,b),roll:(tall?-.92:-.12)*a*(1-b),frame:blend(hero,open,ease(t,0,.3))}
  }
- const numbers=tall?[.94,.3,.5,.44]:[.74,.4,.5,.5],logo=tall?[.9,.6,.5,.41]:[.7,.7,.68,.54]
- const near=tall?1.3:1
- const eyes=[[-.42,.2,1,0,.72,0,0],side,...logos.map(l=>l.map((v,i)=>i===2?v*near:v))],frames=[open,numbers,logo,logo,logo,logo]
- const i=min(eyes.length-2,Math.floor(t)-1),f=ease(t-1-i,i?.2:0,.8),a=eyes[i],b=eyes[i+1],eye=blend(a,b,f)
- // Step back on the way when the next logo is far from the last.
- const far=clamp(Math.hypot(a[3]-b[3],a[5]-b[5])*.4-.1,0,.5)
- if(i>1)eye[2]*=1-far*4*f*(1-f)
- return {eye,roll:0,frame:blend(frames[i],frames[i+1],f)}
+ const f=frames(tall,top>.12),near=tall?1.25:1
+ if(t<2){const to=pose(0,0,f,near),k=ease(t,1,2);return {eye:travel(shut,to.eye.map((v,i)=>i===2?v/near:v),k,near),roll:0,frame:blend(open,to.frame,k)}}
+ const {n,held}=place(t),now=pose(n,held,f,near),gone=clamp(t-3-n*2)
+ if(!gone)return {...now,roll:0}
+ if(n===count-1){
+  // The last word: the car drives off, nose first.
+  now.frame=now.frame.slice();now.frame[2]-=1.5*gone*gone
+  return {...now,roll:0}
+ }
+ const to=pose(n+1,0,f,near),k=ease(gone,.04,.96)
+ return {eye:travel(now.eye.map((v,i)=>i===2&&now.eye[6]?v/near:v),to.eye.map((v,i)=>i===2&&to.eye[6]?v/near:v),k,near),roll:0,frame:blend(now.frame,to.frame,k)}
 }
 
 // Name, part, point on the part, then [right side?, height, how the line meets it]
@@ -91,7 +141,7 @@ export function labels(stage){
   },
   // place(part,x,y,z) gives a point on the page, in CSS pixels.
   draw(p,place){
-   const live=p>.46&&p<.76
+   const live=p>.44&&p<.74
    if(!live&&!shown)return
    shown=live
    items.forEach((n,i)=>{

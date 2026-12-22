@@ -15,20 +15,26 @@ if(!rm){
 // drag turns the car; a drag further down the page does not
 const pic=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=document.querySelector('#body')||document.querySelector('#motor'),k=document.createElement('canvas');k.width=k.height=48;const x=k.getContext('2d');requestAnimationFrame(()=>{x.drawImage(document.querySelector('#motor'),0,0,48,48);r(x.getImageData(0,0,48,48).data.join())})}))));
 const a0=await pic();await p.mouse.move(w*.6,h*.6);await p.mouse.down();await p.mouse.move(w*.3,h*.6,{steps:4});await p.mouse.up();await p.waitForTimeout(200);if(await pic()===a0)no(t,'drag');
-// go to a point in the scroll story: 0 front, 1 closed again, 2 numbers, 3 to 6 partners
-const go=q=>p.evaluate(t=>{const h=document.querySelector('.studio').clientHeight,y=scrollY,R=[...document.querySelectorAll('.scene')].map(s=>s.getBoundingClientRect()),at=[h*.02,R[0].top+y-h*.7,...R.map(r=>r.top+y+(r.height-h)/2)],i=Math.min(at.length-2,Math.floor(t));scrollTo(0,t?at[i]+(at[i+1]-at[i])*(t-i):0)},q);
+// go to a point in the scroll story: 0 front, 1 closed again, then two steps for each scene
+const go=q=>p.evaluate(t=>{const h=document.querySelector('.studio').clientHeight,y=scrollY,R=[...document.querySelectorAll('.scene')].map(s=>s.getBoundingClientRect()),D=document.querySelector('.ride').getBoundingClientRect(),at=[D.top+y+h*.02,R[0].top+y-h*.7];R.forEach(r=>at.push(r.top+y,r.bottom+y-h));at.push(D.bottom+y);const i=Math.min(at.length-2,Math.floor(t));scrollTo(0,t?at[i]+(at[i+1]-at[i])*(t-i):0)},q);
 const css=(q,k)=>p.evaluate(([q,k])=>getComputedStyle(document.querySelector(q))[k],[q,k]);
-const crowd=(q,name)=>p.evaluate(q=>{const top=document.querySelector('header').getBoundingClientRect().bottom,r=[...document.querySelectorAll(q)].filter(l=>l.getClientRects().length&&getComputedStyle(l).visibility==='visible').map(l=>{const g=document.createRange();g.selectNodeContents(l);return [l.textContent||l.alt,l.tagName==='IMG'?l.getBoundingClientRect():g.getBoundingClientRect()]}),out=[];if(!r.length)out.push('nothing shown');
+const crowd=(q,name)=>p.evaluate(q=>{const top=document.querySelector('header').getBoundingClientRect().bottom,r=[...document.querySelectorAll(q)].filter(l=>l.getClientRects().length&&getComputedStyle(l).visibility==='visible').map(l=>{const g=document.createRange();g.selectNodeContents(l);return [l.textContent||l.alt,l.tagName==='IMG'||l.className==='value'?l.getBoundingClientRect():g.getBoundingClientRect()]}),out=[];if(!r.length)out.push('nothing shown');
 r.forEach(([n,a],i)=>{if(a.top<top-1||a.bottom>innerHeight||a.left<0||a.right>innerWidth)out.push(n+' off page');r.slice(i+1).forEach(([m,b])=>{if(a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)out.push(n+' on '+m)})});return out},q).then(l=>l.forEach(x=>no(t,name,x)));
-await go(.64);await p.waitForFunction(()=>document.querySelector('.paper').style.opacity==='1'&&[...document.querySelectorAll('.names li:not([hidden])')].every(l=>+l.style.opacity===1)).catch(()=>no(t,'drawing'));
+await go(.67);await p.waitForFunction(()=>document.querySelector('.paper').style.opacity==='1'&&[...document.querySelectorAll('.names li:not([hidden])')].every(l=>+l.style.opacity===1)).catch(()=>no(t,'drawing'));
 if(await css('.intro','visibility')!=='hidden')no(t,'intro still shown');
 await crowd('.names li:not([hidden])','names');
 const n=await p.evaluate(()=>[...document.querySelectorAll('.leads path')].filter(x=>/NaN|Infinity/.test(x.getAttribute('d'))).length);if(n)no(t,'bad lines');
-for(let k=0;k<5;k++){await go(k+2);await p.waitForFunction(k=>[...document.querySelectorAll('.card')].every((c,i)=>+getComputedStyle(c).opacity===(i===k?1:0)),k).catch(()=>no(t,'scene',k));
-if(k===0&&await css('#stream','opacity')==='0')no(t,'airflow');
-if(k===1&&await css('#sponsors h2','opacity')!=='1')no(t,'partners heading');
-if(k===1&&!/rgba/.test(await css('header','backgroundColor')))no(t,'solid header cuts the car in Chrome');
-await crowd(k?'#sponsors h2,.scene:nth-of-type('+k+') .card>*':'#car h2,#car .title p,#car dt,#car dd','scene '+k)}
+const total=await p.evaluate(()=>document.querySelectorAll('.scene').length);if(total!==10)no(t,'scenes',total);
+for(let k=0;k<total;k++){for(const held of k>4&&k<9?[.02,.45,.98]:[.8]){await go(2+k*2+held);
+await p.waitForFunction(k=>[...document.querySelectorAll('.card')].every((c,i)=>+getComputedStyle(c).opacity===(i===k?1:0)),k).catch(()=>no(t,'scene',k,held));
+if(k>4&&k<9){const want=await p.waitForFunction(([k,h])=>{const l=[...document.querySelectorAll('.card')[k].querySelectorAll('.spots li')];return l.findIndex(x=>x.classList.contains('on'))===Math.round(h*(l.length-1))},[k,held],{timeout:8000}).catch(()=>0);if(!want)no(t,'logo label',k,held)}}
+const box='.scene:nth-of-type('+(k<5?k+1:k-4)+') .card';
+await crowd(k<5?'#car h2,#car '+box+'>*:not(canvas)':'#sponsors h2,#sponsors '+box+'>*','scene '+k);
+if(k===2&&await css('#stream','opacity')==='0')no(t,'airflow');
+if(k>0&&k<5&&await p.evaluate(k=>{const c=document.querySelectorAll('.card')[k].querySelector('.ruler');return !c.getContext('2d').getImageData(1,c.height-2,c.width-2,1).data.some(x=>x>200)},k))no(t,'ruler empty',k);
+if(k===5&&!/rgba/.test(await css('header','backgroundColor')))no(t,'solid header cuts the car in Chrome')}
+// every number still reads as the true number
+const read=await p.evaluate(()=>[...document.querySelectorAll('.value .read')].map(x=>x.textContent.trim()).join('|'));if(read!=='1|64 g|0.33 N|80 km/h|1.371 s')no(t,'numbers',read);
 if(+await css('.paper','opacity'))no(t,'paper left on');
 // menu links land on the words, not between them
 for(const [id,q] of [['car','#car .card'],['sponsors','[data-partner=signatric] .card']]){await p.evaluate(id=>{location.hash='';location.hash=id},id);await p.waitForFunction(q=>+getComputedStyle(document.querySelector(q)).opacity===1,q).catch(()=>no(t,'link',id))}

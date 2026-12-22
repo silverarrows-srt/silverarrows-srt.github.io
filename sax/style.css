@@ -42,29 +42,33 @@ nav a.active:after{transform:scaleX(1)}
 
 /* The front page and the car */
 .pin{position:relative;height:100vh;height:100svh;min-height:480px;overflow:hidden}
-.studio,.haze,.ground,.streaks,.paper,.shade,.studio canvas,.leads,.names{position:absolute;top:0;right:0;bottom:0;left:0}
+.studio,.haze,.ground,.sky,.streaks,.paper,.shade,.studio canvas,.leads,.names{position:absolute;top:0;right:0;bottom:0;left:0}
 .studio{overflow:hidden;isolation:isolate;background:linear-gradient(175deg,#030303 2%,#101010 36%,#393939 55%,#090909 78%,#040404)}
 .haze{background:radial-gradient(ellipse 58% 28% at 76% 54%,#eaeaea,#8c8c8c88 45%,transparent 91%),linear-gradient(109deg,#000 4%,transparent 67%)}
 .ground{top:54%;background:linear-gradient(transparent,#050505a6 69%,#050505),radial-gradient(ellipse 69% 100% at 63% 0%,#dfdfdf 0%,#787878 50%,#050505 96%);-webkit-mask-image:linear-gradient(transparent,#000 9%);mask-image:linear-gradient(transparent,#000 9%)}
-.streaks{top:16%;right:-7%;bottom:25%;left:4%;opacity:.66;transform:skewY(-7deg);-webkit-mask-image:linear-gradient(90deg,transparent,#0003 20%,#000 81%);mask-image:linear-gradient(90deg,transparent,#0003 20%,#000 81%)}
-.streaks i{position:absolute;right:0;height:1px;background:linear-gradient(90deg,transparent,#eeeeee50 53%,#fff 83%,#bdbdbd);transform-origin:right;animation:rush 1.9s cubic-bezier(.19,.7,.14,1) backwards}
-@keyframes rush{from{transform:scaleX(.01)}}
+.studio .streaks{top:16%;right:-7%;bottom:25%;left:4%;width:103%;height:59%;transform:skewY(-7deg);transform-origin:100% 50%}
+/* The live page paints the light, floor and streaks once, as plain pictures. */
+.lit .haze,.lit .ground,.studio:not(.lit) .sky,.studio:not(.lit) .streaks{display:none}
+.lit .streaks{animation:rush 1.5s cubic-bezier(.19,.7,.14,1)}
+@keyframes rush{from{transform:skewY(-7deg) scaleX(.01)}}
 .paper{background:var(--paper);opacity:0}
+.sky,.streaks,.paper,.shade,#stream{will-change:opacity}
 .shade{opacity:0;pointer-events:none;background:linear-gradient(90deg,#060606 12%,#060606d9 34%,#06060600 62%),linear-gradient(#060606 0,#06060600 24%,#06060600 74%,#060606)}
 .studio canvas{width:100%;height:100%;pointer-events:none}
 .studio #motor{pointer-events:auto;cursor:grab;touch-action:pan-y;outline-offset:-5px}
 #motor:active{cursor:grabbing}
-#stream{opacity:0;mix-blend-mode:screen}
+#stream{opacity:0}
 /* The still picture shows only if the live car is slow to arrive. */
 .backup{position:absolute;display:block;left:61.1%;top:57.8%;width:75.64%;height:62.74%;object-fit:contain;transform:translate(-50%,-50%);pointer-events:none}
 .js .backup{animation:still .3s 1.4s backwards}
 @keyframes still{from{opacity:0}}
-.loaded .backup,.studio:not(.loaded) canvas{display:none}
+.loaded .backup,.studio:not(.loaded) canvas:not(.sky):not(.streaks){display:none}
 .intro{position:absolute;left:var(--pad);top:18%;top:max(calc(var(--head) + 48px),17%);pointer-events:none}
 .intro p{margin-top:22px;max-width:19em}
 .intro>*{animation:rise .9s cubic-bezier(.15,.75,.2,1) backwards}
 .intro p{animation-delay:.1s}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.keys{position:absolute;left:var(--pad);bottom:26px;width:calc(100% - 2*var(--pad));height:50px;opacity:0;pointer-events:none}
 .hints{position:absolute;left:var(--pad);right:var(--pad);bottom:34px;display:none;justify-content:space-between;color:var(--soft);font-size:.9rem;pointer-events:none}
 
 /* Names on the drawing */
@@ -77,13 +81,21 @@ nav a.active:after{transform:scaleX(1)}
 
 /* The car's numbers and the partners, as plain sections first. */
 #car,#sponsors{padding:9vw var(--pad);border-top:1px solid var(--line)}
-.title{display:flex;align-items:flex-end;justify-content:space-between}
-.title p{max-width:21em}
-.live{display:none}
-.stats{margin:4vw 0 0;padding:26px 0 0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;grid-column-gap:24px}
-dt{color:var(--soft);font-size:.94rem;line-height:1.35}
-dd{margin:6px 0 0;font-size:3.5vw;font-weight:900;letter-spacing:-.045em;line-height:1.1;font-variant-numeric:tabular-nums}
-dd span{font-size:1.1rem;font-weight:500;letter-spacing:0}
+#car h2{margin-bottom:3vw}
+#car{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;grid-column-gap:24px}
+#car h2{grid-column:1/-1}
+#car h3,.spots{color:var(--soft);font-size:.94rem;font-weight:400;letter-spacing:0;line-height:1.35}
+.value{color:#fff;font-size:3.2vw;font-weight:900;letter-spacing:-.045em;line-height:1.1;font-variant-numeric:tabular-nums}
+.value span{font-size:1.1rem;font-weight:500;letter-spacing:0}
+.value b{font-weight:inherit}
+.value .read{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.value i{display:inline-block;-webkit-clip-path:inset(0 -.1em 0 -.1em);clip-path:inset(0 -.1em 0 -.1em);font-style:normal}
+.value em{display:block;font-style:normal}
+.note{display:none}
+.live,.ruler{display:none}
+.spots{display:flex;flex-wrap:wrap;margin:18px 0 0;padding:0;list-style:none}
+.spots li{position:relative;margin-right:22px;padding-bottom:6px}
+.last{padding-top:34px}.last .button{margin-top:22px}
 [data-partner]{padding:34px 0;border-bottom:1px solid var(--line)}
 #sponsors h2{margin-bottom:3vw}
 [data-partner] img{display:block;width:230px;height:92px;object-fit:contain;object-position:left bottom;margin-bottom:24px}
@@ -95,15 +107,30 @@ dd span{font-size:1.1rem;font-weight:500;letter-spacing:0}
   .js .ride{position:relative}
   .js .pin{position:-webkit-sticky;position:sticky;top:0;min-height:340px}
   .js .hints{display:flex}.js .live{display:inline}
-  .js .unfold{height:280vh}
-  .js #car,.js #sponsors{position:relative;padding:0 var(--pad);border:0;pointer-events:none}
-  .js .scene{height:125vh;scroll-margin-top:-20vh;scroll-margin-top:calc(-12vh - var(--head));padding:0;border:0}
-  .js #sponsors{scroll-margin-top:-20vh;scroll-margin-top:calc(-12vh - var(--head))}
-  .js .card{position:-webkit-sticky;position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column}
-  .js #car .card{justify-content:space-between;padding:calc(var(--head) + 5vh) 0 6vh}
-  .js #sponsors h2{position:-webkit-sticky;position:sticky;top:calc(var(--head) + 5vh);z-index:1;height:calc(95vh - var(--head));margin:0}
-  .js #sponsors h2+.scene{margin-top:calc(var(--head) - 95vh)}
-  .js [data-partner] .card{justify-content:center;align-items:flex-start;padding-top:var(--head)}
+  .js .unfold{height:430vh}
+  .js #car,.js #sponsors{display:block;position:relative;padding:0 var(--pad);border:0;pointer-events:none;scroll-margin-top:0;scroll-margin-top:calc(-6vh - var(--head))}
+  .js .scene{height:165vh;padding:0;border:0}
+  .js [data-partner]{height:300vh}
+  .js [data-partner=colossum]{height:230vh}
+  .js .last{height:170vh}
+  .js .card{position:-webkit-sticky;position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-top:var(--head)}
+  .js .ride h2{position:-webkit-sticky;position:sticky;top:calc(var(--head) + 5vh);z-index:1;height:calc(95vh - var(--head));margin:0}
+  .js .ride h2+.scene{margin-top:calc(var(--head) - 95vh)}
+  .js #car .card{justify-content:flex-end;padding-bottom:5vh}
+  .js .value{margin:2px 0 0 -.03em;font-size:11.5vw;font-size:min(11.5vw,24vh);line-height:.98}
+  .js .value span{margin-left:.4em;font-size:max(1.2rem,1.9vw)}
+  .js .note{display:block;margin-top:10px;max-width:none;font-size:1rem}
+  .js .live{display:inline}
+  .js .ruler{display:block;width:100%;height:46px;margin-top:22px}
+  .js .spots li{color:#8d8d8d;transition:color .25s}
+  .js .spots li:after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.4,0,.2,1)}
+  .js .spots .on{color:#fff}.js .spots .on:after{transform:scaleX(1)}
+  .js .last .button{pointer-events:auto}
+  .js ol,.js ol li{border-color:transparent}
+  .js ol li{position:relative}
+  .js ol li:before{content:'';position:absolute;top:-1px;left:0;right:0;height:1px;background:#0000008c;transform:scaleX(var(--p,1));transform-origin:left}
+  .js figure{overflow:hidden}
+  .js figure img{transform:scale(calc(1.12 - .12*var(--p,1)))}
  }
 }
 
@@ -116,7 +143,7 @@ dd span{font-size:1.1rem;font-weight:500;letter-spacing:0}
 figure{margin:0}
 figure img{display:block;width:100%;height:auto}
 .photo img{filter:none}
-figcaption{padding-top:10px;color:var(--soft);font-size:.9rem}
+figcaption{position:relative;padding-top:10px;background:var(--paper);color:var(--soft);font-size:.9rem}
 .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:20px;margin-top:5vw}
 ol{list-style:none;margin:3.4vw 0 0;padding:0;border-bottom:1px solid var(--line)}
 ol li{display:grid;grid-template-columns:24% 1fr;align-items:baseline;padding:24px 0;border-top:1px solid var(--line);font-size:1.6rem;font-size:clamp(1.15rem,2vw,1.9rem);font-weight:700;letter-spacing:-.02em;line-height:1.25}
@@ -138,8 +165,8 @@ footer img{display:block;width:150px}
 @media(max-width:1000px){
  nav a{margin:0 1.1vw;font-size:.88rem}
  .logo img+img{width:132px}
- .stats{grid-template-columns:repeat(3,auto);grid-row-gap:20px}
- dd{font-size:2.3rem}
+ #car{grid-template-columns:repeat(3,auto);grid-row-gap:20px}
+ .value{font-size:2.3rem}
 }
 @media(max-width:760px){
  :root{--pad:6vw;--head:66px}
@@ -156,12 +183,12 @@ footer img{display:block;width:150px}
  h2{font-size:9.4vw}
  .intro{top:calc(var(--head) + 34px)}.intro p{margin-top:16px}
  .hints{bottom:26px}
+ .keys{bottom:16px;height:42px}
  .haze{background:radial-gradient(ellipse 86% 22% at 65% 56%,#d2d2d2,#737373 36%,transparent 90%),linear-gradient(165deg,#000,transparent)}
- .ground{top:57%}.streaks{top:36%;bottom:26%;left:-38%}
+ .ground{top:57%}.studio .streaks{top:36%;bottom:26%;left:-38%;width:145%;height:38%}
  .backup{left:50%;top:59.4%;width:99.47%;height:47.25%}
- .title{display:block}.title p{margin-top:12px}
- .stats{grid-template-columns:repeat(2,minmax(0,1fr));grid-row-gap:14px;padding-top:18px}
- dt{font-size:.88rem}dd{margin-top:2px;font-size:2rem}dd span{font-size:1rem}
+ #car{grid-template-columns:repeat(2,minmax(0,1fr));grid-row-gap:14px}
+ .value{font-size:2rem}
  .page{padding:18vw var(--pad)}
  .team,.contact{display:block}
  .team figure{margin-top:34px}
@@ -170,13 +197,15 @@ footer img{display:block;width:150px}
  form{margin-top:42px}form .button{width:100%}
  footer a{margin:0 22px 0 0}footer a:first-child{width:100%;margin:0 0 6px}
 }
-@media(max-width:370px){.logo img+img{width:92px}header .button{padding:0 11px;margin-right:8px}.title p{font-size:.92rem;line-height:1.5}}
+@media(max-width:370px){.logo img+img{width:92px}header .button{padding:0 11px;margin-right:8px}}
 /* Upright screens: the car goes above, the words below. */
 @media(orientation:portrait){
  .shade{background:linear-gradient(#060606 17%,#06060600 31%,#06060600 47%,#060606f2 64%,#060606)}
  @media(min-width:600px){[data-partner] img{width:310px;height:120px}}
  @media screen and (prefers-reduced-motion:no-preference){
-  .js [data-partner] .card{justify-content:flex-end;padding-bottom:9vh}
+  .js [data-partner] .card,.js .last .card{justify-content:flex-end;padding-bottom:7vh}
+  .js .value{font-size:27vw;font-size:min(27vw,21vh)}
+  .js .ruler{height:38px;margin-top:16px}
  }
 }
 /* Phones held sideways. */
@@ -184,18 +213,17 @@ footer img{display:block;width:150px}
  :root{--head:58px}
  .intro{top:calc(var(--head) + 18px)}.intro p{margin-top:12px;font-size:.95rem}
  h1{font-size:4.6vw}h2{font-size:3.6vw}
- .hints{bottom:14px}
- dd{font-size:1.6rem}dt{font-size:.8rem}
- .stats{grid-template-columns:repeat(5,auto);margin:0;padding-top:10px}
- .title{justify-content:flex-start;align-items:center}.title p{font-size:.9rem;margin-left:26px;max-width:none}
+ .hints{bottom:14px}.keys{display:none}
+ .js .value{font-size:9vw;font-size:min(9vw,21vh)}.js .note{max-width:21em;margin-top:6px;font-size:.9rem;line-height:1.4}.js .ruler{height:30px;margin-top:10px}.js #car .card{padding-bottom:16px}
+ .spots{margin-top:10px}
  [data-partner] img{height:60px;width:160px;margin-bottom:12px}
 }
 @media(prefers-reduced-motion:reduce){
  *{animation:none!important;transition:none!important}
- .studio .backup{display:block}.studio canvas{display:none}
+ .studio .backup,.studio .haze,.studio .ground{display:block}.studio canvas,.keys{display:none}
 }
 @media print{
- .studio canvas,.streaks,.leads,.names,.paper,.shade{display:none!important}
+ .studio canvas,.leads,.names,.paper,.shade,.keys,.ruler{display:none!important}.studio .haze,.studio .ground{display:block!important}
  .studio .backup{display:block!important;animation:none}
- .intro,.card,#sponsors h2{opacity:1!important;visibility:visible!important}
+ .intro,.card,#car h2,#sponsors h2{opacity:1!important;visibility:visible!important}
 }

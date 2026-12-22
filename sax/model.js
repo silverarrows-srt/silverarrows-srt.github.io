@@ -171,7 +171,8 @@ export async function makeCar(){
  surface(28,foil.length-1,(u,v,i,j)=>{let [z,y,w,d]=foil[j],p=foil[max(0,j-1)],q=foil[min(foil.length-1,j+1)],ang=Math.atan2(q[1]-p[1],q[0]-p[0]),x=sp(cos(tau*u),.76),h=sin(tau*u)*d*(1.22-x*.75);return [2.82+x*w,y+h*cos(ang)+.045*x,(z-h*sin(ang))*s]},0,-1,true)
  surface(36,10,(u,v)=>{let x=sp(cos(u*tau),.78);return [2.819+x*.247,1.844+.045*x+.048*sin(tau*u)*(1-x*.72),(1.228-.78*v)*s]},0,-1,true)
  for(let z of [1.228,.448])surface(36,1,(u,v)=>{let x=sp(cos(u*tau),.78)*(1-v);return [2.819+x*.247,1.844+.045*x+.048*sin(tau*u)*(1-x*.72)*(1-v),z*s]},2,-1,true)
- surface(14,9,(u,v)=>{let x=(v-.5)*1.07;return [2.819+x*.247,1.849+.045*x+.048*Math.sqrt(1-sq(pow(abs(x),1/.78)))*(1-x*.72),s*(.49+u*.65)]},0,s>0?bring:tempest)
+ // Upright when seen from the nose, as on the real car.
+ surface(14,9,(u,v)=>{let x=(.5-v)*1.07;return [2.819+x*.247,1.849+.045*x+.048*Math.sqrt(1-sq(pow(abs(x),1/.78)))*(1-x*.72),s>0?.49+u*.65:u*.65-1.14]},0,s>0?bring:tempest)
  }
  // Front wing and swept tips
  on('wing')
