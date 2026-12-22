@@ -17,9 +17,9 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="sax/style.css?v=42">
+  <link rel="stylesheet" href="sax/style.css?v=43">
   <script>document.documentElement.className="js"</script>
-  <script defer src="sax/app.js?v=42"></script>
+  <script defer src="sax/app.js?v=43"></script>
 </head>
 <body id="top">
 <a href="#main" class="skip">Skip to content</a>
@@ -83,22 +83,22 @@
 </section>
 <section id="sponsors">
  <h2>Partners</h2>
- <article class="scene" data-partner="signatric"><div class="card">
+ <article class="scene" id="signatric" data-partner="signatric"><div class="card">
   <img src="images/sponsors/signatric.png" alt="Signatric">
   <h3>Main sponsor</h3><p>Funding and part manufacturing.</p>
   <ul class="spots" aria-label="Where the Signatric logo is on the car"><li>Sidepods</li><li>Front wing</li><li>Nose</li></ul>
  </div></article>
- <article class="scene" data-partner="bringcad"><div class="card">
+ <article class="scene" id="bringcad" data-partner="bringcad"><div class="card">
   <img src="images/sponsors/bringcad.png" alt="bringCAD">
   <h3>Sponsor</h3><p>Funding and CAD support.</p>
   <ul class="spots" aria-label="Where the bringCAD logo is on the car"><li>Front wing</li><li>Nose</li><li>Rear wing</li></ul>
  </div></article>
- <article class="scene" data-partner="colossum"><div class="card">
+ <article class="scene" id="colossum" data-partner="colossum"><div class="card">
   <img src="images/sponsors/colossum.png" alt="TR Colossum Motorsport">
   <h3>Sponsor</h3><p>Funding and parts.</p>
   <ul class="spots" aria-label="Where the TR Colossum Motorsport logo is on the car"><li>Nose</li><li>Front wing</li></ul>
  </div></article>
- <article class="scene" data-partner="tempest"><div class="card">
+ <article class="scene" id="tempest" data-partner="tempest"><div class="card">
   <img src="images/sponsors/tempest.png" alt="Tempest Racing">
   <h3>Media partner</h3>
   <ul class="spots" aria-label="Where the Tempest Racing logo is on the car"><li>Front wing</li><li>Nose</li><li>Rear wing</li></ul>
@@ -109,17 +109,17 @@
  </div></article>
 </section>
 </div>
-<section id="about" class="page light">
+<section id="about" class="page">
  <div class="team">
   <div><h2>Five students</h2><p>The International School @ ParkCity, Kuala Lumpur. We race in STEM Racing Malaysia.</p></div>
-  <figure class="photo"><picture><source srcset="images/sa-x-mat.webp?v=42" type="image/webp"><img src="images/sa-x-mat.jpg?v=42" width="1138" height="640" loading="lazy" alt="Top view of the black SA-X on the team mat with the Silver Arrows logo"></picture><figcaption>The SA-X on the team mat</figcaption></figure>
+  <figure class="photo"><picture><source srcset="images/sa-x-mat.webp?v=43" type="image/webp"><img src="images/sa-x-mat.jpg?v=43" width="1138" height="640" loading="lazy" alt="Top view of the black SA-X on the team mat with the Silver Arrows logo"></picture><figcaption>The SA-X on the team mat</figcaption></figure>
  </div>
  <div class="gallery">
-  <figure class="cut"><picture><source srcset="images/sa-x-rear-view.webp?v=42" type="image/webp"><img src="images/sa-x-rear-view.jpg?v=42" width="720" height="405" loading="lazy" alt="Rear three-quarter view of the SA-X and silver nozzle"></picture><figcaption>Rear</figcaption></figure>
-  <figure><picture><source srcset="images/sa-x-wing.webp?v=42" type="image/webp"><img src="images/sa-x-wing.jpg?v=42" width="2576" height="1449" loading="lazy" alt="SA-X front wing with partner logos"></picture><figcaption>Front wing</figcaption></figure>
+  <figure><picture><source srcset="images/sa-x-rear-studio.webp?v=43" type="image/webp"><img src="images/sa-x-rear-studio.jpg?v=43" width="720" height="405" loading="lazy" alt="Rear three-quarter view of the SA-X and silver nozzle"></picture><figcaption>Rear</figcaption></figure>
+  <figure><picture><source srcset="images/sa-x-wing.webp?v=43" type="image/webp"><img src="images/sa-x-wing.jpg?v=43" width="2576" height="1449" loading="lazy" alt="SA-X front wing with partner logos"></picture><figcaption>Front wing</figcaption></figure>
  </div>
 </section>
-<section id="season" class="page light">
+<section id="season" class="page">
  <h2>Season 2026</h2>
  <ol>
   <li><time datetime="2026-07-26">26 Jul</time>Partners announced</li>
@@ -132,8 +132,8 @@
  <p><a href="mailto:silverarrows.contact@gmail.com?subject=Sponsorship%20enquiry">silverarrows.contact@gmail.com</a></p>
  <p><a href="https://www.instagram.com/silverarrows_srt/">@silverarrows_srt</a></p></div>
  <form method="post" action="https://formspree.io/f/mrpqvndo">
-  <label>Name<input required name="name" autocomplete="name" maxlength="120"></label>
-  <label>Email<input required name="email" autocomplete="email" type="email"></label>
+  <label>Name<input required name="name" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="120"></label>
+  <label>Email<input required name="email" autocomplete="email" type="email" inputmode="email" autocapitalize="off" spellcheck="false" enterkeyhint="next"></label>
   <label>Message<textarea required name="message" rows="4" maxlength="5000"></textarea></label>
   <input type="text" name="_gotcha" hidden aria-hidden="true" tabindex="-1" autocomplete="off">
   <button type="submit" class="button"><span>Send message</span></button>

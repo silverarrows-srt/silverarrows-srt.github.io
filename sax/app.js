@@ -18,8 +18,11 @@ form.addEventListener('submit',async e=>{
  let sent=false
  status.textContent='Sending…'
  try{
+  // Give up after 20 seconds, so it never says "Sending" for ever.
+  const stop=window.AbortController&&new AbortController()
+  if(stop)setTimeout(()=>stop.abort(),20000)
   const result=await fetch(form.action,{
-   method:'POST',body:new FormData(form),headers:{Accept:'application/json'}
+   method:'POST',body:new FormData(form),headers:{Accept:'application/json'},signal:stop?stop.signal:undefined
   })
   if(!result.ok)throw new Error('Submission failed')
   status.textContent='Message sent.'
@@ -29,7 +32,8 @@ form.addEventListener('submit',async e=>{
   status.textContent='Message could not be sent. Please try again or contact silverarrows.contact@gmail.com.'
  }finally{
   // Hold "Sent" for a second so it can be read.
-  say(sent?'Sent':'Send message')
+  say(sent?'Sent':'Try again')
+  if(!sent){submit.style.animation='none';submit.offsetWidth;submit.style.animation='shake .32s'}
   setTimeout(()=>{
    sending=false
    submit.disabled=false
@@ -53,10 +57,11 @@ document.addEventListener('focusin',e=>{if(!header.contains(e.target))menu(false
 const links=Array.from(document.querySelectorAll('nav a'))
 let tracking=false
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-const grow=Array.from(document.querySelectorAll('figure img,ol li'))
+const grow=Array.from(document.querySelectorAll('figure img')),rows=Array.from(document.querySelectorAll('ol li'))
 function track(){
  tracking=false
- // Lines that draw themselves and pictures that open up as they come into view.
+ // Pictures open up as they come into view. Lines draw themselves once.
+ rows.forEach(el=>{if(el.getBoundingClientRect().top<innerHeight*.92)el.classList.add('in')})
  if(!reduced.matches)grow.forEach(el=>{
   const box=el.getBoundingClientRect()
   el.style.setProperty('--p',Math.max(0,Math.min(1,(innerHeight*.98-box.top)/(innerHeight*.55))).toFixed(3))
@@ -74,7 +79,7 @@ let started=false
 function loadModule(file){
  const script=document.createElement('script')
  script.type='module'
- script.src='sax/'+file+'.js?v=42'
+ script.src='sax/'+file+'.js?v=43'
  document.head.appendChild(script)
 }
 function start(){

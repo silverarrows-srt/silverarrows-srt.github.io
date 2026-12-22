@@ -1,16 +1,18 @@
 @font-face{font-family:Archivo;src:url(../fonts/archivo-var.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
-:root{--pad:5.2vw;--head:76px;--line:#ffffff2e;--soft:#c6c6c6;--black:#070707;--paper:#f3f3f3;color-scheme:dark;scroll-padding-top:var(--head)}
+:root{--pad:5.2vw;--head:76px;--line:#ffffff2e;--soft:#c3c6cb;--black:#070707;color-scheme:dark;scroll-padding-top:var(--head)}
 *{box-sizing:border-box}
 /* Sizes: 16px, times 1.5 going up (24, 36, 54, 81), divided by 1.2 going down (13). */
 @media(min-width:1600px){html{font-size:118%}}
 body{margin:0;background:var(--black);color:#fff;font:400 1rem/1.6 Archivo,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
 a{color:inherit;text-decoration:none}
+/* No grey flash on tap. The press itself shows instead. */
+a,button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+nav a:active,.logo:active,footer a:active,.contact p a:active{opacity:.6}
 button,input,textarea{font:inherit;color:inherit;background:none;border:0;border-radius:0;-webkit-appearance:none;appearance:none}
-button{padding:0;cursor:pointer;touch-action:manipulation}
+button{padding:0;cursor:pointer}
 [hidden]{display:none!important}
 img{filter:grayscale(1)}
 :focus{outline:2px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px #111}
-.light :focus{outline-color:#000;box-shadow:0 0 0 6px #fff}
 :focus:not(:focus-visible){outline:none;box-shadow:none}
 #main:focus{outline:none;box-shadow:none}
 .skip{position:fixed;top:-100px;left:0;z-index:80;padding:15px;background:#fff;color:#111}
@@ -18,16 +20,15 @@ img{filter:grayscale(1)}
 
 /* Type: one family. Wide black capitals for headings, plain text for the rest. */
 h1,h2{margin:0;font-weight:900;text-transform:uppercase;letter-spacing:-.045em;word-spacing:.13em;line-height:.98;text-wrap:balance}
-h1{font-size:3.375rem}
-h2{font-size:3.375rem}
+h1{font-size:3.375rem;font-size:clamp(2.25rem,min(1rem + 5vw,11vh),5.0625rem)}
+h2{font-size:2.25rem;font-size:clamp(2.25rem,1.4rem + 2.9vw,3.375rem)}
 h3{margin:0;font-size:1.5rem;font-weight:700;letter-spacing:-.02em;line-height:1.25}
 p{margin:0;color:var(--soft);max-width:27em;text-wrap:pretty}
-@media(min-width:761px) and (min-height:700px){h1{font-size:5.0625rem}}
 
 /* Header */
 header{position:fixed;top:0;left:0;right:0;z-index:10;height:var(--head);padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;transition:background .3s}
 /* Not quite solid on purpose: under a solid bar Chrome drops the bottom strip of the 3D car. */
-header.solid,header.open{background:#090909fa}
+header.solid,header.open{background:#090909fe}
 .logo{display:flex;align-items:center}
 .logo img:first-child{width:34px;margin-right:13px}
 .logo img+img{width:158px}
@@ -57,7 +58,7 @@ nav a.active:after{transform:scaleX(1)}
 .paper{opacity:0}
 .sky,.streaks,.paper,.shade,#stream{will-change:opacity}
 /* Scrims fade slower and slower, so they end without a line. */
-.shade{opacity:0;pointer-events:none;background:linear-gradient(90deg,rgba(6,6,6,0.960) 14.0%,rgba(6,6,6,0.919) 19.8%,rgba(6,6,6,0.810) 25.5%,rgba(6,6,6,0.656) 31.2%,rgba(6,6,6,0.480) 37.0%,rgba(6,6,6,0.304) 42.8%,rgba(6,6,6,0.150) 48.5%,rgba(6,6,6,0.041) 54.2%,rgba(6,6,6,0.000) 60.0%),linear-gradient(rgba(6,6,6,0.900) 6.0%,rgba(6,6,6,0.861) 8.5%,rgba(6,6,6,0.759) 11.0%,rgba(6,6,6,0.615) 13.5%,rgba(6,6,6,0.450) 16.0%,rgba(6,6,6,0.285) 18.5%,rgba(6,6,6,0.141) 21.0%,rgba(6,6,6,0.039) 23.5%,rgba(6,6,6,0.000) 26.0%)}
+.shade{opacity:0;pointer-events:none;background:linear-gradient(90deg,rgba(6,6,6,0.970) 23.0%,rgba(6,6,6,0.959) 25.3%,rgba(6,6,6,0.928) 27.6%,rgba(6,6,6,0.880) 29.9%,rgba(6,6,6,0.818) 32.2%,rgba(6,6,6,0.745) 34.6%,rgba(6,6,6,0.663) 36.9%,rgba(6,6,6,0.575) 39.2%,rgba(6,6,6,0.485) 41.5%,rgba(6,6,6,0.395) 43.8%,rgba(6,6,6,0.307) 46.1%,rgba(6,6,6,0.225) 48.4%,rgba(6,6,6,0.152) 50.8%,rgba(6,6,6,0.090) 53.1%,rgba(6,6,6,0.042) 55.4%,rgba(6,6,6,0.011) 57.7%,rgba(6,6,6,0.000) 60.0%),linear-gradient(rgba(6,6,6,0.900) 6.0%,rgba(6,6,6,0.861) 8.5%,rgba(6,6,6,0.759) 11.0%,rgba(6,6,6,0.615) 13.5%,rgba(6,6,6,0.450) 16.0%,rgba(6,6,6,0.285) 18.5%,rgba(6,6,6,0.141) 21.0%,rgba(6,6,6,0.039) 23.5%,rgba(6,6,6,0.000) 26.0%)}
 .studio canvas{width:100%;height:100%;pointer-events:none}
 .studio #motor{pointer-events:auto;cursor:grab;touch-action:pan-y;outline-offset:-5px}
 #motor:active{cursor:grabbing}
@@ -124,16 +125,33 @@ nav a.active:after{transform:scaleX(1)}
   .js #car .card{justify-content:flex-end;padding-bottom:5vh}
   .js .value{margin:2px 0 0 -.03em;font-size:11.5vw;font-size:min(11.5vw,24vh);line-height:.98}
   .js .value span{margin-left:.4em;font-size:max(1.2rem,1.9vw)}
+  @media (min-width:900px) and (min-height:600px){
+   .js [data-partner] img{width:290px;height:116px;margin-bottom:30px}
+   .js [data-partner] h3{font-size:2.25rem;line-height:1.1}
+   .js [data-partner] p{margin-top:10px;font-size:1.125rem}
+   .js .spots{margin-top:26px}
+  }
   .js .note{display:block;margin-top:10px;max-width:none;font-size:1rem}
   .js .live{display:inline}
+  /* Words come and go in time. Digits roll up one after another, then the unit. */
+  .js .card,.js .ride h2,.js .intro,.js .hints{transition:opacity .4s cubic-bezier(.2,.7,.3,1)}
+  .js .ride .away{opacity:0;visibility:hidden;transition:opacity .18s,visibility 0s .18s}
+  .js .value em{transition:transform .6s cubic-bezier(.16,.8,.24,1);transition-delay:calc(var(--k)*45ms)}
+  .js .away .value em{transform:translate3d(0,105%,0);transition:transform 0s .2s}
+  .js .value b>span{transition:opacity .35s;transition-delay:calc(var(--k)*45ms + 180ms)}
+  .js .away .value b>span{opacity:0;transition:opacity 0s .2s}
   .js .ruler{display:block;width:100%;height:46px;margin-top:22px}
-  .js .spots li{color:#8d8d8d;transition:color .25s}
-  .js .spots li:after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:#fff;transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.4,0,.2,1)}
-  .js .spots .on{color:#fff}.js .spots .on:after{transform:scaleX(1)}
+  .js .spots li{color:#8d9197;transition:color .25s}
+  .js .spots li:before,.js .spots li:after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:#ffffff38}
+  .js .spots li:after{background:#fff;transform:scaleX(var(--f,0));transform-origin:left}
+  .js .spots .on{color:#fff}
+  /* Each partner has its own link, such as /#signatric. */
+  .js [data-partner]{scroll-margin-top:0;scroll-margin-top:calc(-6vh - var(--head))}
   .js .last .button{pointer-events:auto}
   .js ol,.js ol li{border-color:transparent}
   .js ol li{position:relative}
-  .js ol li:before{content:'';position:absolute;top:-1px;left:0;right:0;height:1px;background:#0000008c;transform:scaleX(var(--p,1));transform-origin:left}
+  .js ol li:before{content:'';position:absolute;top:-1px;left:0;right:0;height:1px;background:#ffffff59;transform:scaleX(0);transform-origin:left;transition:transform .9s cubic-bezier(.3,.7,.2,1)}
+  .js ol .in:before{transform:none}.js ol li+li:before{transition-delay:.09s}.js ol li+li+li:before{transition-delay:.18s}
   .js picture{overflow:hidden}
   .js figure img{transform:scale(calc(1.12 - .12*var(--p,1)))}
  }
@@ -141,12 +159,9 @@ nav a.active:after{transform:scaleX(1)}
 
 /* The rest of the page */
 .page{padding:9vw var(--pad)}
-.light{color-scheme:light;background:#e9ebee linear-gradient(#f8f8f9,#e6e8eb);color:#0d0d0d;--soft:#484848;--line:#0000002e}
-#about{position:relative;z-index:0}
-.light+.light{padding-top:0;background:#dfe2e6 linear-gradient(#e6e8eb,#d6dade)}
+.page+.page{padding-top:0;scroll-margin-top:44px}
 /* Team, season and contact share one second column. */
 .team,.gallery,.contact,ol li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);grid-gap:5vw}
-.team{align-items:end}
 .team p{margin-top:24px}
 figure{margin:0}
 figure img{display:block;width:100%;height:auto}
@@ -154,24 +169,26 @@ figure img{display:block;width:100%;height:auto}
 picture{display:block}
 figcaption{padding-top:10px;color:var(--soft);font-size:.833rem}
 .gallery{align-items:end;margin-top:5vw}
-.cut img{mix-blend-mode:multiply}
 ol{list-style:none;margin:3.4vw 0 0;padding:0;border-bottom:1px solid var(--line)}
 ol li{align-items:baseline;padding:24px 0;border-top:1px solid var(--line);font-size:1.5rem;font-weight:700;letter-spacing:-.02em;line-height:1.25}
 time{color:var(--soft);font-size:1rem;font-weight:400;letter-spacing:0}
 .contact h2{margin-bottom:32px}
 .contact p{margin-top:4px;overflow-wrap:break-word;word-wrap:break-word}
 .contact p a,footer a+a{text-decoration:underline;text-underline-offset:4px}
-label{display:block;margin-bottom:26px;color:var(--soft);font-size:.833rem}
-input,textarea{display:block;width:100%;padding:8px 0 12px;border-bottom:1px solid #ffffff75;color:#fff;font-size:1rem;resize:vertical}
-form .button{min-width:170px;overflow:hidden}
+label{display:block;margin-bottom:22px;color:var(--soft);font-size:.833rem}
+input,textarea{display:block;width:100%;margin-top:8px;padding:14px 16px;background:#161718;border-bottom:1px solid #ffffff70;color:#fff;font-size:1rem;line-height:1.5;resize:vertical;transition:background .2s,border-color .2s}
+input:focus,textarea:focus{background:#1f2022;border-color:#fff}
+form .button{min-width:190px;min-height:54px;overflow:hidden}
 .button span{display:block}
+@keyframes shake{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-3px)}}
 @keyframes swap{from{opacity:0;transform:translateY(90%)}}
 form .button:disabled{opacity:.6;cursor:progress}
 #status{display:block;margin-top:13px;font-size:.833rem}
 footer{display:flex;flex-wrap:wrap;align-items:center;padding:34px var(--pad);font-size:.833rem}
 footer a{padding:10px 0;margin-left:26px}
 footer a:first-child{margin:0 auto 0 0}
-footer img{display:block;width:150px}
+/* The drawing has a little air on its left. Pull it onto the margin. */
+footer img{display:block;width:150px;margin-left:-1.5px}
 
 @media(max-width:1000px){
  nav a{margin:0 1.1vw;font-size:.833rem}
@@ -186,12 +203,11 @@ footer img{display:block;width:150px}
  #toggle{display:block;width:44px;height:44px;margin-right:-10px;padding:0 10px}
  #toggle i{display:block;width:24px;height:2px;margin:6px 0;background:#fff;transition:transform .22s}
  .open #toggle i:first-child{transform:translateY(4px) rotate(45deg)}.open #toggle i:last-child{transform:translateY(-4px) rotate(-45deg)}
- nav{position:absolute;top:100%;left:0;right:0;display:none;padding:6px var(--pad) 20px;background:#090909fa}
+ nav{position:absolute;top:100%;left:0;right:0;display:none;padding:6px var(--pad) 20px;background:#090909fe}
  .open nav{display:block}
  nav a{display:block;margin:0;padding:15px 0;border-bottom:1px solid var(--line);font-size:1.5rem}
  nav a:after{display:none}
- h1,h2{font-size:2.25rem}
- @media(min-width:560px){h1,h2{font-size:3.375rem}}
+ h1{font-size:2.25rem;font-size:clamp(2.25rem,1rem + 5vw,5.0625rem)}
  .intro{top:calc(var(--head) + 34px)}.intro p{margin-top:16px}
  .hints{bottom:26px}
  .keys{bottom:16px;height:42px}
@@ -200,7 +216,7 @@ footer img{display:block;width:150px}
  .backup{left:50%;top:59.4%;width:99.47%;height:47.25%}
  #car{grid-template-columns:repeat(2,minmax(0,1fr));grid-row-gap:14px}
  .value{font-size:2rem}
- .page{padding:18vw var(--pad)}
+ .page{padding:18vw var(--pad)}.page+.page{padding-top:0}
  .team,.contact{display:block}
  .team figure{margin-top:34px}
  .gallery{grid-template-columns:1fr;margin-top:26px}

@@ -23,15 +23,23 @@ When something changes (a decision, a status, a filled-in detail), update this f
     - The lens: a last pass in `gpu.js` (`optics`). Motion blur along the camera's real path (`wayBack`/`lensFor` in studio.js, 26 ms shutter) and, at each logo, only that logo is sharp and lit (`focus(t)` in unfold.js). Very slow devices lose the motion blur by themselves.
     - Words come up as the camera arrives and leave before it does, so they never pass over logos. Only the last card stays.
     - Camera stops reordered to travel one way: bringCAD and Tempest front wing, nose, rear wing; Colossum nose, front wing. The `<li>` order in index.html must match the `eyes` order.
-    - Design tips used: type scale (16px, x1.5 up, /1.2 down), scrims that fade out with no line, one shared second column for team, season and contact, no orphans (`text-wrap`), fewer hairlines, bigger closing "Sponsor us", silver paper and silver light page, button words swap with a slide, the front-page car leans toward the mouse (this lifts the old cursor ban for that one thing).
+    - Design tips used: type scale (16px, x1.5 up, /1.2 down), scrims that fade out with no line, one shared second column for team, season and contact, no orphans (`text-wrap`), fewer hairlines, bigger closing "Sponsor us", silver paper, button words swap with a slide, the front-page car leans toward the mouse (this lifts the old cursor ban for that one thing).
     - Tips skipped: colours (user: silver and white instead of blue), liquid glass, venom button, particle portrait, spiral gallery, dither, ASCII, rounded-corner rules (corners are sharp).
-    - A blend mode on a photo slowed the whole page in Safari until its section got its own stacking context (`#about{z-index:0}`). Keep that. Paint big gradients once on a canvas, never as live CSS over the car.
+    - A blend mode on a photo slowed the whole page in Safari, so there are none left. Paint big gradients once on a canvas, never as live CSS over the car.
+  - Fourth round (22 Dec, v43, user: the jump from black to white after the sponsors "doesn't look good", "fix anything buggy", more design tips, plus a council on 15 effect libraries):
+    - The whole page is dark now. White is kept for the line drawing only (council 5 of 5 against a fade to white). No `.light` sections any more. The studio light melts into the page black at its foot (`charts.js`).
+    - `images/sa-x-rear-studio.*` is the real rear render with only its white background relit (`.claude/tools/studio-light.py`). The car's own pixels are unchanged.
+    - Words, headings, the drawing and the season lines now change in time (`away` class, `develop()` in studio.js), not with the scroll, so nothing rests half done. Digits roll first, then the unit.
+    - Each partner has a direct link: `/#signatric`, `/#bringcad`, `/#colossum`, `/#tempest`. The line under each logo spot fills while the camera is there.
+    - Form: filled dark fields, right phone keyboards, 20 s limit, "Try again" and a small shake on an error.
+    - Libraries: council said none (most need React, three.js or WebGPU, break old iPads, or are gimmicks). Spark (Gaussian splats) only if the team ever makes a real 3D scan of the car.
+    - Not done, needs the team: a "your logo here" shot on a free spot of the car.
   - The line drawing is a second pass in `gpu.js`. Parts and sheets are tagged in `model.js`. Without WebGL the car stays solid but still opens up. Reduced motion, no JS and print: a normal page with the still car.
   - No gears: the real car has none. The inside is the gas cartridge, axles and body. The cartridge's hidden half is a plain cylinder.
   - Removed as too much: full view, zoom, the 5 view buttons, the airflow button (it now runs by itself with the numbers), partner pop-ups and "View on car" buttons, the nose render, the old flat exploded drawing.
-  - Keep the solid header at `#090909fa`, never fully solid: Chrome then drops the bottom strip of the 3D car (seen here in headless Chromium; Safari's engine is fine). `site.js` checks it.
+  - Keep the solid header at `#090909fe`, never fully solid: Chrome then drops the bottom strip of the 3D car (seen here in headless Chromium; Safari's engine is fine). `site.js` checks it.
 - Test: `.claude/tests/site.js <chromium|webkit|firefox>` (needs a local server on port 8790; run one browser at a time, or slow frames look like failures).
-- Bump `?v=42` everywhere (index.html, app.js, studio.js, unfold.js) on every change.
+- Bump `?v=43` everywhere (index.html, app.js, studio.js, unfold.js) on every change.
 
 ## What this is
 - The website is for a friend's team, **Silver Arrows STEM Racing Team** (Instagram @silverarrows_srt).

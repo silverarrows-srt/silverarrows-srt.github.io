@@ -85,6 +85,10 @@ export function studio(sky,rush,paper,small){
  for(let i=0;i<dust.data.length;i+=4){dust.data[i]=dust.data[i+1]=dust.data[i+2]=random()>.5?255:0;dust.data[i+3]=random()*15}
  n.putImageData(dust,0,0)
  c.setTransform(1,0,0,1,0,0);c.fillStyle=c.createPattern(grit,'repeat');c.fillRect(0,0,sky.width,sky.height)
+ // The last strip melts into the page colour, so the next section has no edge.
+ const foot=c.createLinearGradient(0,sky.height*.8,0,sky.height)
+ foot.addColorStop(0,'rgba(7,7,7,0)');foot.addColorStop(.92,'#070707');foot.addColorStop(1,'#070707')
+ c.fillStyle=foot;c.fillRect(0,sky.height*.8,sky.width,sky.height)
  // Silver paper for the drawing.
  paper.width=round(w/2);paper.height=round(h/2)
  const s=paper.getContext('2d');s.fillStyle='#ced2d7';s.fillRect(0,0,paper.width,paper.height)

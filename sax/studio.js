@@ -1,7 +1,7 @@
-import {V,F,T,PART,SHEET,PARTS,makeCar} from './model.js?v=42'
-import {makeGPU} from './gpu.js?v=42'
-import {shift,open,loose,paper,inked,shot,labels,ease,rows,focus,count,firstLogo} from './unfold.js?v=42'
-import {ruler,timeline,studio} from './charts.js?v=42'
+import {V,F,T,PART,SHEET,PARTS,makeCar} from './model.js?v=43'
+import {makeGPU} from './gpu.js?v=43'
+import {shift,open,loose,paper,shot,labels,ease,rows,focus,count,firstLogo} from './unfold.js?v=43'
+import {ruler,timeline,studio} from './charts.js?v=43'
 const {cos,sin,abs,min,max,exp,sqrt,hypot,PI,ceil,floor}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),mix=(a,b,t)=>a+(b-a)*t,sq=x=>x*x
 const stage=document.querySelector('.studio'),canvas=document.querySelector('#motor'),ctx=canvas.getContext('2d')
@@ -17,7 +17,7 @@ const ride=document.querySelector('.ride'),pin=ride.querySelector('.pin'),header
 const scenes=[...ride.querySelectorAll('.scene')],cards=scenes.map(s=>s.querySelector('.card'))
 const front=[pin.querySelector('.intro'),pin.querySelector('.hints')],keys=pin.querySelector('.keys'),headings=[...ride.querySelectorAll('section>h2')]
 const sheetOfPaper=stage.querySelector('.paper'),shade=stage.querySelector('.shade'),streaks=stage.querySelector('.streaks'),story=labels(stage)
-let t=0,rested=0,before=null,edges=[0,0,0,0],weak=false,crawl=0,leanX=0,leanY=0,aimX=0,aimY=0,lastLean=0,eye=pos,roll=[1,0],lastFold=0
+let t=0,rested=0,before=null,edges=[0,0,0,0],weak=false,crawl=0,leanX=0,leanY=0,aimX=0,aimY=0,lastLean=0,wash=0,lastWash=0,snap=false,eye=pos,roll=[1,0],lastFold=0
 function point(x,y,z,p=0){
  x+=shift[p*3]-camX;y+=shift[p*3+1]-camY;z+=shift[p*3+2]-camZ
  let X=cy*x-sy*z,k=sy*x+cy*z,Y=ce*y-se*k,D=dist-se*y-ce*k
@@ -249,11 +249,11 @@ function paint(moving,now){
  if(gpu){
   const pad=(iNear-iFar)*.01
   const view={W,H,cy,sy,ce,se,dist,scale,mx,my,cam:[camX,camY,camZ],roll}
-  if(!gpu.draw({...view,lens:lensFor(now,view),near:iNear+pad,far:iFar-pad,shift,ink:inked(t),pen:max(1,W/stage.clientWidth*(tall?.44:.58)),page:PAGE})){dropGPU();return paint(moving,now)}
+  if(!gpu.draw({...view,lens:lensFor(now,view),near:iNear+pad,far:iFar-pad,shift,ink:sheetUp(),pen:max(1,W/stage.clientWidth*(tall?.44:.58)),page:PAGE})){dropGPU();return paint(moving,now)}
  }else raster()
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.scale(soften,soften)
  // The ground shadow belongs to a whole car. It leaves as the parts do.
- const whole=1-loose(t),soft=whole*(1-.45*paper(t))
+ const whole=1-loose(t),soft=whole*(1-.45*sheetUp())
  const grounded=whole>0&&eye[2]<2.2
  if(gpu)canvas.style.opacity=grounded?'':0
  if(grounded){
@@ -317,11 +317,22 @@ function follow(now){
  const want=target()
  if(want===t)return false
  const dt=lastFold?min(64,now-lastFold):16,jump=abs(want-t)>2.6,next=jump?want:mix(t,want,1-exp(-dt/75))
- if(jump)before=null
+ if(jump){before=null;snap=true}
  lastFold=now
  if(!t){move=null;drag=null;arrival=0;sparks.style.display='none'}
  t=abs(next-want)<.0005?want:next
  if(t===want)lastFold=0
+ dress()
+ return true
+}
+// The drawing comes up in one even fade, however slowly the page is scrolled, so
+// it never rests half way in a muddy grey.
+const sheetUp=()=>ease(wash,0,1)
+function develop(now){
+ const goal=tells()&&paper(t)>.5?1:0
+ if(wash===goal){lastWash=0;snap=false;return false}
+ wash=snap?goal:clamp(wash+(goal?1:-1)*(lastWash?min(50,now-lastWash):16)/460)
+ lastWash=now;snap=false
  dress()
  return true
 }
@@ -332,61 +343,70 @@ function fade(el,v){
  if(wrote.get(el)===v)return
  wrote.set(el,v);el.style.opacity=v;el.style.visibility=v>0?'':'hidden'
 }
+// Words are either there or not. The change itself plays in time, so nothing is
+// left half faded when the page stops.
+function show(el,on){
+ if(wrote.get(el)===on)return
+ wrote.set(el,on);el.classList.toggle('away',!on)
+}
 // Big numbers are split so their digits can come up one after another. The whole
 // number stays in the page for screen readers.
-const digits=cards.map(card=>{
+cards.forEach(card=>{
  const value=card.querySelector('.value')
- if(!value)return []
+ if(!value)return
  const read=document.createElement('span'),show=document.createElement('b')
  read.className='read';read.textContent=value.textContent
  show.setAttribute('aria-hidden','true')
  const unit=value.querySelector('span'),out=[]
  for(const char of value.firstChild.textContent.trim()){
   const slot=document.createElement('i'),face=document.createElement('em')
-  face.textContent=char;slot.appendChild(face);show.appendChild(slot);out.push(face)
+  face.textContent=char;face.style.setProperty('--k',out.length);slot.appendChild(face);show.appendChild(slot);out.push(face)
  }
- if(unit)show.appendChild(unit)
+ if(unit){unit.style.setProperty('--k',out.length);show.appendChild(unit)}
  value.textContent='';value.appendChild(read);value.appendChild(show)
- return out
 })
 const rulers=cards.map(card=>card.querySelector('.ruler')),spots=cards.map(card=>[...card.querySelectorAll('.spots li')])
 const drawn=new Map()
 // Text, light and small charts for this point on the page.
 function dress(){
  const on=tells(),upright=stage.clientHeight>stage.clientWidth
- front.forEach(el=>fade(el,on?1-clamp(t/.07):1))
+ front.forEach(el=>show(el,!on||t<.04))
  cards.forEach((el,i)=>{
   // Words come up as the camera arrives and are gone before it leaves, so they
   // never pass over the logos on the car.
-  const came=t-2-i*2,seen=on?ease(came,-.18,-.02)*(i===count-1?1:1-ease(came,.87,.985)):1
-  fade(el,seen)
+  const came=t-2-i*2,seen=!on||came>-.07&&(came<.9||i===count-1)
+  show(el,seen)
   if(!seen)return
-  digits[i].forEach((d,k)=>{
-   const f=on?1-ease(came,-.17+k*.035,.05+k*.035):0
-   d.style.transform=f?'translate3d(0,'+(f*105).toFixed(1)+'%,0)':''
-  })
   if(rulers[i]){
    const p=on?ease(came,.02,.76):1,mark=p+'/'+rulers[i].clientWidth
    if(drawn.get(rulers[i])!==mark){drawn.set(rulers[i],mark);ruler(rulers[i],+rulers[i].dataset.lines,p)}
   }
   if(spots[i].length){
-   const now=on?Math.round(clamp(came)*(spots[i].length-1)):-1
-   if(drawn.get(el)!==now){drawn.set(el,now);spots[i].forEach((li,k)=>li.classList.toggle('on',k===now))}
+   // The line under each spot fills while the camera is on it.
+   const legs=spots[i].length-1,at=on?clamp(came)*legs:-1,mark=at.toFixed(2)
+   if(drawn.get(el)!==mark){
+    drawn.set(el,mark)
+    spots[i].forEach((li,k)=>{
+     const from=max(0,k-.5),to=min(legs,k+.5)
+     li.classList.toggle('on',k===Math.round(at))
+     li.style.setProperty('--f',clamp((at-from)/(to-from)).toFixed(2))
+    })
+   }
   }
  })
  const logos=2+firstLogo*2,last=2+(count-1)*2
- fade(headings[0],on?ease(t,1.5,1.85)*(1-ease(t,logos-.8,logos-.6)):1)
- fade(headings[1],on?ease(t,logos-.45,logos-.2):1)
- fade(sheetOfPaper,paper(t))
+ show(headings[0],!on||t>1.86&&t<logos-1.09)
+ show(headings[1],!on||t>logos-.14)
+ fade(sheetOfPaper,sheetUp())
  fade(shade,on?(upright?ease(t,1.35,1.8):ease(t,1.4,1.9)*(1-ease(t,3,3.4))+ease(t,logos-.7,logos-.2)*(1-ease(t,last-.8,last-.3))):0)
  // The streaks run hard when the car is at speed, and rest behind the logos.
  const fast=ease(t,7.2,7.9)*(1-ease(t,logos-.9,logos-.4)),end=ease(t,last-.7,last)
- fade(streaks,!on||t<1?1-paper(t):max(.45*(1-ease(t,logos-.9,logos-.4)),fast,end))
+ fade(streaks,!on||t<1?1-sheetUp():max(.45*(1-ease(t,logos-.9,logos-.4)),fast,end))
  const push=on?fast*clamp((t-7)/4)+clamp((t-last)/2):0
  streaks.style.transform=push?'skewY(-7deg) translate3d('+(-push*7).toFixed(2)+'%,0,0) scaleX('+(1+push*.6).toFixed(3)+')':''
  const chart=on?ease(t,.03,.09)*(1-ease(t,.985,1.02)):0
  fade(keys,chart)
- if(chart)timeline(keys,rows,t,paper(t)>.5)
+ if(chart)timeline(keys,rows,t,wash>.5)
  const air=on?1-ease(abs(t-6.5),.62,.9):0
  fade(stream,air)
  if(!!air!==windy)blow(!!air)
@@ -395,7 +415,7 @@ function schedule(){if(!scheduled&&ready&&visible())scheduled=requestAnimationFr
 function step(now){
  scheduled=0
  if(!ready||!visible())return
- const told=follow(now)
+ const told=follow(now)|develop(now)
  if(move){
   const k=clamp((now-move.start)/move.time),s=k*k*(3-2*k)
   pos=move.from.map((v,i)=>mix(v,move.to[i],s))

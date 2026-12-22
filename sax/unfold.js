@@ -2,7 +2,7 @@
 //  0 to 1  the car opens up, turns into a drawing, names its parts, closes again
 //  then every scene takes two steps: it arrives at 2, 4, 6 and holds until 3, 5, 7
 //  the last step is the car leaving as the page moves on
-import {PARTS} from './model.js?v=42'
+import {PARTS} from './model.js?v=43'
 const {max,min,abs,sign}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),mix=(a,b,t)=>a+(b-a)*t
 export const ease=(p,a,b)=>{const x=clamp((p-a)/(b-a));return x*x*(3-2*x)}
@@ -32,7 +32,6 @@ export const rows=['cover','podL','bladeL','halo','helmet','nose','wheelFL','whe
 })
 export const loose=p=>ease(p,.07,.2)*(1-ease(p,.88,.99))
 export const paper=p=>ease(p,.34,.44)*(1-ease(p,.83,.93))
-export const inked=paper
 export const named=(p,i)=>ease(p,.45+i*.03,.51+i*.03)*(1-ease(p,.69,.73))
 const blend=(a,b,f)=>a.map((v,i)=>mix(v,b[i],f))
 // Camera: turn, height, zoom, the point it looks at, and 1 for a fixed lens.
@@ -41,7 +40,7 @@ const pod=[-.21,1.04,2.2,-.09,.93,.59,1],nose=(x,y,turn)=>[turn,1.02,6.2,x,y,0,1
 const wingL=(x,z)=>[-1.35,1.04,3.5,x,.265,z,1],wingR=(x,z)=>[-1.79,1.04,3.5,x,.265,z,1]
 // Every scene: the poses it moves through while it holds, and its framing.
 const scenes=[
- {eyes:[[-1.2,.72,4,-2.35,.62,0,1],[-1.75,.86,4.5,-2.3,.65,0,1]],glide:1,frame:'near'},
+ {eyes:[[-1.4,.8,4.3,-2.32,.64,0,1],[-1.75,.86,4.5,-2.3,.65,0,1]],glide:1,frame:'near'},
  {eyes:[whole(.1,1.5),whole(-.16,1.36)],glide:1,frame:'number'},
  {eyes:[whole(.06,.05),whole(-.2,.13)],glide:1,frame:'number'},
  {eyes:[whole(-1.16,.07),whole(-.66,.1)],glide:1,frame:'number'},
