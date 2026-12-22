@@ -9,6 +9,9 @@ Ask the team captain these questions, then send the answers to Claude.
 3. **Central Regional Finals (26–27 Aug 2026).** What was the final placing? Did the team win any awards, or qualify for the next round?
 
 ## Nice to have
+- **What sponsors got back (22 Dec).** What did the team do for each partner this season (posts, visits, parts on show)? The World Finals 2026 rules score this.
+- **Community work (22 Dec).** Has the team taught or shown the car to younger students or the community? The same rules score it.
+- **AI tools (22 Dec).** The website was built with AI help. The World Finals 2026 rules (C2.18) allow AI but every use must be written in the official AI log, and honest use does not lower the score. Check whether Malaysia asks for the same.
 - **Next season (22 Dec).** Is the team racing again, and when? The last date on the site is August, so it can look as if the team has stopped.
 4. A WhatsApp or phone number for sponsors (optional).
 5. The next event and its date, if there is one.

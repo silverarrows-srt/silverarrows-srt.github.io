@@ -67,6 +67,7 @@ When something changes (a decision, a status, a filled-in detail), update this f
   - Eighth round (22 Dec, v47, user: "don't make the text bubble liquid glass because it looks off", "just don't use liquid glass" for the team; the rest "is fine"):
     - No glass, box or plate of any kind on the two team captions. The words sit straight on the picture, which gets darker behind them. The season dates keep their glass.
     - The front wing shot keeps the Colossum and Tempest logos whole from first frame to last (they were cut off by the screen edge in the user's screenshot).
+    - Research, not built (needs facts from the team): sponsor levels and what each gets, what past sponsors got back, team faces and roles, results, next season, community work, WhatsApp. The World Finals 2026 rules score sponsorship and return on investment out of 20, community impact out of 20 and team identity out of 20 (scorecards on pages 49 and 50). Malaysia's own rules not checked.
   - The line drawing is a second pass in `gpu.js`. Parts and sheets are tagged in `model.js`. Without WebGL the car stays solid but still opens up. Reduced motion, no JS and print: a normal page with the still car.
   - No gears: the real car has none. The inside is the gas cartridge, axles and body. The cartridge's hidden half is a plain cylinder.
   - Removed as too much: full view, zoom, the 5 view buttons, the airflow button (it now runs by itself with the numbers), partner pop-ups and "View on car" buttons, the nose render, the old flat exploded drawing.
