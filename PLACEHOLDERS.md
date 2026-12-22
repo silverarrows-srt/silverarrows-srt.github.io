@@ -49,3 +49,4 @@ Ask the team captain these questions, then send the answers to Claude.
 - **Partner logo rules.** Do Signatric, bringCAD, TR Colossum Motorsport or Tempest Racing have logo guidelines (colour, minimum size, clear space)? The site shows each logo untouched on a dark plate.
 - **Tempest Racing's role.** The site only says "Media partner". What does the partnership cover (photos, video, posts)?
 - **Bahasa Malaysia.** Would a Malay version of the page help with local sponsors?
+- **Lap time (22 Dec, trial design).** Was the 1.371 s best lap run on the full 20 metre competition track? The trial design is built around that number.

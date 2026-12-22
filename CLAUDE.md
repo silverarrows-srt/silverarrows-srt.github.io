@@ -3,6 +3,13 @@
 Claude reads this file at the start of every session. Keep it short and up to date.
 When something changes (a decision, a status, a filled-in detail), update this file in the same commit.
 
+## TRIAL (22 Dec 2026): a separate design in `trial/`. Waiting for the user to say what they like
+- The user asked for a fresh design from research, as if the earlier ones did not exist. It does NOT replace the site above (v44), and earlier design tastes do not bind it. Facts and hard rules still do.
+- Idea: the page is the 20 metre track. The team's real top-down car stays on screen and the track moves under it. "Go" runs the page in exactly 1.371 s. Light silver, black, one green that only means "go". Anybody (numbers, headings) and Instrument Sans (text).
+- Files: `trial/index.html`, `style.css`, `app.js`, `img/`, `fonts/`. No libraries, no WebGL. `noindex`. No legal pages yet.
+- `trial/img/car-*` is three of the team's own renders lined up (they match to 0.3 px) and cut out by `.claude/tools/trial-car/`. Nothing is redrawn.
+- Test: `.claude/tests/trial.js <engine> <first size> <last size>` (server on port 8790; run two halves at once).
+
 ## CURRENT DIRECTION: the ChatGPT showroom site (22 Dec 2026). Read this first
 - The user compared both and said the ChatGPT site is better, then picked "ChatGPT's site as base". It is on branch `claude/eager-allen-gq3t9w`, built from `chatgpt/sa-x-3d` (their PR #6, "review-6"). NOT merged. Merge only with the user's yes.
 - The council v2 to v15 design (PR #5, `claude/laughing-curie-1nayu5`) is kept there, untouched. The design sections below describe THAT site, not this one. The facts, hard rules and working style below still apply to both.
