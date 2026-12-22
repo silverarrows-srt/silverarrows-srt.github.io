@@ -1,9 +1,11 @@
-import {V,F,T,makeCar} from './model.js'
+import {V,F,T,makeCar} from './model.js?v=38'
+import {makeGPU} from './gpu.js?v=38'
 const {cos,sin,abs,min,max,exp,sqrt,hypot,PI,ceil,floor}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),mix=(a,b,t)=>a+(b-a)*t,sq=x=>x*x
 const stage=document.querySelector('.studio'),canvas=document.querySelector('#motor'),ctx=canvas.getContext('2d')
 const sheet=document.createElement('canvas'),sc=sheet.getContext('2d')
 let frame,zbuf,data,pts,tri,verts,running=false,dirty=true,scheduled=0,ready=false
+let gpu=null,quality=1,lastFrame=0,slow=0,depth=null,depthW=0,depthH=0,depthOf=0,iNear=0,iFar=1
 let mx=0,my=0,scale=0,W,H,camX,camY,camZ,dist,cy,sy,ce,se
 const reduced=matchMedia('(prefers-reduced-motion:reduce)')
 const views={
@@ -47,13 +49,15 @@ function project(){
  const yaw=pos[0],elev=pos[1]
  cy=cos(yaw);sy=sin(yaw);ce=cos(elev);se=sin(elev)
  camX=pos[3];camY=pos[4];camZ=pos[5];dist=17+26*se**6+30*(1-abs(sy))**5
- let l=10,r=-10,b=10,t=-10;const full=stage.classList.contains('immersive'),small=stage.clientWidth<761,land=stage.clientHeight<590&&!small
+ let l=10,r=-10,b=10,t=-10;iNear=0;iFar=1;depthOf=0;const full=stage.classList.contains('immersive'),small=stage.clientWidth<761,land=stage.clientHeight<590&&!small
  const a=verts,p=pts
  for(let i=0;i<a.length;i+=9){
  const x=a[i]-camX,y=a[i+1]-camY,z=a[i+2]-camZ,X=cy*x-sy*z,k=sy*x+cy*z,Y=ce*y-se*k,D=dist-se*y-ce*k,iz=1/D
  let dx=X*dist*iz,dy=Y*dist*iz
  p[i]=dx;p[i+1]=dy;p[i+2]=iz
  if(dx<l)l=dx;if(dx>r)r=dx;if(dy<b)b=dy;if(dy>t)t=dy
+ if(iz<iFar)iFar=iz;if(iz>iNear)iNear=iz
+ if(gpu)continue
  // Studio strip lights, diffuse fill, edge light and ambient occlusion
  let nx=cy*a[i+3]-sy*a[i+5],nz=sy*a[i+3]+cy*a[i+5],ny=a[i+4]
  let facing=nx*(-X*iz)+ny*(se-Y*iz*ce)+nz*(ce+Y*iz*se)
@@ -140,6 +144,32 @@ function raster(){
  }
  sc.putImageData(frame,0,0)
 }
+// A small depth map, made only when a tap or the airflow has to know what is in front.
+function depthAt(x,y){
+ if(x<0||y<0||x>=W||y>=H)return 0
+ if(!gpu)return zbuf[(x|0)+(y|0)*W]
+ const k=min(1,sqrt(200000/(W*H))),w=ceil(W*k),h=ceil(H*k)
+ if(!depthOf){
+  depthOf=1
+  if(!depth||depthW!==w||depthH!==h){depth=new Float32Array(w*h);depthW=w;depthH=h}else depth.fill(0)
+  const p=pts,f=tri
+  for(let q=0;q<f.length;q+=4){
+   if(f[q+3]>=0)continue
+   const a=f[q],b=f[q+1],c=f[q+2],ax=p[a]*k,ay=p[a+1]*k,bx=p[b]*k,by=p[b+1]*k,cx=p[c]*k,cy=p[c+1]*k
+   const lx=max(0,ceil(min(ax,bx,cx))),hx=min(w-1,floor(max(ax,bx,cx))),ly=max(0,ceil(min(ay,by,cy))),hy=min(h-1,floor(max(ay,by,cy)))
+   if(lx>hx||ly>hy)continue
+   const det=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy)
+   if(abs(det)<.00001)continue
+   for(let v=ly;v<=hy;v++)for(let u=lx,i=lx+v*w;u<=hx;u++,i++){
+    const ra=((by-cy)*(u-cx)+(cx-bx)*(v-cy))/det,rb=((cy-ay)*(u-cx)+(ax-cx)*(v-cy))/det
+    if(ra<-.00001||rb<-.00001||ra+rb>1.00001)continue
+    const d=p[a+2]*ra+p[b+2]*rb+p[c+2]*(1-ra-rb)
+    if(d>depth[i])depth[i]=d
+   }
+  }
+ }
+ return depth[min(w-1,x*k|0)+min(h-1,y*k|0)*w]
+}
 function shadow(x,z,w,h,strength){
  const o=point(x,0,z),px=point(x+w,0,z),pz=point(x,0,z+h)
  ctx.save();ctx.translate(mx+o[0]*scale,my-o[1]*scale)
@@ -147,17 +177,36 @@ function shadow(x,z,w,h,strength){
  let g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,'rgba(0,0,0,'+strength+')');g.addColorStop(.51,'rgba(0,0,0,'+strength*.8+')');g.addColorStop(1,'rgba(0,0,0,0)')
  ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()
 }
+// If the graphics chip gives up, carry on with the software renderer.
+function dropGPU(){
+ if(!gpu)return
+ gpu.canvas.remove();gpu=null;dirty=true;schedule()
+}
 function paint(moving){
  if(!ready)return
- let rect=stage.getBoundingClientRect(),pixels=moving?min(1.5,1000/rect.width):min(2.4,max(2,devicePixelRatio*1.15))
- pixels=min(pixels,sqrt((moving?780000:2900000)/(rect.width*rect.height)))
+ let rect=stage.getBoundingClientRect(),pixels
+ if(gpu){
+  pixels=min(3,max(2,devicePixelRatio))*(moving?quality:1)
+  pixels=min(pixels,sqrt((moving?5000000*quality:7000000)/(rect.width*rect.height)),gpu.limit/max(rect.width,rect.height))
+ }else{
+  pixels=moving?max(1.1,min(1.8,1060/rect.width))*quality:min(2.4,max(2,devicePixelRatio*1.15))
+  pixels=min(pixels,sqrt((moving?1540000*quality:6250000)/(rect.width*rect.height)))
+ }
  let w=Math.round(rect.width*pixels),h=Math.round(rect.height*pixels)
  if(w<2||h<2)return
  if(w!==W||h!==H){
-  canvas.width=sheet.width=W=w;canvas.height=sheet.height=H=h
+  canvas.width=W=w;canvas.height=H=h
+  if(!gpu)sheet.width=0
+ }
+ if(!gpu&&(sheet.width!==w||sheet.height!==h)){
+  sheet.width=w;sheet.height=h
   frame=sc.createImageData(W,H);data=new Uint32Array(frame.data.buffer);zbuf=new Float32Array(W*H)
  }
- project();raster()
+ project()
+ if(gpu){
+  const pad=(iNear-iFar)*.01
+  if(!gpu.draw({W,H,cy,sy,ce,se,dist,scale,mx,my,cam:[camX,camY,camZ],near:iNear+pad,far:iFar-pad})){dropGPU();return paint(moving)}
+ }else raster()
  ctx.clearRect(0,0,W,H)
  shadow(-.33,0,4.22,1.99,.86);shadow(-.13,0,3.78,1.32,.95)
  for(let x of [-2.17,1.73])for(let s of [-1,1]){
@@ -165,7 +214,36 @@ function paint(moving){
  shadow(x,z,.88,.7,.77);shadow(x,z,.42,.51,1);shadow(x,z,.34,.46,1)
  }
  shadow(-3.18,0,.9,1.27,.76);shadow(2.7,0,.82,1.28,.8)
- ctx.drawImage(sheet,0,0);if(windOn)drawFlow(performance.now())
+ if(!gpu)ctx.drawImage(sheet,0,0)
+ if(windOn)drawFlow(performance.now())
+}
+// Trade sharpness for speed only while the car is moving, and only if this device needs it.
+function pace(now,moving){
+ const gap=now-lastFrame
+ lastFrame=moving?now:0
+ if(!moving||arrival||gap>250||gap===now)return
+ slow=slow*.82+(gap>24?1:0)*.18
+ if(slow>.72&&quality>.4){quality=max(.4,quality*.8);slow=0}
+}
+// Use projected mesh samples for the brief particle pass on entry.
+const sparks=document.getElementById('traces'),spark=sparks.getContext('2d')
+let arrival=0
+function trace(now){
+ if(!arrival)return
+ const t=clamp((now-arrival)/1620)
+ if(t===1||drag||rotating||reduced.matches||!move){
+  sparks.width=sparks.height=1;arrival=0;return
+ }
+ if(sparks.width!==W||sparks.height!==H){sparks.width=W;sparks.height=H}
+ spark.clearRect(0,0,W,H)
+ const head=W*(1.14-1.25*t),unit=W/stage.clientWidth
+ spark.fillStyle='white';spark.globalAlpha=.75*(1-t*t)
+ for(let i=0;i<pts.length;i+=27){
+  let x=pts[i],y=pts[i+1],a=abs(x-head)/(.22*W)
+  if(a>1||x<0||y<0||x>=W||y>=H||depthAt(x,y)>pts[i+2]+(gpu?.0006:.0002))continue
+  let n=(i*239%509)/509-.5,off=sq(1-a)
+  spark.fillRect(x+off*unit*34*(n+.5),y+off*n*unit*37,unit*(1+off*6),unit*(1.18-.4*a))
+ }
 }
 // Camera moves in one uninterrupted take. Interpolate rotations across the 2π seam.
 const tourMark=document.querySelector('.tourMark')
@@ -217,7 +295,8 @@ function step(now){
  }
  if(rotating&&!drag){fly(now)}
  let moving=!!(move||rotating||drag)
- if(dirty||moving||running){paint(moving);dirty=false;stage.classList.add("loaded")}
+ pace(now,moving)
+ if(dirty||moving||running){paint(moving);trace(now);dirty=false;stage.classList.add("loaded")}
  running=moving
  if(move||rotating)schedule()
 }
@@ -323,13 +402,13 @@ minus.onclick=()=>adjustZoom(intended()/1.35)
 fit.onclick=()=>adjustZoom(1)
 // Invert the last projection at the depth of the visible surface under the finger.
 function atSurface(clientX,clientY){
- if(!W||!zbuf)return null
+ if(!W||!ready)return null
  const rect=canvas.getBoundingClientRect()
  const x=Math.round((clientX-rect.left)*W/rect.width),y=Math.round((clientY-rect.top)*H/rect.height)
  if(x<0||x>=W||y<0||y>=H)return null
- const depth=zbuf[x+y*W]
- if(!depth)return null
- const d=1/depth,X=(x-mx)*d/(scale*dist),Y=(my-y)*d/(scale*dist),along=dist-d
+ const hit=depthAt(x,y)
+ if(!hit)return null
+ const d=1/hit,X=(x-mx)*d/(scale*dist),Y=(my-y)*d/(scale*dist),along=dist-d
  const k=ce*along-se*Y
  return [camX+cy*X+sy*k,camY+ce*Y+se*along,camZ-sy*X+cy*k]
 }
@@ -454,7 +533,7 @@ function drawFlow(now){
  flow.beginPath()
  for(let j=0;j<path.length;j++){
  const [x,y,d]=point(...path[j]),u=mx+scale*x,v=my-scale*y
- if(u>=0&&u<W&&v>=0&&v<H&&zbuf[(v|0)*W+(u|0)]>d+.00012){pen=false;continue}
+ if(depthAt(u,v)>d+.00012){pen=false;continue}
  if(!pen)flow.moveTo(u,v);else flow.lineTo(u,v);pen=true
  }
  let unit=W/stage.clientWidth
@@ -515,10 +594,24 @@ makeCar().then(()=>{
  verts=new Float32Array(V.length*9)
  V.forEach((v,i)=>verts.set(v,i*9))
  pts=new Float32Array(verts.length);tri=Int32Array.from(F,(x,i)=>i%4===3?x:x*9)
+ const faces=F.slice()
  V.length=0;F.length=0
- bakeContact();ready=true
+ bakeContact()
+ try{gpu=makeGPU(verts,faces,T,materials,occlusion)}catch(error){gpu=null}
+ if(gpu){
+  gpu.canvas.id='body';gpu.canvas.setAttribute('aria-hidden','true')
+  canvas.parentNode.insertBefore(gpu.canvas,canvas.nextSibling)
+  gpu.onlost=dropGPU
+ }
+ ready=true
  inspectButton.onclick=()=>inspect(Number(document.querySelector('[data-feature][aria-pressed="true"]').dataset.feature))
  partnerButtons.forEach(el=>el.onclick=()=>partner(el.parentNode.dataset.partner))
  reduced.addListener(preference)
+ // Swing in from the side, unless the still car is already on screen.
+ const still=stage.querySelector('.backup')
+ if(visible()&&!move&&!drag&&!rotating&&selected==='launch'&&getComputedStyle(still).opacity<.05){
+  pos=[-.084,.148,.94,0,.72,0,0];arrival=performance.now()
+  view('launch',1650)
+ }
  preference()
 }).catch(err=>{stage.classList.add('offline');console.error(err)})

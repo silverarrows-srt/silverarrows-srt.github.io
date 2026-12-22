@@ -17,8 +17,8 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="sax/style.css">
-  <script defer src="sax/app.js"></script>
+  <link rel="stylesheet" href="sax/style.css?v=38">
+  <script defer src="sax/app.js?v=38"></script>
 </head>
 <body id="top">
 <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg">
@@ -43,7 +43,7 @@
   <div class="haze"></div><div class="ground"></div>
   <div class="streaks" aria-hidden="true"></div>
   <canvas id="motor" tabindex="0" aria-label="3D model of the SA-X. Drag or use arrow keys to rotate. In full view use plus and minus to zoom, or double tap a detail. Press Home to reset."></canvas>
-  <canvas aria-hidden="true" id="stream"></canvas><div id="windLabel" hidden>Illustrative airflow</div><img class="backup" src="sax/sa-x.png" alt="Glossy black Silver Arrows SA-X, race number 1, front three-quarter view">
+  <canvas aria-hidden="true" id="traces" width="1" height="1"></canvas><canvas aria-hidden="true" id="stream"></canvas><div id="windLabel" hidden>Illustrative airflow</div><img class="backup" src="sax/sa-x.png" alt="Glossy black Silver Arrows SA-X, race number 1, front three-quarter view">
   <div class="focusBrand"><img src="images/mark-white.svg" alt="">SA-X</div>
   <div class="parts-nav" hidden>
     <button aria-label="Previous part" id="prevPart"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -107,9 +107,9 @@
   <div><dt>Drag force</dt><dd>0.33 <span>N</span><small>Includes all variables</small></dd></div>
  </dl>
  <div class="gallery">
-  <figure><img src="images/sa-x-wing.jpg" width="1600" height="900" loading="lazy" alt="SA-X front wing with partner logos"><figcaption>Front wing, 2026</figcaption></figure>
-  <figure><img src="images/sa-x-top.jpg" width="1600" height="900" loading="lazy" alt="Top view of the SA-X nose and front wheels"><figcaption>Top view, 2026</figcaption></figure>
-  <figure><img src="sax/rear.png" width="1280" height="720" loading="lazy" alt="Rear three-quarter view of the SA-X and silver nozzle"><figcaption>Rear view, 2026</figcaption></figure>
+  <figure><picture><source srcset="images/sa-x-wing.webp?v=38" type="image/webp"><img src="images/sa-x-wing.jpg?v=38" width="2576" height="1449" loading="lazy" alt="SA-X front wing with partner logos"></picture><figcaption>Front wing, 2026</figcaption></figure>
+  <figure><picture><source srcset="images/sa-x-top.webp?v=38" type="image/webp"><img src="images/sa-x-top.jpg?v=38" width="1600" height="900" loading="lazy" alt="Top view of the SA-X nose and front wheels"></picture><figcaption>Top view, 2026</figcaption></figure>
+  <figure><picture><source srcset="images/sa-x-rear-view.webp?v=38" type="image/webp"><img src="images/sa-x-rear-view.jpg?v=38" width="720" height="405" loading="lazy" alt="Rear three-quarter view of the SA-X and silver nozzle"></picture><figcaption>Rear view, 2026</figcaption></figure>
  </div>
 </section>
 <section id="about" class="page">
@@ -130,12 +130,12 @@
  <ol>
   <li><time datetime="2026-07-26">26 Jul</time>Partners announced</li>
   <li><time datetime="2026-08-20">20 Aug</time>SA-X revealed</li>
-  <li><time datetime="2026-08-26">26-27 Aug</time>Central Regional Finals</li>
+  <li><time datetime="2026-08-26">26–27 Aug</time>Central Regional Finals</li>
  </ol>
 </section>
 <section id="contact" class="page contact">
  <div><div class="eyebrow"><i></i>Contact</div><h2>Sponsor us<span class="dot">.</span></h2>
- <div class="links"><span>silverarrows.contact@gmail.com</span></div>
+ <div class="links"><a href="mailto:silverarrows.contact@gmail.com?subject=Sponsorship%20enquiry">silverarrows.contact@gmail.com</a></div>
  <div class="links"><a href="https://www.instagram.com/silverarrows_srt/">@silverarrows_srt</a></div></div>
  <form method="post" action="https://formspree.io/f/mrpqvndo">
   <label>Name<input required name="name" autocomplete="name" maxlength="120"></label>

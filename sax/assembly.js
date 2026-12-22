@@ -1,4 +1,4 @@
-import layers from './assembly-data.js'
+import layers from './assembly-data.js?v=38'
 
 // Orthographic sections of the SA-X mesh, drawn back to front. Keep each
 // label in screen space while its leader follows the moving component.
@@ -223,7 +223,7 @@ if(document.fonts)document.fonts.ready.then(layout)
 // The larger orbit data is only needed as the user approaches the drawing.
 function fetchOrbit(){
  const script=document.createElement('script')
- script.src='sax/orbit.js'
+ script.src='sax/orbit.js?v=38'
  script.onload=()=>{
   frames=window.saxOrbit
   delete window.saxOrbit
