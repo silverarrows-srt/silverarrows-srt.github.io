@@ -3,12 +3,16 @@
 Claude reads this file at the start of every session. Keep it short and up to date.
 When something changes (a decision, a status, a filled-in detail), update this file in the same commit.
 
-## TRIAL (22 Dec 2026): a separate design in `trial/`. Waiting for the user to say what they like
-- The user asked for a fresh design from research, as if the earlier ones did not exist. It does NOT replace the site above (v44), and earlier design tastes do not bind it. Facts and hard rules still do.
-- Idea: the page is the 20 metre track. The team's real top-down car stays on screen and the track moves under it. "Go" runs the page in exactly 1.371 s. Light silver, black, one green that only means "go". Anybody (numbers, headings) and Instrument Sans (text).
-- Files: `trial/index.html`, `style.css`, `app.js`, `img/`, `fonts/`. No libraries, no WebGL. `noindex`. No legal pages yet.
-- `trial/img/car-*` is three of the team's own renders lined up (they match to 0.3 px) and cut out by `.claude/tools/trial-car/`. Nothing is redrawn.
-- Test: `.claude/tests/trial.js <engine> <first size> <last size>` (server on port 8790; run two halves at once).
+## TRIAL 2 (22 Dec 2026): a separate design in `trial/`. Waiting for the user to say what they like
+- Trial 1 (silver, black and green, "the page is the 20 m track") was turned down: "remove the colour scheme and all, make it look good, design it how you would design it". It is in git history at `7597f85`.
+- It does NOT replace the site above (v44), and earlier design tastes do not bind it. Facts and hard rules still do.
+- Idea: a racing poster that moves. One hot red `#f4431c` lit like a studio, the team's real black car seen from above and very big, giant white condensed type, warm black `#160805`. No silver, no grey, no second accent.
+- Font: Special Gothic (Condensed One for headlines and numbers, the plain cut for text), OFL, self-hosted.
+- One car picture; the camera moves over it in 8 pinned scenes: front, lap ("Race it" runs the real 1.371 s), numbers, four partners (the car goes dark except that partner's logos), "Want your name here?". Then Team, Season, contact form, footer. Direct links: `trial/#signatric`, `#bringcad`, `#colossum`, `#tempest`.
+- Camera positions: the `poses` list in `trial/app.js`, worked out from where the words really sit. Words only show when the camera has nearly landed, so two scenes never overlap.
+- Files: `index.html`, `style.css`, `app.js`, `img/`, `fonts/`. No libraries, no WebGL. `noindex`. No legal pages yet. Bump `?v=` on every change.
+- `trial/img/car-*` and `dim-*` are three of the team's own renders lined up and cut out by `.claude/tools/trial-car/`. Nothing is redrawn.
+- Test: `.claude/tests/trial.js <engine> <first size> <last size>` (server on port 8790; run two or three sizes at a time, two runs at once).
 
 ## CURRENT DIRECTION: the ChatGPT showroom site (22 Dec 2026). Read this first
 - The user compared both and said the ChatGPT site is better, then picked "ChatGPT's site as base". It is on branch `claude/eager-allen-gq3t9w`, built from `chatgpt/sa-x-3d` (their PR #6, "review-6"). NOT merged. Merge only with the user's yes.

@@ -1,163 +1,102 @@
-/* The page is the 20 metre track. One picture of the car stays on screen and
-   the track moves under it. "Go" runs the whole thing in the car's best lap. */
+/* Silver Arrows, trial 2. One picture of the real car; the camera moves over it as you scroll. */
 (function(){
-'use strict';
-var d=document,root=d.documentElement,$=function(s,p){return (p||d).querySelector(s)},all=function(s,p){return [].slice.call((p||d).querySelectorAll(s))};
-var LAP=1371,RATIO=2946/1107;                       // the lap in ms, the car's length over its width
-var calm=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
-var near=$('.car.near'),close=$('.car.close'),blur=$('.blur'),sharp=$('.near .body'),run=$('.run'),clock=$('#clock');
-var hero=$('.hero'),finish=$('.finish'),pit=$('.pit'),stops=all('.stop'),marks=all('.mark');
-var vw,vh,base,poses,cap,racing=false,frame=0,lastS=0,lastT=0,speed=0,lead=0,live=false;
+var d=document,root=d.documentElement;
+function $(s,e){return (e||d).querySelector(s)}
+function all(s,e){return [].slice.call((e||d).querySelectorAll(s))}
+var track=$('.track'),stage=$('.stage'),car=$('.car'),body=$('.body'),blur=$('.blur'),scenes=all('.scene'),dims=all('.dim');
+$('#race').hidden=false;
+var calm=window.matchMedia('(prefers-reduced-motion: reduce)');
+var K=2946/1107,W,H,step,B,poses=[],at=-2,spot=-1,cur=0,raf=0,last=0,push=0,busyRace=false,came=false;
 
-/* where each partner's logos are on the car: left, top, right, bottom (0 to 1) */
-var spots=[null,
- [[.145,.375,.31,.665],[.685,.372,.85,.66]],
- [[.19,.912,.44,.948],[.42,.873,.57,.892]],
- [[.565,.912,.79,.95],[.43,.892,.56,.906]],
- [[.565,.945,.805,.982],[.41,.854,.575,.874]]];
-/* what the camera looks at in each stop: across, along, and how close on a phone */
-var looks=[[.5,.6,.86],[.5,.52,.98],[.33,.92,1.5],[.66,.92,1.5],[.66,.94,1.5]];
-
-function top(e){var y=0;while(e){y+=e.offsetTop;e=e.offsetParent}return y}
-function ease(t){t=t<0?0:t>1?1:t;return t*t*(3-2*t)}
-function mix(a,b,t){return a+(b-a)*t}
-
-/* 1, 2, 3 ... beside the track, big figures on it every 5 metres */
-function metres(){
- var m=$('.metres'),a=top($('.hero .line')),b=top($('.finish .line')),h='',i;
- m.style.top=a+'px';m.style.height=b-a+'px';
- if(!m.firstChild){for(i=1;i<20;i++)h+='<i style="top:'+i*5+'%">'+i+'\u00a0m</i>'+(i%5?'':'<b style="top:'+i*5+'%">'+i+'</b>');m.innerHTML=h}
- var p=top(pit),q=p+pit.offsetHeight;             // no painted figures where the car is close
- all('b',m).forEach(function(e){var y=top(e);e.style.visibility=y>p-vh0()*.4&&y<q?'hidden':''});
+/* where the camera is in each scene. u,v: a point on the car. x,y: where that point sits on screen. r: turn. w: how wide the car is */
+function place(){
+ W=stage.clientWidth;H=stage.clientHeight;step=H*1.1;
+ track.style.height=Math.round(step*(scenes.length-1)+H)+'px';
+ all('.track>i').forEach(function(a){a.style.top=Math.round(step*a.getAttribute('data-at'))+'px'});
+ B=1107/Math.min(3,Math.max(1,window.devicePixelRatio||1));car.style.width=B+'px';car.style.height=B*K+'px';
+ var wide=W/H>=.9&&W>=560,bar=$('header').offsetHeight;
+ function low(e){return e.offsetTop+e.offsetHeight}
+ var h=$('.hero h1'),f=$('.foot'),a=low(h)-h.offsetHeight*(wide?.17:.1),z=f.offsetTop-(wide?18:16);
+ var t=Math.min(z-a,(wide?.95:2.2)*W/K),L=t*K;
+ poses[0]=L>W*.97?{u:.5,v:1,x:.965,y:(a+z)/2/H,r:-90,w:t}:{u:.5,v:.5,x:.5,y:(a+z)/2/H,r:-90,w:t};
+ a=low($('.race .head'));t=Math.min((H-a)*(wide?.84:.8),(wide?.74:1.25)*W/K);
+ poses[1]={u:.5,v:1,x:wide?.8:.88,y:(a+H)/2/H,r:-90,w:t};
+ a=$('.facts dl').offsetTop-20;
+ poses[2]=wide?{u:.5,v:.66,x:.76,y:.52,r:-32,w:Math.min(H*.8,W*.5)}:{u:.5,v:.72,x:.5,y:(a-(a-bar)*.56)/H,r:-90,w:(a-bar)*1.12};
+ var deals=all('.deal .big');
+ function top(i){var y=deals[i].offsetTop,q=$('.what',deals[i].parentNode);if(wide&&q)y=Math.min(y,q.offsetTop);return y-(wide?H*.045:26)}
+ t=(wide?1.32:2.9)*W/K;poses[3]={u:.223,v:.52,x:.5,y:(top(0)-.16*t)/H,r:-90,w:t};
+ t=wide?Math.min(W*.74,1300):W*1.95;
+ function wing(i,u,v,r){return {u:u,v:v,x:.5,y:(top(i)-(.995-v)*K*t-Math.abs(r)*.006*t)/H,r:r,w:t}}
+ poses[4]=wing(1,wide?.36:.33,.93,4);poses[5]=wing(2,wide?.62:.66,.931,-4);poses[6]=wing(3,wide?.62:.66,.96,3);
+ poses[7]={u:poses[6].u,v:.96,x:.5,y:poses[6].y+(H*1.1+K*t)/H,r:0,w:t};
 }
-function vh0(){return hero.offsetHeight}
-
-function size(car,w){car.style.width=w+'px';car.style.height=w*RATIO+'px'}
-function measure(){
- var L=$('.hero .lane').getBoundingClientRect(),P=$('.pit .lane').getBoundingClientRect(),head=$('.top').offsetHeight;
- vw=root.clientWidth;vh=hero.offsetHeight;
- var slim=$('.team .lane').getBoundingClientRect(),view=window.innerHeight,nose=top($('.hero .line'));
- var w=Math.min(L.width*.76,(nose-head-6)/RATIO),w2=Math.min(slim.width*.76,w);
- var phone=P.width>vw*.9,pw=P.width*.86;
- function lane(r,w){return {x:r.left+r.width/2,w:w,n:nose}}
- function look(i){var l=looks[i],w=phone?P.width*l[2]:pw,cx=P.left+P.width/2,cy=phone?view*.36:view*(i>1?.6:.52);
-  return {x:cx-((phone?l[0]:.5)-.5)*w,w:w,n:cy+(1-l[1])*w*RATIO,m:i}}
- var start=lane(L,w),track=lane(slim,w2),pt=top(pit),pb=pt+pit.offsetHeight;
- // [scroll position where the pose is reached, the one it holds until, pose]
- poses=[[0,0,start],[vh*.7,pt-vh*.42,track]];
- stops.forEach(function(s,i){var c=top(s)+s.offsetHeight/2-view/2,h=vh*(i?.2:.12);poses.push([c-h,c+h,look(i)])});
- poses.push([pb-vh*.86,top(finish)-vh*.62,track],[top(finish)-vh*.12,1e9,start]);
- cap=top($('.finish .line'))+vh*.18;                 // the car stops just past the finish line
- // held at the picture's own size, never larger, so old tablets do not run out of memory
- base=w;size(near,w);close.w=Math.min(phone?P.width*1.5:pw,1107/(window.devicePixelRatio||1));size(close,close.w);
- metres();
+function mix(a,b,f){return a+(b-a)*f}
+function pose(p){
+ var i=Math.max(0,Math.min(poses.length-2,Math.floor(p))),f=p-i,a=poses[i],b=poses[i+1];
+ f=calm.matches?Math.round(f):Math.max(0,Math.min(1,(f-.16)/.68));
+ if(i<6)f=f*f*f*(f*(f*6-15)+10);else f=f*f;
+ return {u:mix(a.u,b.u,f),v:mix(a.v,b.v,f),x:mix(a.x,b.x,f),y:mix(a.y,b.y,f),r:mix(a.r,b.r,f),w:a.w*Math.pow(b.w/a.w,f)};
 }
-function poseAt(s){
- for(var i=1;i<poses.length;i++){
-  var a=poses[i-1],b=poses[i];
-  if(s<=a[1])return a[2];
-  if(s<b[0]){var t=ease((s-a[1])/(b[0]-a[1])),p=a[2],q=b[2];
-   return {x:mix(p.x,q.x,t),w:p.w*Math.pow(q.w/p.w,t),n:mix(p.n,q.n,t),m:t<.25?p.m:t>.75?q.m:0}}
- }
- return poses[poses.length-1][2];
-}
-var shown=-1,isClose=null;
-function mark(i){
- i=i||0;if(i===shown)return;shown=i;
- marks.forEach(function(m,k){var r=spots[i]&&spots[i][k];m.className=m.className.replace(' on','');if(!r)return;
-  m.style.left=r[0]*100+'%';m.style.top=r[1]*100+'%';m.style.width=(r[2]-r[0])*100+'%';m.style.height=(r[3]-r[1])*100+'%';m.className+=' on'});
-}
-function put(x,w,n,b){
- var c=w>base*1.12,car=c?close:near,k=w/(c?close.w:base);if(c&&close.k!==close.w){close.k=close.w;marks.forEach(function(m){m.style.borderWidth=Math.max(1.5,3*close.w/w).toFixed(1)+'px'})}
- if(c!==isClose){isClose=c;near.className='car near'+(c?'':' on');close.className='car close'+(c?' on':'')}
- var t='translate3d('+(x-w/2).toFixed(2)+'px,'+(n-w*RATIO).toFixed(2)+'px,0) scale('+k.toFixed(5)+')';
+function draw(){
+ var q=pose(cur),s=q.w/B;
+ var t='translate3d('+(q.x*W+push).toFixed(1)+'px,'+(q.y*H).toFixed(1)+'px,0) rotate('+q.r.toFixed(3)+'deg) scale('+s.toFixed(4)+') translate('+(-q.u*B).toFixed(1)+'px,'+(-q.v*B*K).toFixed(1)+'px)';
  car.style.webkitTransform=t;car.style.transform=t;
- if(!c){blur.style.opacity=b.toFixed(3);sharp.style.opacity=(b<.6?1:Math.max(.05,1-(b-.6)*3.2)).toFixed(3)}
 }
-function draw(now){
- frame=0;if(!live||racing)return;
- var s=Math.max(0,window.pageYOffset),dt=Math.min(64,Math.max(1,now-lastT)),v=lastT?(s-lastS)/dt:0;
- if(dt>50)v=0;lastS=s;lastT=now;
- speed+=(v-speed)*(1-Math.exp(-dt/70));if(Math.abs(speed)<.004)speed=0;
- var p=poseAt(s),want=Math.max(-.05*vh,Math.min(.07*vh,speed*vh*.022));if(p.m!=null)want=0;
- lead+=(want-lead)*(1-Math.exp(-dt/90));if(Math.abs(lead)<.15)lead=0;
- mark(p.m);put(p.x,p.w,Math.min(p.n+lead,cap-s),Math.min(.85,Math.max(0,Math.abs(speed)-1.4)/5));
- if(speed||lead)ask();
+function goal(){var y=window.pageYOffset-track.offsetTop;return Math.max(0,Math.min(scenes.length-1,y/step))}
+/* words come up when the camera has nearly landed and leave as it sets off, so they never cross */
+function show(p){
+ var n=Math.round(p),lit=calm.matches||Math.abs(p-n)<=.3?n:-1;
+ if(n!==spot){spot=n;dims.forEach(function(e){e.classList.toggle('on',+e.getAttribute('data-at')===n)})}
+ if(lit===at)return;at=lit;
+ scenes.forEach(function(s,i){s.classList.toggle('on',i===lit)});
+ if(lit!==1)settle();
 }
-function ask(){if(!frame)frame=requestAnimationFrame(draw)}
-function onScroll(){if(!frame){lastT=0;ask()}}
+function tick(t){
+ raf=0;var g=goal(),dt=Math.min(64,t-last||16);last=t;
+ cur=calm.matches?g:cur+(g-cur)*(1-Math.exp(-dt/110));if(Math.abs(g-cur)<.0006)cur=g;
+ show(g);draw();if(cur!==g)raf=requestAnimationFrame(tick);
+}
+function ask(){if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}}
+function smear(k){blur.style.opacity=k.toFixed(3);body.style.opacity=(k<.6?1:Math.max(.06,1-(k-.6)*2.6)).toFixed(3)}
 
-/* ---- Go: the page from start to finish in 1.371 seconds ---- */
-var strip=all('.lines'),begin=$('.run .begin'),end=$('.run .end'),raf=0,plate=$('.finish h2'),told=$('#told');
-function hold(e){if(racing&&e.cancelable)e.preventDefault()}
-function keys(e){if(!racing)return;if(e.keyCode===27)stop(false);else if(e.keyCode!==9)e.preventDefault()}
-function move(e,y){var t='translate3d(0,'+y.toFixed(1)+'px,0)'+(e===strip[1]?' scaleX(-1)':'');e.style.webkitTransform=t;e.style.transform=t}
-function go(){
- if(racing)return;
- if(!live||calm.matches){land();return}
- window.scrollTo(0,0);root.className=root.className.replace(' arrive','');racing=true;speed=lead=0;mark(0);
- root.className+=' racing';clock.textContent='0.000';
- var p=poses[0][2],WIND=640,STOP=620,DIST=vh*13,t0=0;
- move(begin,p.n);move(end,-200);put(p.x,p.w,p.n,0);
- // share of the track covered after u of the lap: a hard launch, then flat out
- function far(u){var k=7;return (u-(1-Math.exp(-k*u))/k)/(1-(1-Math.exp(-k))/k)}
- function step(now){
-  if(!racing)return;if(!t0)t0=now;
-  var t=now-t0-WIND,u=t/LAP,y=p.n,b=0,line=p.n,on=0,x=p.x;
-  if(t<0){y=p.n-vh*.035*ease(1+t/WIND);clock.textContent='0.000'}
-  else if(u<1){
-   on=Math.min(1,u*7);var back=vh*.035*Math.max(0,1-u*9);
-   y=p.n-back+vh*.045*Math.sin(Math.PI*u);b=Math.min(.92,u*5);
-   clock.textContent=(Math.floor(t)/1000).toFixed(3);
-   var gone=far(u)*DIST;move(begin,p.n-gone);move(end,p.n+DIST-gone);
-   move(strip[0],-(gone%(vh*1.6)));move(strip[1],-((gone*1.37)%(vh*1.6)));
-  }else{
-   clock.textContent='1.371';var q=Math.min(1,(t-LAP)/STOP),o=1-Math.pow(1-q,3);
-   b=.92*(1-ease(q*1.5));on=1-ease(q*1.4);move(end,p.n-vh*.18*o);move(begin,-300);
-   if(q===1){put(p.x,p.w,p.n,0);stop(true);return}
-  }
-  strip[0].style.opacity=on;strip[1].style.opacity=on*.8;put(x,p.w,y,b);
-  raf=requestAnimationFrame(step);
- }
- raf=requestAnimationFrame(step);
+/* the car drives in once */
+function arrive(){
+ if(came)return;came=true;car.classList.add('in');
+ if(calm.matches||goal()>.4){draw();return}
+ var t0=performance.now(),D=1150,from=-(poses[0].w*K+W*.6);
+ (function f(){var k=Math.min(1,(performance.now()-t0)/D),e=1-Math.pow(1-k,4);
+  push=busyRace?push:from*(1-e);if(!busyRace){smear(Math.min(1,Math.pow(1-k,3)*1.6));draw()}
+  if(k<1&&!busyRace)requestAnimationFrame(f);else if(!busyRace){push=0;smear(0);draw()}})();
 }
-function stop(done){
- cancelAnimationFrame(raf);racing=false;strip[0].style.opacity=strip[1].style.opacity=0;
- root.className=root.className.replace(' racing','');clock.textContent='1.371';
- if(done)land();else{lastT=0;ask()}
-}
-function land(){
- root.className+=root.className.indexOf('arrive')<0?' arrive':'';
- window.scrollTo(0,top(finish));speed=lead=0;lastT=0;ask();
- try{plate.focus({preventScroll:true})}catch(e){}
- told.textContent='';setTimeout(function(){told.textContent='Finished in 1.371 seconds.'},60);
-}
-all('[data-go]').forEach(function(b){b.addEventListener('click',go)});
-['wheel','touchmove'].forEach(function(n){window.addEventListener(n,hold,{passive:false})});
-window.addEventListener('keydown',keys);
 
-/* ---- set up: only when the pictures are in and motion is welcome ---- */
-function ready(i){return new Promise(function(ok,no){if(i.complete&&i.naturalWidth)ok();else{i.addEventListener('load',ok);i.addEventListener('error',no)}})}
-function turnOn(){
- if(calm.matches){if(live){live=false;root.className=root.className.replace(' live','')}metres();return}
- ready(sharp).then(function(){
-  if(calm.matches||live)return;live=true;root.className+=' live';measure();lastT=0;ask();
- },function(){});
-}
-if(window.requestAnimationFrame&&window.Promise)turnOn();
-if(calm.addListener)calm.addListener(turnOn);
-metres();
-var lastW=root.clientWidth;
-function again(){if(racing&&root.clientWidth!==lastW)stop(false);lastW=root.clientWidth;if(racing)return;if(live)measure();else metres();lastT=0;isClose=null;ask()}
-window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',again);window.addEventListener('load',again);
-if(d.fonts&&d.fonts.ready)d.fonts.ready.then(again);
+/* one lap, in the real time: off to the right, back in from the left, stopped at 1.371 seconds */
+var LAP=1371,btn=$('#race'),digits=all('.clock i').filter(function(i){return i.className!=='dot'}),run=0;
+function write(ms){var s=('000'+Math.round(ms)).slice(-4);digits.forEach(function(e,i){if(e.textContent!==s[i])e.textContent=s[i]})}
+function settle(){if(!busyRace)return;busyRace=false;run++;push=0;smear(0);write(LAP);btn.textContent='Race again';draw()}
+btn.addEventListener('click',function(){
+ if(busyRace||calm.matches)return;busyRace=true;var me=++run,q=poses[1],out=W*(1-q.x)+q.w*K*1.15,back=-(W*q.x+q.w*K*.15),t0=performance.now(),wind=260;write(0);
+ (function f(){if(me!==run)return;var t=performance.now()-t0-wind,k;
+  if(t<0){k=1+t/wind;push=-W*.022*Math.sin(k*Math.PI/2);draw()}
+  else if(t<LAP){write(t);
+   if(t<700){k=t/700;push=-W*.022+(out+W*.022)*k*k*k;smear(Math.min(1,k*k*1.5))}
+   else{k=(t-700)/(LAP-700);push=back*Math.pow(1-k,3);smear(Math.min(1,Math.pow(1-k,2)*1.5))}
+   draw()}
+  else{settle();return}
+  requestAnimationFrame(f)})();
+});
 
-/* the big figures stretch out as they arrive */
-var figures=all('.fact .num');
-if(window.IntersectionObserver&&!calm.matches){
- var io=new IntersectionObserver(function(l){l.forEach(function(e){if(e.isIntersecting){e.target.className='num';io.unobserve(e.target)}})},{rootMargin:'0px 0px -22% 0px'});
- figures.forEach(function(f){f.className='num thin';io.observe(f)});
-}
+function size(){place();cur=goal();show(cur);draw()}
+/* keyboard: a button in a scene that is not on screen brings its scene up */
+scenes.forEach(function(s,i){s.addEventListener('focusin',function(){if(i!==at)window.scrollTo(0,track.offsetTop+step*i)})});
+size();
+window.addEventListener('scroll',ask,{passive:true});
+var lw=root.clientWidth,lh=window.innerHeight;
+window.addEventListener('resize',function(){if(root.clientWidth===lw&&stage.clientHeight===H)return;lw=root.clientWidth;settle();size()});
+window.addEventListener('load',size);
+if(d.fonts&&d.fonts.ready)d.fonts.ready.then(size);
+if(location.hash&&$(location.hash.replace(/[^#\w-]/g,'')))setTimeout(function(){var e=$(location.hash.replace(/[^#\w-]/g,''));if(e.parentNode===track)window.scrollTo(0,track.offsetTop+step*e.getAttribute('data-at'))},60);
+if(body.complete&&body.naturalWidth)arrive();else{body.addEventListener('load',arrive);body.addEventListener('error',function(){car.style.display='none'})}
 
 /* ---- the form ---- */
 var form=$('form'),send=$('button',form),status=$('.status',form),busy=false;
