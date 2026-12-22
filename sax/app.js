@@ -62,7 +62,7 @@ let started=false
 function loadModule(file){
  const script=document.createElement('script')
  script.type='module'
- script.src='sax/'+file+'.js?v=39'
+ script.src='sax/'+file+'.js?v=40'
  document.head.appendChild(script)
 }
 function start(){

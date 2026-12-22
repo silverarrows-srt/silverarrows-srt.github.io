@@ -11,27 +11,33 @@ if(s){const g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype
 try{await p.goto(U);if(!rm)await p.waitForSelector('.studio.loaded',{timeout:15000});await p.waitForTimeout(2500);
 const s=await p.evaluate(()=>({o:document.documentElement.scrollWidth-innerWidth,l:document.querySelector('.studio').classList.contains('loaded'),g:!!document.querySelector('#body')}));
 if(s.o>0)no(t,'overflow',s.o);if(!rm&&!s.l)no(t,'car not loaded');if(!rm&&soft&&s.g)no(t,'gpu in cpu mode');
-if(!rm){const hash=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>r(document.querySelector('[data-cam][aria-pressed=true]')?.dataset.cam||'free'))));
-for(const v of ['front','side','top','rear','launch']){await p.click(`[data-cam=${v}]`);await p.waitForTimeout(150);if(await hash()!==v)no(t,'view',v)}
-await p.waitForTimeout(1300);
-await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(100);const bx=await p.locator('#motor').boundingBox();await p.mouse.move(bx.x+w*.6,bx.y+h*.6);await p.mouse.down();await p.mouse.move(bx.x+w*.3,bx.y+h*.6,{steps:4});await p.mouse.up();if(await hash()!=='free')no(t,'drag');
-await p.click('#wind');await p.waitForTimeout(500);await p.click('#wind');
-// the scroll story: parts named in the middle, whole again at both ends
-const go=f=>p.evaluate(f=>{const h=document.querySelector('#home'),i=document.querySelector('.studio').clientHeight;document.documentElement.style.scrollBehavior='auto';scrollTo(0,f?i*.02+f*(h.offsetHeight-i*1.02):0)},f);
-const paper=()=>p.evaluate(()=>+getComputedStyle(document.querySelector('.paper')).opacity),shown=()=>p.evaluate(()=>getComputedStyle(document.querySelector('.intro')).visibility);
-await go(.64);await p.waitForFunction(()=>document.querySelector('.paper').style.opacity==='1'&&[...document.querySelectorAll('.names li:not([hidden])')].every(l=>+l.style.opacity===1)).catch(()=>no(t,'story middle'));
-if(await shown()!=='hidden')no(t,'intro still shown');
-const nm=await p.evaluate(()=>{const top=document.querySelector('header').getBoundingClientRect().bottom,r=[...document.querySelectorAll('.names li:not([hidden])')].map(l=>[l.textContent,l.getBoundingClientRect()]),out=[];if(r.length<5)out.push('names '+r.length);
-r.forEach(([n,a],i)=>{if(a.top<top||a.bottom>innerHeight||a.left<0||a.right>innerWidth)out.push(n+' off page');r.slice(i+1).forEach(([m,b])=>{if(a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom)out.push(n+' on '+m)})});
-document.querySelectorAll('.leads path').forEach(x=>{const d=x.getAttribute('d');if(d&&/NaN|Infinity/.test(d))out.push('line '+d)});return out});nm.forEach(x=>no(t,'story',x));
-await go(1);await p.waitForFunction(()=>[...document.querySelectorAll('.names li')].every(l=>+l.style.opacity===0)).catch(()=>no(t,'story end'));if(await paper()!==1)no(t,'paper at end');
-await go(0);await p.waitForFunction(()=>getComputedStyle(document.querySelector('.intro')).visibility==='visible'&&+document.querySelector('.paper').style.opacity===0).catch(()=>no(t,'story back'));
-await p.click('#explore');await p.waitForTimeout(500);await p.click('#plusZoom');await p.waitForFunction(()=>document.querySelector('#fit').textContent!=='1×').catch(()=>no(t,'zoom'));await p.keyboard.press('Escape');if(await p.locator('.immersive').count())no(t,'esc');
-for(const n of ['signatric','bringcad','colossum','tempest']){await p.click(`[data-partner=${n}] button`);await p.waitForTimeout(1700);if(await p.locator('#spot').isHidden())no(t,'partner',n);await p.click('#wide')}
-}else if(await p.evaluate(()=>document.querySelector('#home').offsetHeight>innerHeight*1.3))no(t,'story runs without motion');
+if(!rm){
+// drag turns the car; a drag further down the page does not
+const pic=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=document.querySelector('#body')||document.querySelector('#motor'),k=document.createElement('canvas');k.width=k.height=48;const x=k.getContext('2d');requestAnimationFrame(()=>{x.drawImage(document.querySelector('#motor'),0,0,48,48);r(x.getImageData(0,0,48,48).data.join())})}))));
+const a0=await pic();await p.mouse.move(w*.6,h*.6);await p.mouse.down();await p.mouse.move(w*.3,h*.6,{steps:4});await p.mouse.up();await p.waitForTimeout(200);if(await pic()===a0)no(t,'drag');
+// go to a point in the scroll story: 0 front, 1 closed again, 2 numbers, 3 to 6 partners
+const go=q=>p.evaluate(t=>{const h=document.querySelector('.studio').clientHeight,y=scrollY,R=[...document.querySelectorAll('.scene')].map(s=>s.getBoundingClientRect()),at=[h*.02,R[0].top+y-h*.7,...R.map(r=>r.top+y+(r.height-h)/2)],i=Math.min(at.length-2,Math.floor(t));scrollTo(0,t?at[i]+(at[i+1]-at[i])*(t-i):0)},q);
+const css=(q,k)=>p.evaluate(([q,k])=>getComputedStyle(document.querySelector(q))[k],[q,k]);
+const crowd=(q,name)=>p.evaluate(q=>{const top=document.querySelector('header').getBoundingClientRect().bottom,r=[...document.querySelectorAll(q)].filter(l=>l.getClientRects().length&&getComputedStyle(l).visibility==='visible').map(l=>{const g=document.createRange();g.selectNodeContents(l);return [l.textContent||l.alt,l.tagName==='IMG'?l.getBoundingClientRect():g.getBoundingClientRect()]}),out=[];if(!r.length)out.push('nothing shown');
+r.forEach(([n,a],i)=>{if(a.top<top-1||a.bottom>innerHeight||a.left<0||a.right>innerWidth)out.push(n+' off page');r.slice(i+1).forEach(([m,b])=>{if(a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)out.push(n+' on '+m)})});return out},q).then(l=>l.forEach(x=>no(t,name,x)));
+await go(.64);await p.waitForFunction(()=>document.querySelector('.paper').style.opacity==='1'&&[...document.querySelectorAll('.names li:not([hidden])')].every(l=>+l.style.opacity===1)).catch(()=>no(t,'drawing'));
+if(await css('.intro','visibility')!=='hidden')no(t,'intro still shown');
+await crowd('.names li:not([hidden])','names');
+const n=await p.evaluate(()=>[...document.querySelectorAll('.leads path')].filter(x=>/NaN|Infinity/.test(x.getAttribute('d'))).length);if(n)no(t,'bad lines');
+for(let k=0;k<5;k++){await go(k+2);await p.waitForFunction(k=>[...document.querySelectorAll('.card')].every((c,i)=>+getComputedStyle(c).opacity===(i===k?1:0)),k).catch(()=>no(t,'scene',k));
+if(k===0&&await css('#stream','opacity')==='0')no(t,'airflow');
+if(k===1&&await css('#sponsors h2','opacity')!=='1')no(t,'partners heading');
+if(k===1&&!/rgba/.test(await css('header','backgroundColor')))no(t,'solid header cuts the car in Chrome');
+await crowd(k?'#sponsors h2,.scene:nth-of-type('+k+') .card>*':'#car h2,#car .title p,#car dt,#car dd','scene '+k)}
+if(+await css('.paper','opacity'))no(t,'paper left on');
+// menu links land on the words, not between them
+for(const [id,q] of [['car','#car .card'],['sponsors','[data-partner=signatric] .card']]){await p.evaluate(id=>{location.hash='';location.hash=id},id);await p.waitForFunction(q=>+getComputedStyle(document.querySelector(q)).opacity===1,q).catch(()=>no(t,'link',id))}
+await p.evaluate(()=>{location.hash='about'});await p.waitForTimeout(300);if(await p.evaluate(()=>document.querySelector('#sponsors h2').getBoundingClientRect().bottom>document.querySelector('#about').getBoundingClientRect().top+2))no(t,'heading over team');
+await go(0);await p.waitForFunction(()=>getComputedStyle(document.querySelector('.intro')).opacity==='1'&&+document.querySelector('.paper').style.opacity===0).catch(()=>no(t,'story back'));
+}else if(await p.evaluate(()=>document.querySelector('.pin').getBoundingClientRect().bottom+4<document.querySelector('#car').getBoundingClientRect().top||getComputedStyle(document.querySelector('.card')).opacity!=='1'))no(t,'story runs without motion');
 await p.fill('[name=name]','Test');await p.fill('[name=email]','a@b.co');await p.fill('[name=message]','Hi');await p.click('form button');await p.waitForTimeout(350);if(await p.textContent('form button')!=='Sent')no(t,'sent',await p.textContent('form button'));await p.waitForTimeout(1000);if(await p.textContent('form button')!=='Send message')no(t,'reset');
 if(await p.evaluate(()=>cls)>.01)no(t,'cls',await p.evaluate(()=>cls));
-const im=await p.evaluate(()=>[...document.images].filter(i=>i.complete&&!i.naturalWidth&&i.src&&!i.closest('#spot')).map(i=>i.src));if(im.length)no(t,'img',im);
+const im=await p.evaluate(()=>[...document.images].filter(i=>i.complete&&!i.naturalWidth&&i.src).map(i=>i.src));if(im.length)no(t,'img',im);
 if(axe&&(w===1440||w===390)&&e==='chromium'){await p.evaluate(axe);const v=await p.evaluate(()=>axe.run().then(r=>r.violations.map(v=>v.id+': '+v.nodes.map(n=>n.target).join(' | '))));v.forEach(x=>no(t,'axe',x))}
 }catch(x){no(t,'throw',x.message.split('\n')[0])}await c.close();console.log('done',e,t)};
 const L=[[1440,900,0],[390,844,0],[820,1180,0],[320,640,0],[1180,820,0],[1920,1080,0],[1440,900,1],[390,844,1],[1440,900,0,1],[844,390,0]];

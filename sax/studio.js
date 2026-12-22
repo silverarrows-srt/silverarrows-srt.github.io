@@ -1,6 +1,6 @@
-import {V,F,T,PART,SHEET,PARTS,makeCar} from './model.js?v=39'
-import {makeGPU} from './gpu.js?v=39'
-import {shift,open,loose,paper,inked,camera,labels} from './unfold.js?v=39'
+import {V,F,T,PART,SHEET,PARTS,makeCar} from './model.js?v=40'
+import {makeGPU} from './gpu.js?v=40'
+import {shift,open,loose,paper,inked,shot,labels,ease} from './unfold.js?v=40'
 const {cos,sin,abs,min,max,exp,sqrt,hypot,PI,ceil,floor}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),mix=(a,b,t)=>a+(b-a)*t,sq=x=>x*x
 const stage=document.querySelector('.studio'),canvas=document.querySelector('#motor'),ctx=canvas.getContext('2d')
@@ -9,17 +9,15 @@ let frame,zbuf,data,pts,tri,verts,running=false,dirty=true,scheduled=0,ready=fal
 let owner,gpu=null,quality=1,lastFrame=0,slow=0,depth=null,depthW=0,depthH=0,depthOf=0,iNear=0,iFar=1
 let mx=0,my=0,scale=0,W,H,camX,camY,camZ,dist,cy,sy,ce,se
 const reduced=matchMedia('(prefers-reduced-motion:reduce)')
-const views={
- launch:[-.715,.268,1,0,.72,0],side:[0,.027,1,0,.73,0],front:[-PI/2,.127,1,0,.77,0],top:[0,PI/2,1,0,.65,0],rear:[PI-.993,.363,1,0,.76,0],
- signatric:[-.21,1.04,2.57,-.09,.93,.59],bringcad:[-1.35,1.04,3.88,-3.035,.265,-.42],colossum:[-1.79,1.04,3.88,-3.035,.265,.42],tempest:[-1.46,1.18,4.04,-3.318,.212,.42]
-}
-for(const pose of Object.values(views))pose.push(pose[2]>1?1:0)
-let pos=views.launch.slice(),move=null,drag=null,selected='launch'
-// fold is how far the scroll story has run. eye is the camera it asks for.
-const home=document.getElementById('home'),sheetOfPaper=stage.querySelector('.paper'),story=labels(stage)
-const header=document.querySelector('header')
-let fold=0,eye=pos,roll=[1,0],lastFold=0
-const opts=[...document.querySelectorAll('[data-cam]')]
+const START=[-.715,.268,1,0,.72,0,0]
+let pos=START.slice(),move=null,drag=null
+// t is how far the page has scrolled the car: 0 the front page, 1 opened and
+// closed again, 2 the numbers, then one for each partner. See unfold.js.
+const ride=document.querySelector('.ride'),pin=ride.querySelector('.pin'),header=document.querySelector('header')
+const scenes=[...ride.querySelectorAll('.scene')],cards=scenes.map(s=>s.querySelector('.card'))
+const front=[pin.querySelector('.intro'),pin.querySelector('.hints')],heading=document.querySelector('#sponsors h2')
+const sheetOfPaper=stage.querySelector('.paper'),shade=stage.querySelector('.shade'),streaks=stage.querySelector('.streaks'),story=labels(stage)
+let t=0,eye=pos,roll=[1,0],lastFold=0
 function point(x,y,z,p=0){
  x+=shift[p*3]-camX;y+=shift[p*3+1]-camY;z+=shift[p*3+2]-camZ
  let X=cy*x-sy*z,k=sy*x+cy*z,Y=ce*y-se*k,D=dist-se*y-ce*k
@@ -51,18 +49,22 @@ function bakeContact(){
 }
 function project(){
  const small=stage.clientWidth<761,tall=stage.clientHeight>stage.clientWidth
- if(fold){const c=camera(fold,pos,tall);eye=c.eye;roll=[cos(c.roll),sin(c.roll)]}else{eye=pos;roll=[1,0]}
- open(fold)
+ const land=stage.clientHeight<590&&!small
+ // The front page: the car sits clear of the headline.
+ const hero=[small?.935:.711,small?.397:land?.46:.527,small?.5:land?.64:.611,small?.594:land?.57:.578]
+ const c=shot(t,pos,hero,header.offsetHeight/stage.clientHeight,tall)
+ eye=c.eye;roll=[cos(c.roll),sin(c.roll)]
+ open(t)
  const yaw=eye[0],elev=eye[1]
  cy=cos(yaw);sy=sin(yaw);ce=cos(elev);se=sin(elev)
  camX=eye[3];camY=eye[4];camZ=eye[5];dist=17+26*se**6+30*(1-abs(sy))**5
- let l=10,r=-10,b=10,t=-10;iNear=0;iFar=1;depthOf=0;const full=stage.classList.contains('immersive'),land=stage.clientHeight<590&&!small
+ let l=10,r=-10,b=10,top=-10;iNear=0;iFar=1;depthOf=0
  const a=verts,p=pts
  for(let i=0;i<a.length;i+=9){
  const o=owner[i/9]*3,x=a[i]+shift[o]-camX,y=a[i+1]+shift[o+1]-camY,z=a[i+2]+shift[o+2]-camZ,X=cy*x-sy*z,k=sy*x+cy*z,Y=ce*y-se*k,D=dist-se*y-ce*k,iz=1/D
  const u=X*dist*iz,w=Y*dist*iz,dx=roll[0]*u-roll[1]*w,dy=roll[1]*u+roll[0]*w
  p[i]=dx;p[i+1]=dy;p[i+2]=iz
- if(dx<l)l=dx;if(dx>r)r=dx;if(dy<b)b=dy;if(dy>t)t=dy
+ if(dx<l)l=dx;if(dx>r)r=dx;if(dy<b)b=dy;if(dy>top)top=dy
  if(iz<iFar)iFar=iz;if(iz>iNear)iNear=iz
  if(gpu)continue
  // Studio strip lights, diffuse fill, edge light and ambient occlusion
@@ -89,32 +91,17 @@ function project(){
  p[i+3]=max(0,value)
  p[i+6]=a[i+6]*iz;p[i+7]=a[i+7]*iz
  }
- const sw=stage.clientWidth,sh=stage.clientHeight
- let maxW=W*(full? 0.9:small? 0.935:.711),maxH=H*(full? 0.68:small? 0.397:land? 0.46:.527)
- let targetX=full||small? 0.50:.611, targetY=full?(small&&sh>sw? 0.453:.5):small? 0.594:.578
- if(land&&!full){targetX=.64;targetY=.57}
+ const maxW=W*c.frame[0],maxH=H*c.frame[1],targetY=c.frame[3]
+ let targetX=c.frame[2]
  // Keep narrow end-on shots on the clear side of the headline.
- if(!small&&!full){
-  const widthRatio=min(maxW,(r-l)*maxH/(t-b))/W
-  targetX+=clamp((.70-widthRatio)/.38)*.082
- }
- // In the story the car takes the middle of the page and leaves room for names.
- if(fold){
-  const f=clamp(fold/.3)**2*(3-2*clamp(fold/.3))
-  const top=header.offsetHeight/stage.clientHeight
-  maxW=mix(maxW,W*(tall?.90:.70),f);maxH=mix(maxH,H*(1-top)*(tall?.61:.8),f)
-  targetX=mix(targetX,.5,f);targetY=mix(targetY,(1+top)/2-(tall?.02:0),f)
- }
+ if(!small&&t<1)targetX+=(1-ease(t,0,.3))*clamp((.70-min(maxW,(r-l)*maxH/(top-b))/W)/.38)*.082
  const zoom=eye[2],off=clamp((zoom-1)/.75)
- const framing=min(maxW/(r-l),maxH/(t-b))
- // Hold the lens steady when orbiting a detail. Avoid sudden magnification at the ends.
+ const framing=min(maxW/(r-l),maxH/(top-b))
+ // Close shots use a fixed lens, so the logo sits still while the camera arrives.
  const fixed=min(.90*W/7.1,.65*H/3.3)
- // Free zoom is relative to the starting view. Presets use an absolute lens
- // so the same wing or wheel stays in frame while the camera orbits it.
  const lens=eye[6]||0
  scale=mix(framing,fixed,lens)*zoom
- if(full)syncZoom(zoom)
- mx=targetX*W-(l+r)/2*scale*(1-off);my=targetY*H+(t+b)/2*scale*(1-off)
+ mx=targetX*W-(l+r)/2*scale*(1-off);my=targetY*H+(top+b)/2*scale*(1-off)
  for(let i=0;i<p.length;i+=9){p[i]=mx+scale*p[i];p[i+1]=my-scale*p[i+1]}
 }
 // Triangle depth test, smooth lighting and perspective-correct UVs. No GPU is required.
@@ -158,7 +145,7 @@ function raster(){
  }
  sc.putImageData(frame,0,0)
 }
-// A small depth map, made only when a tap or the airflow has to know what is in front.
+// A small depth map, made only when the airflow has to know what is in front.
 function depthAt(x,y){
  if(x<0||y<0||x>=W||y>=H)return 0
  if(!gpu)return zbuf[(x|0)+(y|0)*W]
@@ -221,11 +208,11 @@ function paint(moving){
  project()
  if(gpu){
   const pad=(iNear-iFar)*.01
-  if(!gpu.draw({W,H,cy,sy,ce,se,dist,scale,mx,my,cam:[camX,camY,camZ],near:iNear+pad,far:iFar-pad,roll,shift,ink:inked(fold),pen:max(1,W/stage.clientWidth*(tall?.44:.58)),page:PAGE})){dropGPU();return paint(moving)}
+  if(!gpu.draw({W,H,cy,sy,ce,se,dist,scale,mx,my,cam:[camX,camY,camZ],near:iNear+pad,far:iFar-pad,roll,shift,ink:inked(t),pen:max(1,W/stage.clientWidth*(tall?.44:.58)),page:PAGE})){dropGPU();return paint(moving)}
  }else raster()
  ctx.clearRect(0,0,W,H)
  // The ground shadow belongs to a whole car. It leaves as the parts do.
- const whole=1-loose(fold),soft=whole*(1-.45*paper(fold))
+ const whole=1-loose(t),soft=whole*(1-.45*paper(t))
  if(whole>0){
   shadow(-.33,0,4.22,1.99,.86*soft);shadow(-.13,0,3.78,1.32,.95*soft)
   for(let x of [-2.17,1.73])for(let s of [-1,1]){
@@ -235,7 +222,7 @@ function paint(moving){
   shadow(-3.18,0,.9,1.27,.76*soft);shadow(2.7,0,.82,1.28,.8*soft)
  }
  if(!gpu)ctx.drawImage(sheet,0,0)
- if(windOn)drawFlow(performance.now())
+ if(windy)drawFlow(performance.now())
 }
 // Trade sharpness for speed only while the car is moving, and only if this device needs it.
 function pace(now,moving){
@@ -265,232 +252,98 @@ function trace(now){
   spark.fillRect(x+off*unit*34*(n+.5),y+off*n*unit*37,unit*(1+off*6),unit*(1.18-.4*a))
  }
 }
-// The story follows the scroll with a little give, forwards and backwards.
-const tells=()=>!reduced.matches&&!immersive()&&home.offsetHeight>stage.clientHeight*1.5
+// Where the page is, from the real positions of the sections on it.
+const tells=()=>!reduced.matches&&ride.offsetHeight>stage.clientHeight*1.5
 function target(){
  if(!tells())return 0
- const r=home.getBoundingClientRect()
- return clamp((-r.top-stage.clientHeight*.02)/(r.height-stage.clientHeight*1.02))
+ const h=stage.clientHeight,rects=scenes.map(s=>s.getBoundingClientRect())
+ const at=[ride.getBoundingClientRect().top+h*.02,rects[0].top-h*.7,...rects.map(r=>r.top+(r.height-h)/2)]
+ if(at[0]>=0)return 0
+ for(let i=1;i<at.length;i++)if(at[i]>0)return i-1+at[i-1]/(at[i-1]-at[i])
+ return at.length-1
 }
+// Follow the scroll with a little give. A jump from the menu lands at once.
 function follow(now){
  const want=target()
- if(want===fold)return false
- const dt=lastFold?min(64,now-lastFold):16,next=mix(fold,want,1-exp(-dt/110))
+ if(want===t)return false
+ const dt=lastFold?min(64,now-lastFold):16,next=abs(want-t)>1.4?want:mix(t,want,1-exp(-dt/110))
  lastFold=now
- if(!fold){move=null;drag=null;arrival=0;if(windOn)windMode(false)}
- fold=abs(next-want)<.0005?want:next
- if(fold===want)lastFold=0
- const gone=clamp(fold/.07),clear=String(1-gone)
- for(const el of chrome){el.style.opacity=fold?clear:'';el.style.visibility=gone===1?'hidden':''}
- sheetOfPaper.style.opacity=paper(fold)
+ if(!t){move=null;drag=null;arrival=0}
+ t=abs(next-want)<.0005?want:next
+ if(t===want)lastFold=0
+ dress()
  return true
 }
-const chrome=[home.querySelector('.intro'),stage.querySelector('.viewbar')]
+const fade=(el,v)=>{el.style.opacity=v;el.style.visibility=v>0?'':'hidden'}
+// Text and light for this point on the page.
+function dress(){
+ const on=tells()
+ front.forEach(el=>fade(el,on?1-clamp(t/.07):1))
+ cards.forEach((el,i)=>fade(el,on?1-ease(abs(t-i-2),.1,.22):1))
+ fade(heading,on?ease(t,2.78,2.9):1)
+ sheetOfPaper.style.opacity=paper(t)
+ shade.style.opacity=stage.clientHeight>stage.clientWidth?ease(t,1.4,1.85):ease(t,2.4,2.9)
+ streaks.style.opacity=t>1?.66*(1-ease(t,2.2,2.6)):''
+ const air=on?1-ease(abs(t-2),.12,.24):0
+ stream.style.opacity=air
+ if(!!air!==windy)blow(!!air)
+}
 function schedule(){if(!scheduled&&ready&&visible())scheduled=requestAnimationFrame(step)}
 function step(now){
  scheduled=0
  if(!ready||!visible())return
  const told=follow(now)
  if(move){
- let t=clamp((now-move.start)/move.time),s=t*t*(3-2*t)
- pos=move.from.map((v,i)=>mix(v,move.to[i],s))
- if(move.pull){
-  const pull=move.pull*16*s*s*(1-s)*(1-s)
-  pos[2]=mix(pos[2],1.16,pull)
-  pos[6]*=1-pull
+  const k=clamp((now-move.start)/move.time),s=k*k*(3-2*k)
+  pos=move.from.map((v,i)=>mix(v,move.to[i],s))
+  if(k>=1)move=null
  }
- if(t>=1)move=null
- }
- let moving=!!(move||drag||told)
+ const moving=!!(move||drag||told)
  pace(now,moving)
- if(dirty||moving||running){paint(moving);trace(now);dirty=false
-  story.draw(fold,(part,at)=>{const [x,y]=point(at[0],at[1],at[2],part),k=stage.clientWidth/W;return [(mx+scale*x)*k,(my-scale*y)*k]})
-  stage.classList.add("loaded")}
+ if(dirty||moving||running){
+  paint(moving);trace(now);dirty=false
+  story.draw(t,(part,at)=>{const [x,y]=point(at[0],at[1],at[2],part),k=stage.clientWidth/W;return [(mx+scale*x)*k,(my-scale*y)*k]})
+  stage.classList.add('loaded')
+ }
  running=moving
  if(move||told)schedule()
 }
-function mark(name){
- selected=name
- stage.classList.toggle('aimed',name!=='launch')
- opts.forEach(o=>o.setAttribute('aria-pressed',o.dataset.cam===name))
-}
-export function view(name,time=1180){
- mark(name)
- let to=views[name].slice(),d=to[0]-pos[0]
- to[0]=pos[0]+Math.atan2(sin(d),cos(d))
- const pull=pos[2]>1.35&&to[2]>1.35?clamp((abs(pos[3]-to[3])-.75)*.24,0,.91):0
- move={from:pos.slice(),to,pull,start:performance.now(),time:reduced.matches?1:time+pull*400}
+// Drag to turn, on the front page only. Up and down still scrolls the page.
+function press(id,x,y){if(!t&&!drag){move=null;drag={id,x,y,a:pos[0],e:pos[1],moved:false}}}
+function track(id,x,y){
+ if(!drag||drag.id!==id)return false
+ const dx=x-drag.x,dy=y-drag.y
+ if(!drag.moved&&(abs(dy)>abs(dx)||abs(dx)+abs(dy)<3))return false
+ drag.moved=true
+ pos[0]=drag.a+dx*(stage.clientWidth<720?.011:.006)
+ pos[1]=clamp(drag.e+dy*.005,.025,PI/2)
  dirty=true;schedule()
+ return true
 }
-const wide=document.getElementById('wide')
-let previousFocus=null,returnY=0
-function expand(flag){
- if(flag===immersive())return
- if(flag)canvas.addEventListener('wheel',zoomWheel,{passive:false})
- else canvas.removeEventListener('wheel',zoomWheel)
- if(flag){
-  returnY=window.pageYOffset
-  previousFocus=document.activeElement
-  document.body.style.top=-returnY+'px'
- }else document.body.style.top=''
- if(!flag)windMode(false)
- document.querySelectorAll("header,footer,main> :not(#home),.intro").forEach(el=>el.inert=flag)
-
- stage.classList.toggle('immersive',flag);document.body.classList.toggle('lock',flag);wide.setAttribute('aria-pressed',flag)
- wide.title=flag?'Exit full view':'Full view';wide.setAttribute('aria-label',wide.title)
- if(!flag){
-  resetSpot();clearGesture();mark('launch')
-  move=null;pos=views.launch.slice()
-  const focusTarget=previousFocus||wide
-  focusTarget.focus({preventScroll:true})
-  window.scrollTo(0,returnY)
- }
- else {fold=0;sheetOfPaper.style.opacity=0;for(const el of chrome)el.style.opacity=el.style.visibility='';canvas.focus({preventScroll:true})}
- dirty=true;schedule()
-}
-export function partner(name){
- windMode(false);expand(true);view(name,1450)
- let box=document.getElementById('spot')
- box.hidden=false;box.querySelector('img').src='images/sponsors/'+name+'.png'
- let link=document.querySelector('[data-partner="'+name+'"]')
- box.querySelector('img').alt=link.querySelector('img').alt
- box.querySelector('p').textContent=link.querySelector('p').textContent
-}
-const fit=document.getElementById('fit'),minus=document.getElementById('minus'),plus=document.getElementById('plusZoom')
-const immersive=()=>stage.classList.contains('immersive')
-let lastFactor=''
-function syncZoom(z){
- const label=Number(z.toFixed(1))+'×'
- if(lastFactor!==label){fit.textContent=label;lastFactor=label}
- if(minus.disabled!==(z<=1.001))minus.disabled=z<=1.001
- if(plus.disabled!==(z>=4.99))plus.disabled=z>=4.99
-}
-function resetSpot(){document.getElementById('spot').hidden=true}
-function adjustZoom(factor,focus=null,instant=false){
- if(!immersive())return
- let z=clamp(factor,1,5)
- const to=pos.slice()
- if(z===1){
-  resetSpot();to.splice(3,4,0,.72,0,0)
- }else if(focus)to.splice(3,3,...focus)
- to[2]=z
- mark('')
- if(instant||reduced.matches){pos=to;move=null}
- else move={from:pos.slice(),to,start:performance.now(),time:focus?560:285,zoom:true}
- dirty=true;schedule()
-}
-const intended=()=>move&&move.zoom?move.to[2]:pos[2]
-plus.onclick=()=>adjustZoom(intended()*1.35)
-minus.onclick=()=>adjustZoom(intended()/1.35)
-fit.onclick=()=>adjustZoom(1)
-// Invert the last projection at the depth of the visible surface under the finger.
-function atSurface(clientX,clientY){
- if(!W||!ready)return null
- const rect=canvas.getBoundingClientRect()
- const x=Math.round((clientX-rect.left)*W/rect.width),y=Math.round((clientY-rect.top)*H/rect.height)
- if(x<0||x>=W||y<0||y>=H)return null
- const hit=depthAt(x,y)
- if(!hit)return null
- const d=1/hit,X=(x-mx)*d/(scale*dist),Y=(my-y)*d/(scale*dist),along=dist-d
- const k=ce*along-se*Y
- return [camX+cy*X+sy*k,camY+ce*Y+se*along,camZ-sy*X+cy*k]
-}
-opts.forEach(o=>o.addEventListener('click',()=>{resetSpot();view(o.dataset.cam)}))
-wide.onclick=()=>expand(!stage.classList.contains('immersive'))
-document.getElementById('explore').onclick=()=>{expand(true);view('side')}
-document.addEventListener('keydown',e=>{
- if(!stage.classList.contains('immersive'))return
- if(e.key==='Escape')expand(false)
- if(e.key==='Tab'){
- let elements=[canvas,...[...stage.querySelectorAll('button')].filter(b=>!b.disabled&&b.getClientRects().length)],edge=e.shiftKey?elements[0]:elements[elements.length-1]
- if(document.activeElement===edge){e.preventDefault();elements[e.shiftKey?elements.length-1:0].focus()}
- }
-})
-let contacts=new Map(),pinch=null,lastTap=null
-function clearGesture(){contacts.clear();pinch=null;drag=null;lastTap=null}
-function begin(p){drag={id:p.id,x:p.x,y:p.y,a:pos[0],e:pos[1],moved:false}}
-function press(e){
- if(e.button!==0||contacts.size>=(immersive()?2:1))return
- if(fold)return
- move=null
- const p={id:e.pointerId,x:e.clientX,y:e.clientY}
- contacts.set(p.id,p);if(canvas.setPointerCapture&&window.PointerEvent)canvas.setPointerCapture(p.id)
- if(contacts.size===1){begin(p);return}
- const [a,b]=contacts.values()
- pinch={size:max(1,hypot(b.x-a.x,b.y-a.y)),z:pos[2],focus:pos[2]<1.1?atSurface((a.x+b.x)/2,(a.y+b.y)/2):null}
- drag.moved=true;lastTap=null
-}
-function track(e){
- const p=contacts.get(e.pointerId)
- if(!p||!drag)return
- p.x=e.clientX;p.y=e.clientY
- if(pinch){
-  const [a,b]=contacts.values()
-  adjustZoom(pinch.z*hypot(b.x-a.x,b.y-a.y)/pinch.size,pinch.focus,true)
-  return
- }
- let dx=p.x-drag.x,dy=p.y-drag.y
- if(!immersive()&&!drag.moved&&abs(dy)>abs(dx))return
- if(abs(dx)+abs(dy)<3&&!drag.moved)return
- drag.moved=true;lastTap=null
- mark('');pos[0]=drag.a+dx*(stage.clientWidth<720? 0.011:.006)/sqrt(pos[2])
- pos[1]=clamp(drag.e+dy*.005/sqrt(pos[2]),.025,PI/2)
- dirty=true;schedule()
-}
-function drop(e){
- if(!contacts.delete(e.pointerId))return
- if(contacts.size){pinch=null;begin(contacts.values().next().value);drag.moved=true;return}
- if(immersive()&&drag&&!drag.moved&&e.type==='pointerup'){
-  const now=performance.now(),x=e.clientX,y=e.clientY
-  if(lastTap&&now-lastTap.time<330&&hypot(x-lastTap.x,y-lastTap.y)<32){
-   const hit=atSurface(x,y)
-   if(pos[2]>1.15)adjustZoom(1)
-   else if(hit){resetSpot();adjustZoom(2.5,hit)}
-   lastTap=null
-  }else lastTap={time:now,x,y}
- }
- const changed=drag&&drag.moved
- drag=null;pinch=null
- if(changed){dirty=true;schedule()}
-}
+function drop(id){if(drag&&drag.id===id){drag=null;dirty=true;schedule()}}
 if(window.PointerEvent){
- canvas.addEventListener('pointerdown',press)
- canvas.addEventListener('pointermove',track)
- for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,drop)
+ canvas.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return
+  press(e.pointerId,e.clientX,e.clientY);canvas.setPointerCapture(e.pointerId)
+ })
+ canvas.addEventListener('pointermove',e=>track(e.pointerId,e.clientX,e.clientY))
+ for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,e=>drop(e.pointerId))
 }else{
- // Safari before pointer capture. Keep vertical scrolling outside full view.
- function sendTouch(e){
-  const start=e.type==='touchstart',moving=e.type==='touchmove'
-  for(let i=0;i<e.changedTouches.length;i++){
-   const p=e.changedTouches[i]
-   if(moving&&drag&&!immersive()&&!drag.moved&&abs(p.clientY-drag.y)>abs(p.clientX-drag.x)){
-    clearGesture();return
-   }
-   if(moving&&drag&&e.cancelable)e.preventDefault()
-   const handle=start?press:moving?track:drop
-   handle({pointerId:p.identifier,button:0,clientX:p.clientX,clientY:p.clientY,type:e.type==='touchend'?'pointerup':e.type})
-  }
- }
- for(const name of ['touchstart','touchmove','touchend','touchcancel'])canvas.addEventListener(name,sendTouch,{passive:false})
-}
-function zoomWheel(e){
- if(!immersive()||!e.deltaY||e.ctrlKey)return
- e.preventDefault()
- const focus=pos[2]===1?atSurface(e.clientX,e.clientY):null
- adjustZoom(pos[2]*exp(-clamp(e.deltaY*(e.deltaMode?16:1),-150,150)*.002),focus,true)
+ // Safari before pointer events.
+ const each=(e,f)=>{for(let i=0;i<e.changedTouches.length;i++){const p=e.changedTouches[i];f(p.identifier,p.clientX,p.clientY)}}
+ canvas.addEventListener('touchstart',e=>each(e,press),{passive:true})
+ canvas.addEventListener('touchmove',e=>each(e,(...p)=>{if(track(...p)&&e.cancelable)e.preventDefault()}),{passive:false})
+ for(const name of ['touchend','touchcancel'])canvas.addEventListener(name,e=>each(e,drop))
 }
 canvas.addEventListener('keydown',e=>{
- if(fold)return
- if(immersive()&&['+','=','-','0'].includes(e.key)){
-  e.preventDefault();adjustZoom(e.key==='0'?1:intended()*(e.key==='-'?1/1.35:1.35));return
- }
- if(e.key==='Home'){resetSpot();view('launch');e.preventDefault();return}
- let dirs={ArrowLeft:[-.19,0],ArrowRight:[.19,0],ArrowUp:[0,.14],ArrowDown:[0,-.14]}
- let k=dirs[e.key];if(!k)return;e.preventDefault();mark('');move=null;pos[0]+=k[0];pos[1]=clamp(pos[1]+k[1],.025,PI/2);dirty=true;schedule()
+ const k={ArrowLeft:[-.19,0],ArrowRight:[.19,0],ArrowUp:[0,.14],ArrowDown:[0,-.14]}[e.key]
+ if(t||!k)return
+ e.preventDefault();move=null
+ pos[0]+=k[0];pos[1]=clamp(pos[1]+k[1],.025,PI/2);dirty=true;schedule()
 })
 // Qualitative streamlines are tied to the car coordinates, never to screen pixels.
-const stream=document.getElementById('stream'),flow=stream.getContext('2d'),wind=document.getElementById('wind')
-let windOn=false,flowRAF=0
+const stream=document.getElementById('stream'),flow=stream.getContext('2d')
+let windy=false,flowRAF=0
 const paths=[]
 for(let k=-5;k<=5;k++){
  let line=[],z=k*.265,edge=Math.abs(z)
@@ -505,7 +358,7 @@ for(let k=-5;k<=5;k++){
  paths.push(line)
 }
 function drawFlow(now){
- if(!windOn||!W||!visible())return
+ if(!windy||!W||!visible())return
  const f=min(1.7,devicePixelRatio)
  if(stream.width!==Math.round(stage.clientWidth*f)||stream.height!==Math.round(stage.clientHeight*f)){
   stream.width=Math.round(stage.clientWidth*f);stream.height=Math.round(stage.clientHeight*f)
@@ -526,17 +379,12 @@ function drawFlow(now){
  }
  flow.restore()
 }
-function flowLoop(t){if(!windOn||!visible())return;if(!running)drawFlow(t);flowRAF=requestAnimationFrame(flowLoop)}
-function windMode(active){
- windOn=active;cancelAnimationFrame(flowRAF)
- wind.setAttribute('aria-pressed',active);wind.title=active?'Hide airflow':'Show airflow';wind.setAttribute('aria-label',wind.title)
- document.getElementById('windLabel').hidden=!active
- if(!ready||!W)return
- if(!active){flow.clearRect(0,0,stream.width,stream.height);return}
- {resetSpot();if(pos[2]>1.01||move&&move.to[2]>1.01)view('launch')}
- drawFlow(performance.now());if(!reduced.matches)flowRAF=requestAnimationFrame(flowLoop)
+function flowLoop(now){if(!windy||!visible()){flowRAF=0;return}if(!running)drawFlow(now);flowRAF=requestAnimationFrame(flowLoop)}
+function blow(on){
+ windy=on;cancelAnimationFrame(flowRAF);flowRAF=0
+ if(on)flowRAF=requestAnimationFrame(flowLoop)
+ else flow.clearRect(0,0,stream.width,stream.height)
 }
-wind.onclick=()=>windMode(!windOn)
 function visible(){
  if(document.hidden||reduced.matches)return false
  const r=stage.getBoundingClientRect()
@@ -548,8 +396,8 @@ function refresh(){
   cancelAnimationFrame(flowRAF);flowRAF=0
   return
  }
- if(dirty||move||running||target()!==fold)schedule()
- if(windOn&&!flowRAF)flowRAF=requestAnimationFrame(flowLoop)
+ if(dirty||move||running||target()!==t)schedule()
+ if(windy&&!flowRAF)flowRAF=requestAnimationFrame(flowLoop)
 }
 let lastW=0,lastH=0
 function resize(){
@@ -564,13 +412,7 @@ if(window.IntersectionObserver)new IntersectionObserver(refresh).observe(stage)
 window.addEventListener('scroll',refresh,{passive:true})
 window.addEventListener('resize',resize)
 document.addEventListener('visibilitychange',refresh)
-const partnerButtons=document.querySelectorAll('[data-partner] button')
-function preference(){
- if(reduced.matches&&immersive())expand(false)
- document.getElementById('explore').hidden=reduced.matches
- partnerButtons.forEach(el=>el.hidden=reduced.matches)
- resize()
-}
+function preference(){if(reduced.matches){t=0;dress()}resize()}
 makeCar().then(()=>{
  verts=new Float32Array(V.length*9)
  V.forEach((v,i)=>verts.set(v,i*9))
@@ -586,13 +428,15 @@ makeCar().then(()=>{
   gpu.onlost=dropGPU
  }
  ready=true
- partnerButtons.forEach(el=>el.onclick=()=>partner(el.parentNode.dataset.partner))
  reduced.addListener(preference)
  // Swing in from the side, unless the still car is already on screen.
  const still=stage.querySelector('.backup')
- if(visible()&&!move&&!drag&&!target()&&selected==='launch'&&getComputedStyle(still).opacity<.05){
+ if(visible()&&!move&&!drag&&!target()&&getComputedStyle(still).opacity<.05){
   pos=[-.084,.148,.94,0,.72,0,0];arrival=performance.now()
-  view('launch',1650)
+  move={from:pos.slice(),to:START.slice(),start:arrival,time:1650}
  }
  preference()
-}).catch(err=>{stage.classList.add('offline');console.error(err)})
+}).catch(err=>{
+ // No live car: fall back to the plain page with the still picture.
+ document.documentElement.className='';console.error(err)
+})

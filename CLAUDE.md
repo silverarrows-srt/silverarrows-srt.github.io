@@ -7,18 +7,21 @@ When something changes (a decision, a status, a filled-in detail), update this f
 - The user compared both and said the ChatGPT site is better, then picked "ChatGPT's site as base". It is on branch `claude/eager-allen-gq3t9w`, built from `chatgpt/sa-x-3d` (their PR #6, "review-6"). NOT merged. Merge only with the user's yes.
 - The council v2 to v15 design (PR #5, `claude/laughing-curie-1nayu5`) is kept there, untouched. The design sections below describe THAT site, not this one. The facts, hard rules and working style below still apply to both.
 - What this site is: `index.html` + `sax/` (style.css, app.js, studio.js = the 3D showroom, model.js = the car, gpu.js = graphics-chip renderer, unfold.js = the scroll story). Archivo font. The legal pages and 404 still use `css/style.css`.
-- The hero car is a made-up 3D model. The user accepted that for the hero only ("it's just a design in the front page"). The gallery uses the team's real renders only.
+- The hero car is a made-up 3D model. The user accepted that for the hero only ("it's just a design in the front page"). The Team section uses the team's real photo and renders only.
 - Changes made on top of review-6:
   - `gpu.js`: the same car, lights and materials drawn with WebGL, so it is sharp and smooth (about 1.4 ms of script a frame, was 11.6 ms). The old software renderer stays as the fallback, back at the first site's sharpness. Sharpness drops only while moving, and only on slow devices.
   - Arrival effect from the first site is back (car swings in from the side, light particles, 36 streaks). The still image shows only if the car takes over 1.4 s.
-  - Real rear render in the gallery, email is a link, "Sent" holds 1 s, more space between words, print rules, `llms.txt`.
-- Scroll story (22 Dec 2026, user: like the animejs.com engine, "make simple", "remove what you think is too much"):
-  - `#home` is 480vh tall with a sticky `.pin`. `sax/unfold.js` holds the whole timeline as plain functions of one number (0 to 1): parts leave, the page goes from black to paper, the car becomes a line drawing, six names draw in, then it all closes again. It runs backwards on scroll up. It moves the front-page 3D car itself, not a second picture.
-  - The line drawing is a second pass in `gpu.js` (notes surface direction, sheet and depth, then inks where they change). Parts and sheets are tagged in `model.js`. Without WebGL the car stays solid but still opens up. Reduced motion, no JS and print: one normal screen.
+  - Real rear render, email is a link, "Sent" holds 1 s, more space between words, print rules, `llms.txt`.
+- The car carries the page (22 Dec 2026, user: likes animejs.com and 17 other sites, but "keep it simple and usual for a students team", like racing team and driver sites but "lowkey", "remove what you think is too much"):
+  - `.ride` holds a sticky `.pin` (the 3D car, stays on screen) and ordinary sections that scroll over it. Order: black front page, parts open, paper line drawing with six names, closes, side view with the numbers and airflow, then one screen per partner with the camera on that partner's logo on the car.
+  - After it, a plain page: "Five students" with the team's real mat photo and 2 renders, the season, contact.
+  - `sax/unfold.js` is the whole timeline as plain functions of one number: 0 to 1 the car opens and closes, 2 the numbers, 3 to 6 the partners. `studio.js` works that number out from where the sections really are, so menu links just work. It runs backwards on scroll up.
+  - The line drawing is a second pass in `gpu.js`. Parts and sheets are tagged in `model.js`. Without WebGL the car stays solid but still opens up. Reduced motion, no JS and print: a normal page with the still car.
   - No gears: the real car has none. The inside is the gas cartridge, axles and body. The cartridge's hidden half is a plain cylinder.
-  - Removed as too much: the old flat exploded drawing and its slider (628 KB), the part picker, the camera tour, the second partner logo strip, the small full-view button on the hero, the repeat still of the car.
+  - Removed as too much: full view, zoom, the 5 view buttons, the airflow button (it now runs by itself with the numbers), partner pop-ups and "View on car" buttons, the nose render, the old flat exploded drawing.
+  - Keep the solid header at `#090909fa`, never fully solid: Chrome then drops the bottom strip of the 3D car (seen here in headless Chromium; Safari's engine is fine). `site.js` checks it.
 - Test: `.claude/tests/site.js <chromium|webkit|firefox>` (needs a local server on port 8790; run one browser at a time, or slow frames look like failures).
-- Bump `?v=39` everywhere (index.html, app.js, studio.js, unfold.js) on every change.
+- Bump `?v=40` everywhere (index.html, app.js, studio.js, unfold.js) on every change.
 
 ## What this is
 - The website is for a friend's team, **Silver Arrows STEM Racing Team** (Instagram @silverarrows_srt).
