@@ -86,6 +86,37 @@ void main(){
  float edge=smoothstep(0.,.55,ink);
  gl_FragColor=vec4(mix(page,vec3(.09),edge),1.)*max(solid,edge)*amount;
 }`
+// The lens. It smears the finished picture along the camera's own path, the way
+// a shutter does, and lets everything away from the logo on show go soft and dim.
+const optics=taps=>`
+precision highp float;
+varying highp vec2 at;
+uniform sampler2D shot;
+uniform mat3 back;
+uniform vec4 focus;
+uniform vec2 shape;
+uniform float shutter;
+void main(){
+ vec2 n=at*2.-1.;
+ vec3 q=back*vec3(n,1.);
+ vec2 go=(n-q.xy/q.z)*.5*shutter;
+ go*=min(1.,.09/max(length(go*vec2(shape.x,1.)),.0001));
+ vec2 d=(at-focus.xy)*vec2(shape.x,1.);
+ float away=smoothstep(focus.z,focus.z*2.7,length(d*vec2(.62,1.)))*focus.w;
+ float soft=away*shape.y;
+ float grain=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+ float angle=grain*6.283;
+ vec2 arm=vec2(cos(angle),sin(angle));
+ vec4 sum=vec4(0.);
+ for(int i=0;i<${taps};i++){
+  float f=(float(i)+grain)/${taps}.;
+  sum+=texture2D(shot,at+go*(f-.5)+arm*sqrt(f)*soft*vec2(1./shape.x,1.));
+  arm=vec2(arm.x*-.7374-arm.y*.6755,arm.x*.6755+arm.y*-.7374);
+ }
+ sum/=${taps}.;
+ float light=mix(1.,mix(1.3,.5,smoothstep(0.,focus.z*2.7,length(d*vec2(.62,1.)))),focus.w);
+ gl_FragColor=vec4(min(sum.rgb*light,vec3(sum.a)),sum.a);
+}`
 // Marks are resized to power-of-two sheets so every browser can mip them.
 function sheetOf(level){
  const w=Math.pow(2,Math.ceil(Math.log2(level.w))),h=Math.pow(2,Math.ceil(Math.log2(level.h)))
@@ -120,10 +151,10 @@ export function makeGPU(verts,F,T,materials,occlusion,PART,SHEET,parts){
   gl.linkProgram(program)
   if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null
   const at={}
-  for(const name of ['cam','turn','lens','view','near','inked','roll','shift','px','amount','page'])at[name]=gl.getUniformLocation(program,name)
+  for(const name of ['cam','turn','lens','view','near','inked','roll','shift','px','amount','page','back','focus','shape','shutter'])at[name]=gl.getUniformLocation(program,name)
   return {program,at}
  }
- const paint=build(vertex(parts),pixel),sketch=build(vertex(parts),note),draft=build(cover,pen)
+ const paint=build(vertex(parts),pixel),sketch=build(vertex(parts),note),draft=build(cover,pen),full=build(cover,optics(10))
  if(!paint)return null
  const count=verts.length/9,size=16,data=new Float32Array(count*size)
  for(let i=0;i<count;i++){
@@ -173,7 +204,7 @@ export function makeGPU(verts,F,T,materials,occlusion,PART,SHEET,parts){
  gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS)
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
  gl.clearColor(0,0,0,0)
- let lost=false,pad=null,padW=0,padH=0
+ let lost=false,pad=null,padW=0,padH=0,shot=null,shotW=0,shotH=0,light=null
  function notebook(w,h){
   if(!pad)pad={frame:gl.createFramebuffer(),image:gl.createTexture(),depth:gl.createRenderbuffer()}
   gl.bindTexture(gl.TEXTURE_2D,pad.image)
@@ -196,6 +227,38 @@ export function makeGPU(verts,F,T,materials,occlusion,PART,SHEET,parts){
   gl.uniform2f(at.near,o.far,o.near)
   gl.uniform2f(at.roll,o.roll[0],o.roll[1])
   gl.uniform3fv(at.shift,o.shift)
+ }
+ // One big triangle over the whole picture.
+ function sweep(){
+  gl.bindBuffer(gl.ARRAY_BUFFER,square)
+  gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)
+  // The other inputs are not read here, but must still point somewhere valid.
+  for(let i=1;i<names.length;i++)gl.disableVertexAttribArray(i)
+  gl.drawArrays(gl.TRIANGLES,0,3)
+  for(let i=1;i<names.length;i++)gl.enableVertexAttribArray(i)
+  gl.enable(gl.DEPTH_TEST)
+  useMesh()
+ }
+ function photograph(o){
+  if(!shot){
+   shot=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,shot)
+   for(const [k,v] of [['MIN_FILTER',gl.LINEAR],['MAG_FILTER',gl.LINEAR],['WRAP_S',gl.CLAMP_TO_EDGE],['WRAP_T',gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_'+k],v)
+  }
+  gl.bindTexture(gl.TEXTURE_2D,shot)
+  if(shotW===o.W&&shotH===o.H)gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,0,0,o.W,o.H)
+  else{gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGBA,0,0,o.W,o.H,0);shotW=o.W;shotH=o.H}
+  // Slow devices get a cheaper lens.
+  if(o.lens.weak&&!light)light=build(cover,optics(4))
+  const lens=o.lens.weak&&light||full,[x,y,w,h]=o.lens.box
+  gl.enable(gl.SCISSOR_TEST);gl.scissor(x,y,w,h)
+  gl.useProgram(lens.program)
+  gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND)
+  gl.uniformMatrix3fv(lens.at.back,false,o.lens.back)
+  gl.uniform4f(lens.at.focus,o.mx/o.W,1-o.my/o.H,o.lens.size,o.lens.focus)
+  gl.uniform2f(lens.at.shape,o.W/o.H,.0085)
+  gl.uniform1f(lens.at.shutter,o.lens.shutter)
+  sweep()
+  gl.enable(gl.BLEND);gl.disable(gl.SCISSOR_TEST)
  }
  const api={canvas,limit:Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE),gl.getParameter(gl.MAX_TEXTURE_SIZE)),onlost:null,
   draws:!!(sketch&&draft),
@@ -226,18 +289,11 @@ export function makeGPU(verts,F,T,materials,occlusion,PART,SHEET,parts){
     gl.useProgram(draft.program)
     gl.disable(gl.DEPTH_TEST)
     gl.bindTexture(gl.TEXTURE_2D,pad.image)
-    gl.bindBuffer(gl.ARRAY_BUFFER,square)
-    gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)
-    // The other inputs are not read here, but must still point somewhere valid.
-    for(let i=1;i<names.length;i++)gl.disableVertexAttribArray(i)
     gl.uniform2f(draft.at.px,o.pen/o.W,o.pen/o.H)
     gl.uniform1f(draft.at.amount,ink)
     gl.uniform3f(draft.at.page,o.page[0],o.page[1],o.page[2])
-    gl.drawArrays(gl.TRIANGLES,0,3)
-    for(let i=1;i<names.length;i++)gl.enableVertexAttribArray(i)
-    gl.enable(gl.DEPTH_TEST)
-    useMesh()
-   }
+    sweep()
+   }else if(o.lens&&full)photograph(o)
    return true
   }}
  canvas.addEventListener('webglcontextlost',()=>{lost=true;if(api.onlost)api.onlost()})

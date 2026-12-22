@@ -1,7 +1,7 @@
-import {V,F,T,PART,SHEET,PARTS,makeCar} from './model.js?v=41'
-import {makeGPU} from './gpu.js?v=41'
-import {shift,open,loose,paper,inked,shot,labels,ease,rows,place,count,firstLogo} from './unfold.js?v=41'
-import {ruler,timeline,studio} from './charts.js?v=41'
+import {V,F,T,PART,SHEET,PARTS,makeCar} from './model.js?v=42'
+import {makeGPU} from './gpu.js?v=42'
+import {shift,open,loose,paper,inked,shot,labels,ease,rows,focus,count,firstLogo} from './unfold.js?v=42'
+import {ruler,timeline,studio} from './charts.js?v=42'
 const {cos,sin,abs,min,max,exp,sqrt,hypot,PI,ceil,floor}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),mix=(a,b,t)=>a+(b-a)*t,sq=x=>x*x
 const stage=document.querySelector('.studio'),canvas=document.querySelector('#motor'),ctx=canvas.getContext('2d')
@@ -17,7 +17,7 @@ const ride=document.querySelector('.ride'),pin=ride.querySelector('.pin'),header
 const scenes=[...ride.querySelectorAll('.scene')],cards=scenes.map(s=>s.querySelector('.card'))
 const front=[pin.querySelector('.intro'),pin.querySelector('.hints')],keys=pin.querySelector('.keys'),headings=[...ride.querySelectorAll('section>h2')]
 const sheetOfPaper=stage.querySelector('.paper'),shade=stage.querySelector('.shade'),streaks=stage.querySelector('.streaks'),story=labels(stage)
-let t=0,rested=0,eye=pos,roll=[1,0],lastFold=0
+let t=0,rested=0,before=null,edges=[0,0,0,0],weak=false,crawl=0,leanX=0,leanY=0,aimX=0,aimY=0,lastLean=0,eye=pos,roll=[1,0],lastFold=0
 function point(x,y,z,p=0){
  x+=shift[p*3]-camX;y+=shift[p*3+1]-camY;z+=shift[p*3+2]-camZ
  let X=cy*x-sy*z,k=sy*x+cy*z,Y=ce*y-se*k,D=dist-se*y-ce*k
@@ -48,11 +48,11 @@ function bakeContact(){
  }
 }
 function project(){
- const small=stage.clientWidth<761,tall=stage.clientHeight>stage.clientWidth
+ const tall=stage.clientHeight>stage.clientWidth,small=tall||stage.clientWidth<761
  const land=stage.clientHeight<590&&!small
  // The front page: the car sits clear of the headline.
  const hero=[small?.935:.711,small?.397:land?.46:.527,small?.5:land?.64:.611,small?.594:land?.57:.578]
- const c=shot(t,pos,hero,header.offsetHeight/stage.clientHeight,tall)
+ const c=shot(t,[pos[0]+leanX,clamp(pos[1]+leanY,.025,PI/2),...pos.slice(2)],hero,header.offsetHeight/stage.clientHeight,tall)
  eye=c.eye;roll=[cos(c.roll),sin(c.roll)]
  open(t)
  const yaw=eye[0],elev=eye[1]
@@ -102,6 +102,7 @@ function project(){
  const lens=eye[6]||0
  scale=mix(framing,fixed,lens)*zoom
  mx=targetX*W-(l+r)/2*scale*(1-off);my=targetY*H+(top+b)/2*scale*(1-off)
+ edges=[l,r,b,top]
  for(let i=0;i<p.length;i+=9){p[i]=mx+scale*p[i];p[i+1]=my-scale*p[i+1]}
 }
 // Triangle depth test, smooth lighting and perspective-correct UVs. No GPU is required.
@@ -183,8 +184,43 @@ function dropGPU(){
  if(!gpu)return
  gpu.canvas.remove();gpu=null;dirty=true;schedule()
 }
-const PAGE=[.953,.953,.953]
-function paint(moving){
+const PAGE=[.985,.986,.99]
+// Where a point of this picture was in the last one. It follows a flat plane that
+// faces the camera and runs through whatever the camera looks at.
+function wayBack(now,old){
+ const f=(nx,ny)=>{
+  const a=((nx+1)/2*now.W-now.mx)/now.scale,b=(now.my-(1-ny)/2*now.H)/now.scale
+  const X=now.roll[0]*a+now.roll[1]*b,Y=now.roll[0]*b-now.roll[1]*a
+  const x=now.cam[0]+X*now.cy-Y*now.se*now.sy-old.cam[0],y=now.cam[1]+Y*now.ce-old.cam[1],z=now.cam[2]-X*now.sy-Y*now.se*now.cy-old.cam[2]
+  const u=(old.cy*x-old.sy*z)*old.dist,k=old.sy*x+old.cy*z,v=(old.ce*y-old.se*k)*old.dist,D=old.dist-old.se*y-old.ce*k
+  const px=old.mx*D+old.scale*(old.roll[0]*u-old.roll[1]*v),py=old.my*D-old.scale*(old.roll[1]*u+old.roll[0]*v)
+  return [px/old.W*2-D,D-py/old.H*2,D]
+ }
+ const o=f(0,0),i=f(1,0),j=f(0,1)
+ return new Float32Array([i[0]-o[0],i[1]-o[1],i[2]-o[2],j[0]-o[0],j[1]-o[1],j[2]-o[2],...o])
+}
+const STILL=new Float32Array([1,0,0,0,1,0,0,0,1])
+// The shutter stays open this long, in milliseconds.
+const SHUTTER=26
+function lensFor(now,view){
+ const amount=focus(t),gap=now-(before?before.now:0),live=before&&gap>0&&gap<120
+ const back=live?wayBack(view,before):STILL
+ // How far the middle of the picture, or its edges, moved. Under a pixel is still.
+ let far=0
+ if(live)for(const [x,y] of [[0,0],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]]){
+  const w=back[2]*x+back[5]*y+back[8]
+  far=max(far,hypot(x-(back[0]*x+back[3]*y+back[6])/w,y-(back[1]*x+back[4]*y+back[7])/w)*view.W/2)
+ }
+ const shutter=far>2&&!weak?min(2.2,SHUTTER/max(8,gap)):0
+ before={...view,now}
+ if(!shutter&&!amount)return null
+ // Only the part of the picture the car is in.
+ const m=view.H*.1,x=clamp(floor(view.mx+view.scale*edges[0]-m),0,view.W),w=clamp(ceil(view.mx+view.scale*edges[1]+m),0,view.W)-x
+ const y=clamp(floor(view.H-view.my+view.scale*edges[2]-m),0,view.H),h=clamp(ceil(view.H-view.my+view.scale*edges[3]+m),0,view.H)-y
+ if(w<1||h<1)return null
+ return {back,shutter,weak,box:[x,y,w,h],focus:amount,size:min(.15,.24*view.W/view.H)*clamp(3.3/eye[2],.5,1.4)}
+}
+function paint(moving,now){
  if(!ready)return
  let rect=stage.getBoundingClientRect(),pixels
  if(gpu){
@@ -212,7 +248,8 @@ function paint(moving){
  project()
  if(gpu){
   const pad=(iNear-iFar)*.01
-  if(!gpu.draw({W,H,cy,sy,ce,se,dist,scale,mx,my,cam:[camX,camY,camZ],near:iNear+pad,far:iFar-pad,roll,shift,ink:inked(t),pen:max(1,W/stage.clientWidth*(tall?.44:.58)),page:PAGE})){dropGPU();return paint(moving)}
+  const view={W,H,cy,sy,ce,se,dist,scale,mx,my,cam:[camX,camY,camZ],roll}
+  if(!gpu.draw({...view,lens:lensFor(now,view),near:iNear+pad,far:iFar-pad,shift,ink:inked(t),pen:max(1,W/stage.clientWidth*(tall?.44:.58)),page:PAGE})){dropGPU();return paint(moving,now)}
  }else raster()
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.scale(soften,soften)
  // The ground shadow belongs to a whole car. It leaves as the parts do.
@@ -236,6 +273,9 @@ function pace(now,moving){
  const gap=now-lastFrame
  lastFrame=moving?now:0
  if(!moving||arrival||gap>250||gap===now)return
+ // Half a second of very slow frames: do without the motion blur.
+ crawl=crawl*.94+(gap>48?1:0)*.06
+ if(crawl>.8)weak=true
  slow=slow*.82+(gap>24?1:0)*.18
  if(slow>.72&&quality>.5){quality=max(.5,quality*.84);slow=0}
 }
@@ -276,7 +316,8 @@ function target(){
 function follow(now){
  const want=target()
  if(want===t)return false
- const dt=lastFold?min(64,now-lastFold):16,next=abs(want-t)>2.6?want:mix(t,want,1-exp(-dt/75))
+ const dt=lastFold?min(64,now-lastFold):16,jump=abs(want-t)>2.6,next=jump?want:mix(t,want,1-exp(-dt/75))
+ if(jump)before=null
  lastFold=now
  if(!t){move=null;drag=null;arrival=0;sparks.style.display='none'}
  t=abs(next-want)<.0005?want:next
@@ -315,15 +356,17 @@ function dress(){
  const on=tells(),upright=stage.clientHeight>stage.clientWidth
  front.forEach(el=>fade(el,on?1-clamp(t/.07):1))
  cards.forEach((el,i)=>{
-  const came=t-2-i*2,left=came-1,seen=on?ease(came,-.42,-.12)*(1-ease(left,.1,.38)):1
+  // Words come up as the camera arrives and are gone before it leaves, so they
+  // never pass over the logos on the car.
+  const came=t-2-i*2,seen=on?ease(came,-.18,-.02)*(i===count-1?1:1-ease(came,.87,.985)):1
   fade(el,seen)
   if(!seen)return
   digits[i].forEach((d,k)=>{
-   const f=on?1-ease(came,-.5+k*.07,-.18+k*.07):0
+   const f=on?1-ease(came,-.17+k*.035,.05+k*.035):0
    d.style.transform=f?'translate3d(0,'+(f*105).toFixed(1)+'%,0)':''
   })
   if(rulers[i]){
-   const p=on?ease(came,-.1,.72):1,mark=p+'/'+rulers[i].clientWidth
+   const p=on?ease(came,.02,.76):1,mark=p+'/'+rulers[i].clientWidth
    if(drawn.get(rulers[i])!==mark){drawn.set(rulers[i],mark);ruler(rulers[i],+rulers[i].dataset.lines,p)}
   }
   if(spots[i].length){
@@ -335,7 +378,7 @@ function dress(){
  fade(headings[0],on?ease(t,1.5,1.85)*(1-ease(t,logos-.8,logos-.6)):1)
  fade(headings[1],on?ease(t,logos-.45,logos-.2):1)
  fade(sheetOfPaper,paper(t))
- fade(shade,on?(upright?ease(t,1.35,1.8):ease(t,logos-.7,logos-.2)*(1-ease(t,last-.8,last-.3))):0)
+ fade(shade,on?(upright?ease(t,1.35,1.8):ease(t,1.4,1.9)*(1-ease(t,3,3.4))+ease(t,logos-.7,logos-.2)*(1-ease(t,last-.8,last-.3))):0)
  // The streaks run hard when the car is at speed, and rest behind the logos.
  const fast=ease(t,7.2,7.9)*(1-ease(t,logos-.9,logos-.4)),end=ease(t,last-.7,last)
  fade(streaks,!on||t<1?1-paper(t):max(.45*(1-ease(t,logos-.9,logos-.4)),fast,end))
@@ -358,18 +401,24 @@ function step(now){
   pos=move.from.map((v,i)=>mix(v,move.to[i],s))
   if(k>=1)move=null
  }
- const moving=!!(move||drag||told)
+ // On the front page the car leans a little toward the mouse.
+ let leaning=false
+ if(!t&&!drag&&abs(aimX-leanX)+abs(aimY-leanY)>.0006){
+  const k=1-exp(-(lastLean?min(64,now-lastLean):16)/160)
+  leanX=mix(leanX,aimX,k);leanY=mix(leanY,aimY,k);lastLean=now;leaning=true
+ }else lastLean=0
+ const moving=!!(move||drag||told||leaning)
  pace(now,moving)
  if(moving)rested=now+350
  const resting=!moving&&rested&&now>=rested
  if(dirty||moving||resting){
   if(resting)rested=0
-  paint(!!rested);trace(now);dirty=false
+  paint(!!rested,now);trace(now);dirty=false
   story.draw(t,(part,at)=>{const [x,y]=point(at[0],at[1],at[2],part),k=stage.clientWidth/W;return [(mx+scale*x)*k,(my-scale*y)*k]})
   stage.classList.add('loaded')
  }
  running=moving
- if(move||told||rested)schedule()
+ if(move||told||rested||leaning)schedule()
 }
 // Drag to turn, on the front page only. Up and down still scrolls the page.
 function press(id,x,y){if(!t&&!drag){move=null;drag={id,x,y,a:pos[0],e:pos[1],moved:false}}}
@@ -383,6 +432,10 @@ function track(id,x,y){
  dirty=true;schedule()
  return true
 }
+window.addEventListener('pointermove',e=>{
+ if(e.pointerType!=='mouse'||t||drag||reduced.matches)return
+ aimX=(.5-e.clientX/innerWidth)*.2;aimY=(e.clientY/innerHeight-.5)*.09;schedule()
+},{passive:true})
 function drop(id){if(drag&&drag.id===id){drag=null;dirty=true;schedule()}}
 if(window.PointerEvent){
  canvas.addEventListener('pointerdown',e=>{
@@ -472,7 +525,7 @@ function light(){
  if(w===skyW&&abs(h-skyH)<h*.12)return
  skyW=w;skyH=h
  // Show the canvases first: a hidden one has no size.
- stage.classList.add('lit');studio(stage.querySelector('.sky'),streaks,w<761)
+ stage.classList.add('lit');studio(stage.querySelector('.sky'),streaks,sheetOfPaper,w<761||h>w)
 }
 light()
 function resize(){

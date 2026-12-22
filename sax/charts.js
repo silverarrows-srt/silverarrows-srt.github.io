@@ -49,6 +49,8 @@ function linear(c,w,h,deg,stops){
  stops.forEach(([at,colour])=>g.addColorStop(at,colour))
  c.fillStyle=g;c.fillRect(0,0,w,h)
 }
+// Fades that slow down toward the end leave no visible edge.
+const eased=(from,to,rgb='0,0,0')=>Array.from({length:9},(_,i)=>[from+(to-from)*i/8,'rgba('+rgb+','+((1-i/8)*(1-i/8)*(1+i/4)).toFixed(3)+')'])
 function glow(c,w,h,x,y,rx,ry,stops){
  c.save();c.beginPath();c.rect(0,0,w,h);c.clip()
  c.translate(x*w,y*h);c.scale(rx*w,ry*h)
@@ -56,14 +58,14 @@ function glow(c,w,h,x,y,rx,ry,stops){
  stops.forEach(([at,colour])=>g.addColorStop(at,colour))
  c.fillStyle=g;c.fillRect(-9,-9,18,18);c.restore()
 }
-export function studio(sky,rush,small){
+export function studio(sky,rush,paper,small){
  const w=sky.clientWidth,h=sky.clientHeight,k=min(small?2:1.5,window.devicePixelRatio||1)
  if(!w||!h)return
  sky.width=round(w*k);sky.height=round(h*k)
  const c=sky.getContext('2d');c.scale(k,k)
  linear(c,w,h,175,[[.02,'#030303'],[.36,'#101010'],[.55,'#393939'],[.78,'#090909'],[1,'#040404']])
- if(small){linear(c,w,h,165,[[0,'#000'],[1,'rgba(0,0,0,0)']]);glow(c,w,h,.65,.56,.86,.22,[[0,'#d2d2d2'],[.36,'#737373'],[.9,'rgba(115,115,115,0)']])}
- else{linear(c,w,h,109,[[.04,'#000'],[.67,'rgba(0,0,0,0)']]);glow(c,w,h,.76,.54,.58,.28,[[0,'#eaeaea'],[.45,'rgba(140,140,140,.53)'],[.91,'rgba(140,140,140,0)']])}
+ if(small){linear(c,w,h,165,eased(0,1));glow(c,w,h,.65,.56,.86,.22,[[0,'#d2d2d2'],[.36,'#737373'],[.9,'rgba(115,115,115,0)']])}
+ else{linear(c,w,h,109,eased(.04,.72));glow(c,w,h,.76,.54,.58,.28,[[0,'#eaeaea'],[.45,'rgba(140,140,140,.53)'],[.91,'rgba(140,140,140,0)']])}
  // The floor, on its own sheet so its top edge can fade in.
  const top=small?.57:.54,floor=document.createElement('canvas'),fh=h*(1-top)
  floor.width=sky.width;floor.height=round(fh*k)
@@ -83,6 +85,10 @@ export function studio(sky,rush,small){
  for(let i=0;i<dust.data.length;i+=4){dust.data[i]=dust.data[i+1]=dust.data[i+2]=random()>.5?255:0;dust.data[i+3]=random()*15}
  n.putImageData(dust,0,0)
  c.setTransform(1,0,0,1,0,0);c.fillStyle=c.createPattern(grit,'repeat');c.fillRect(0,0,sky.width,sky.height)
+ // Silver paper for the drawing.
+ paper.width=round(w/2);paper.height=round(h/2)
+ const s=paper.getContext('2d');s.fillStyle='#ced2d7';s.fillRect(0,0,paper.width,paper.height)
+ glow(s,paper.width,paper.height,.5,.46,.85,.8,[[0,'#fff'],[.22,'#fafbfb'],[.48,'#f0f1f3'],[.74,'#e0e2e6'],[1,'#ced2d7']])
  // Light streaks, also painted once.
  const sw=rush.clientWidth,sh=rush.clientHeight
  rush.width=round(sw*k);rush.height=round(sh*k)

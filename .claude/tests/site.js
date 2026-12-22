@@ -25,7 +25,7 @@ if(await css('.intro','visibility')!=='hidden')no(t,'intro still shown');
 await crowd('.names li:not([hidden])','names');
 const n=await p.evaluate(()=>[...document.querySelectorAll('.leads path')].filter(x=>/NaN|Infinity/.test(x.getAttribute('d'))).length);if(n)no(t,'bad lines');
 const total=await p.evaluate(()=>document.querySelectorAll('.scene').length);if(total!==10)no(t,'scenes',total);
-for(let k=0;k<total;k++){for(const held of k>4&&k<9?[.02,.45,.98]:[.8]){await go(2+k*2+held);
+for(let k=0;k<total;k++){for(const held of k>4&&k<9?[.06,.45,.84]:[.8]){await go(2+k*2+held);
 await p.waitForFunction(k=>[...document.querySelectorAll('.card')].every((c,i)=>+getComputedStyle(c).opacity===(i===k?1:0)),k).catch(()=>no(t,'scene',k,held));
 if(k>4&&k<9){const want=await p.waitForFunction(([k,h])=>{const l=[...document.querySelectorAll('.card')[k].querySelectorAll('.spots li')];return l.findIndex(x=>x.classList.contains('on'))===Math.round(h*(l.length-1))},[k,held],{timeout:8000}).catch(()=>0);if(!want)no(t,'logo label',k,held)}}
 const box='.scene:nth-of-type('+(k<5?k+1:k-4)+') .card';

@@ -19,12 +19,19 @@ When something changes (a decision, a status, a filled-in detail), update this f
   - `sax/unfold.js` is the whole timeline as plain functions of one number: 0 to 1 the car opens and closes, then scene k arrives at 2+2k and holds until 3+2k. The camera poses are the `scenes` list there. `studio.js` works that number out from where the sections really are, so menu links just work. It runs backwards on scroll up.
   - `sax/charts.js`: the rulers (one line for every gram, 0.01 N, km/h and hundredth of a second), the part timeline under the opening car (drawn from the same numbers that move the parts), and the studio light, grain and streaks, painted once. The big numbers never count through wrong values.
   - Speed: the lag was mostly stacked see-through layers, masks, blurs and a blend mode, not the car. Do not bring those back over the 3D canvas. Same story moments in Safari's engine: 1.5 to 3 times faster than before.
+  - Third round (22 Dec, user: the sponsor zooms "look unprofessional", "make it look real", "add motion blur", "incorporate these design tips"; their iPad recording showed about 40 updates a second, was 20):
+    - The lens: a last pass in `gpu.js` (`optics`). Motion blur along the camera's real path (`wayBack`/`lensFor` in studio.js, 26 ms shutter) and, at each logo, only that logo is sharp and lit (`focus(t)` in unfold.js). Very slow devices lose the motion blur by themselves.
+    - Words come up as the camera arrives and leave before it does, so they never pass over logos. Only the last card stays.
+    - Camera stops reordered to travel one way: bringCAD and Tempest front wing, nose, rear wing; Colossum nose, front wing. The `<li>` order in index.html must match the `eyes` order.
+    - Design tips used: type scale (16px, x1.5 up, /1.2 down), scrims that fade out with no line, one shared second column for team, season and contact, no orphans (`text-wrap`), fewer hairlines, bigger closing "Sponsor us", silver paper and silver light page, button words swap with a slide, the front-page car leans toward the mouse (this lifts the old cursor ban for that one thing).
+    - Tips skipped: colours (user: silver and white instead of blue), liquid glass, venom button, particle portrait, spiral gallery, dither, ASCII, rounded-corner rules (corners are sharp).
+    - A blend mode on a photo slowed the whole page in Safari until its section got its own stacking context (`#about{z-index:0}`). Keep that. Paint big gradients once on a canvas, never as live CSS over the car.
   - The line drawing is a second pass in `gpu.js`. Parts and sheets are tagged in `model.js`. Without WebGL the car stays solid but still opens up. Reduced motion, no JS and print: a normal page with the still car.
   - No gears: the real car has none. The inside is the gas cartridge, axles and body. The cartridge's hidden half is a plain cylinder.
   - Removed as too much: full view, zoom, the 5 view buttons, the airflow button (it now runs by itself with the numbers), partner pop-ups and "View on car" buttons, the nose render, the old flat exploded drawing.
   - Keep the solid header at `#090909fa`, never fully solid: Chrome then drops the bottom strip of the 3D car (seen here in headless Chromium; Safari's engine is fine). `site.js` checks it.
 - Test: `.claude/tests/site.js <chromium|webkit|firefox>` (needs a local server on port 8790; run one browser at a time, or slow frames look like failures).
-- Bump `?v=41` everywhere (index.html, app.js, studio.js, unfold.js) on every change.
+- Bump `?v=42` everywhere (index.html, app.js, studio.js, unfold.js) on every change.
 
 ## What this is
 - The website is for a friend's team, **Silver Arrows STEM Racing Team** (Instagram @silverarrows_srt).

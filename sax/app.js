@@ -3,12 +3,18 @@
 const $=q=>document.querySelector(q)
 const form=$('form'), submit=form.querySelector('button'), status=$('#status')
 let sending=false
+// Swap the button's words with a short slide.
+function say(text){
+ const word=submit.firstElementChild
+ word.textContent=text
+ word.style.animation='none';word.offsetWidth;word.style.animation='swap .28s cubic-bezier(.2,.8,.2,1)'
+}
 form.addEventListener('submit',async e=>{
  e.preventDefault()
  if(sending)return
  sending=true
  submit.disabled=true
- submit.textContent='Sending'
+ say('Sending')
  let sent=false
  status.textContent='Sending…'
  try{
@@ -23,11 +29,11 @@ form.addEventListener('submit',async e=>{
   status.textContent='Message could not be sent. Please try again or contact silverarrows.contact@gmail.com.'
  }finally{
   // Hold "Sent" for a second so it can be read.
-  submit.textContent=sent?'Sent':'Send message'
+  say(sent?'Sent':'Send message')
   setTimeout(()=>{
    sending=false
    submit.disabled=false
-   submit.textContent='Send message'
+   if(sent)say('Send message')
   },sent?1000:0)
  }
 })
@@ -68,7 +74,7 @@ let started=false
 function loadModule(file){
  const script=document.createElement('script')
  script.type='module'
- script.src='sax/'+file+'.js?v=41'
+ script.src='sax/'+file+'.js?v=42'
  document.head.appendChild(script)
 }
 function start(){

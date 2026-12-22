@@ -2,7 +2,7 @@
 //  0 to 1  the car opens up, turns into a drawing, names its parts, closes again
 //  then every scene takes two steps: it arrives at 2, 4, 6 and holds until 3, 5, 7
 //  the last step is the car leaving as the page moves on
-import {PARTS} from './model.js?v=41'
+import {PARTS} from './model.js?v=42'
 const {max,min,abs,sign}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),mix=(a,b,t)=>a+(b-a)*t
 export const ease=(p,a,b)=>{const x=clamp((p-a)/(b-a));return x*x*(3-2*x)}
@@ -46,16 +46,16 @@ const scenes=[
  {eyes:[whole(.06,.05),whole(-.2,.13)],glide:1,frame:'number'},
  {eyes:[whole(-1.16,.07),whole(-.66,.1)],glide:1,frame:'number'},
  {eyes:[whole(-.03,.04),whole(-.03,.04)],glide:1,frame:'start',to:'finish'},
- {eyes:[pod,wingL(-3.3,-.42),nose(-3.12,.4,-1.45)],frame:'logo'},
- {eyes:[wingL(-3.02,-.42),[-1.4,1.1,3.3,2.82,1.88,.78,1],nose(-2.93,.48,-1.7)],frame:'logo'},
- {eyes:[wingR(-3.02,.44),nose(-3.02,.45,-1.45)],frame:'logo'},
- {eyes:[wingR(-3.3,.42),[-1.74,1.1,3.3,2.82,1.88,-.78,1],nose(-2.8,.53,-1.7)],frame:'logo'},
+ {eyes:[pod,wingL(-3.3,-.5),nose(-3.165,.37,-1.45)],frame:'logo'},
+ {eyes:[wingL(-3.02,-.47),nose(-2.9,.49,-1.7),[-1.4,1.1,3.3,2.82,1.88,.78,1]],frame:'logo'},
+ {eyes:[nose(-3.04,.43,-1.45),wingR(-3.02,.44)],frame:'logo'},
+ {eyes:[wingR(-3.3,.47),nose(-2.78,.54,-1.45),[-1.74,1.1,3.3,2.82,1.88,-.78,1]],frame:'logo'},
  {eyes:[whole(-1.02,.34),whole(-.6,.2)],glide:1,frame:'last'}
 ]
 export const count=scenes.length,firstLogo=5
 // Frame: how much of the page the car may fill, and where its middle goes.
 const frames=(tall,low)=>tall?{
- near:[.9,.6,.5,.4],number:[.94,.36,.5,.42],start:[.94,.34,.86,.42],finish:[.94,.34,.14,.42],logo:[.9,.6,.5,.41],last:[.94,.4,.5,.42]
+ near:[.9,.6,.5,.4],number:[.94,.36,.5,.42],start:[.94,.34,.86,.42],finish:[.94,.34,.14,.42],logo:[.9,.6,.5,.44],last:[.94,.4,.5,.42]
 }:low?{
  near:[.7,.7,.7,.56],number:[.52,.5,.71,.45],start:[.42,.4,.9,.47],finish:[.42,.4,.6,.47],logo:[.7,.7,.7,.56],last:[.54,.62,.7,.56]
 }:{
@@ -65,6 +65,14 @@ const frames=(tall,low)=>tall?{
 export function place(t){
  const n=min(count-1,max(0,Math.floor((t-2)/2))),held=clamp(t-2-n*2)
  return {n,held,spot:Math.round(held*(scenes[n].eyes.length-1))}
+}
+// How firmly the lens sits on one logo: 1 while it rests there, 0 on the way.
+export function focus(t){
+ const {n,held}=place(t),gone=clamp(t-3-n*2),on=i=>i<count&&scenes[i].frame==='logo'?1:0
+ if(gone)return max(on(n)*(1-ease(gone,0,.4)),on(n+1)*ease(gone,.55,.95))
+ if(!on(n))return 0
+ const x=held*(scenes[n].eyes.length-1)%1
+ return max(1-ease(x,.2,.5),ease(x,.55,.85))
 }
 function pose(n,held,f,near){
  const {eyes,glide,frame,to}=scenes[n],legs=eyes.length-1,i=min(legs-1,Math.floor(held*legs)),x=held*legs-i
@@ -81,7 +89,7 @@ function travel(a,b,k,near){
  return eye
 }
 export function shot(t,from,hero,top,tall){
- const open=[tall?.9:.7,(1-top)*(tall?.61:.76),.5,(1+top)/2-(tall?.02:.015)],shut=whole(-.42,.2)
+ const open=[tall?.9:.7,(1-top)*(tall?.61:top>.12?.68:.76),.5,(1+top)/2-(tall?.02:.015)],shut=whole(-.42,.2)
  if(t<=1){
   // A slow turn that never stops half way.
   const a=ease(t,0,.55),b=ease(t,.5,1),mid=[tall?.74:.46,tall?.74:.44,1,0,.8,0,0]
