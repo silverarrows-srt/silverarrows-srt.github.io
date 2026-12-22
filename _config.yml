@@ -1,0 +1,6 @@
+# Files that stay in the repo but off the public site.
+exclude:
+  - trial
+  - CLAUDE.md
+  - PLACEHOLDERS.md
+  - README.md

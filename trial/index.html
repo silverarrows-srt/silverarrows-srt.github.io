@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Silver Arrows</title>
+<meta name="claude:search" content="Trial website for the Silver Arrows STEM Racing Team, a student team that races the SA-X miniature car. A bold red racing poster that moves: the black car seen from above fills the screen, turns and zooms as you scroll, and stops on each partner's logo. Shows car numbers, partners, team, season dates and a sponsor form.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Silver Arrows are five students from Kuala Lumpur who design, build and race the SA-X, a 64 gram miniature race car.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#160805">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/condensed.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=2">
+<script>document.documentElement.className='js'</script>
+</head>
+<body>
+<a class="skip" href="#sponsor">Skip to sponsor us</a>
+<header>
+ <a class="brand" href="#top"><img src="img/mark-white.svg" alt="" width="22" height="22">Silver Arrows</a>
+ <nav aria-label="Main"><a href="#car">Car</a><a href="#partners">Partners</a><a href="#team">Team</a><a href="#season">Season</a></nav>
+ <a class="btn" href="#sponsor">Sponsor us</a>
+</header>
+<main>
+
+<div class="track" id="top">
+ <i id="car" data-at="1"></i><i id="partners" data-at="3"></i><i id="signatric" data-at="3"></i><i id="bringcad" data-at="4"></i><i id="colossum" data-at="5"></i><i id="tempest" data-at="6"></i>
+ <div class="stage">
+
+  <div class="car" aria-hidden="true">
+   <picture><source srcset="img/car-shadow.webp" type="image/webp"><img class="shade" src="img/car-shadow.png" alt=""></picture>
+   <picture><source srcset="img/car-l.webp" type="image/webp"><img class="body" src="img/car-l.png" alt=""></picture>
+   <picture><source srcset="img/dim-signatric.webp" type="image/webp"><img class="dim" data-at="3" src="img/dim-signatric.png" alt=""></picture>
+   <picture><source srcset="img/dim-bringcad.webp" type="image/webp"><img class="dim" data-at="4" src="img/dim-bringcad.png" alt=""></picture>
+   <picture><source srcset="img/dim-colossum.webp" type="image/webp"><img class="dim" data-at="5" src="img/dim-colossum.png" alt=""></picture>
+   <picture><source srcset="img/dim-tempest.webp" type="image/webp"><img class="dim" data-at="6" src="img/dim-tempest.png" alt=""></picture>
+   <picture><source srcset="img/car-blur.webp" type="image/webp"><img class="blur" src="img/car-blur.png" alt=""></picture>
+  </div>
+
+  <section class="scene hero on">
+   <h1 class="big under"><span class="m"><b>Silver</b></span> <span class="m"><b>Arrows</b></span></h1>
+   <div class="foot">
+    <p class="fade">Five students from Kuala Lumpur and one very small race car. The SA-X weighs 64 grams and does 80 km/h.</p>
+    <a class="btn dark fade" href="#sponsor">Sponsor us</a>
+   </div>
+  </section>
+
+  <section class="scene race">
+   <div class="head">
+    <h2 class="big"><span class="m"><b class="clock" aria-label="1.371"><i>1</i><i class="dot">.</i><i>3</i><i>7</i><i>1</i></b></span></h2>
+    <div class="say fade"><p>seconds. That is our best lap, start to finish.</p><button class="btn dark" type="button" id="race" hidden>Race it</button></div>
+   </div>
+  </section>
+
+  <section class="scene facts">
+   <h2 class="fade">The SA-X</h2>
+   <dl>
+    <div><dt class="fade">Top speed</dt><dd class="big"><span class="m"><b>80 <small>km/h</small></b></span></dd></div>
+    <div><dt class="fade">Weight, just over a tennis ball</dt><dd class="big"><span class="m"><b>64 <small>g</small></b></span></dd></div>
+    <div><dt class="fade">Drag force, including all variables</dt><dd class="big"><span class="m"><b>0.33 <small>N</small></b></span></dd></div>
+   </dl>
+  </section>
+
+  <section class="scene deal">
+   <h2 class="big"><span class="m"><b>Signatric</b></span></h2>
+   <p class="what fade">Main sponsor. Funding and part manufacturing.</p><p class="where fade">On both sidepods, the front wing and the nose</p>
+  </section>
+  <section class="scene deal">
+   <h2 class="big"><span class="m"><b>bringCAD</b></span></h2>
+   <p class="what fade">Funding and CAD support.</p><p class="where fade">On the front wing, the rear wing and the nose</p>
+  </section>
+  <section class="scene deal">
+   <h2 class="big"><span class="m"><b>TR Colossum</b></span> <span class="m"><b>Motorsport</b></span></h2>
+   <p class="what fade">Funding and parts.</p><p class="where fade">On the front wing and the nose</p>
+  </section>
+  <section class="scene deal">
+   <h2 class="big"><span class="m"><b>Tempest Racing</b></span></h2>
+   <p class="what fade">Media partner.</p><p class="where fade">On the front wing, the rear wing and the nose</p>
+  </section>
+
+  <section class="scene ask">
+   <h2 class="big under"><span class="m"><b>Want your</b></span> <span class="m"><b>name here?</b></span></h2>
+   <a class="btn dark fade" href="#sponsor">Talk to us</a>
+  </section>
+ </div>
+</div>
+
+<section class="team" id="team">
+ <div class="words"><h2 class="big">Five students, one&nbsp;car.</h2>
+ <p>We are from The International School @ ParkCity in Kuala Lumpur, Malaysia. We design, build and race the SA-X in STEM Racing Malaysia.</p></div>
+ <picture><source srcset="img/mat.webp" type="image/webp"><img src="img/mat.jpg" width="2048" height="1152" loading="lazy" alt="The real SA-X on the black Silver Arrows team mat, seen from above"></picture>
+</section>
+
+<section class="season" id="season">
+ <h2>Our 2026 season</h2>
+ <ol>
+  <li><b class="big">26 July</b><span>Partners announced</span></li>
+  <li><b class="big">20 August</b><span>SA-X revealed</span></li>
+  <li><b class="big">26 to 27 August</b><span>Central Regional Finals</span></li>
+ </ol>
+</section>
+
+<section class="sponsor" id="sponsor" aria-labelledby="ask">
+ <div class="words"><h2 class="big" id="ask">Put your name behind the car.</h2>
+ <p>Tell us who you are and what you have in mind.</p>
+ <p class="links"><a href="mailto:silverarrows.contact@gmail.com?subject=Sponsorship%20enquiry">silverarrows.contact@gmail.com</a><a href="https://www.instagram.com/silverarrows_srt/">@silverarrows_srt on Instagram</a></p></div>
+ <div class="card">
+  <form method="post" action="https://formspree.io/f/mrpqvndo" novalidate>
+   <label for="n">Your name or company</label><input id="n" name="name" autocomplete="organization" required maxlength="120"><p class="err" id="n-e"></p>
+   <label for="e">Email</label><input id="e" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="200"><p class="err" id="e-e"></p>
+   <label for="m">Message</label><textarea id="m" name="message" rows="4" required maxlength="4000"></textarea><p class="err" id="m-e"></p>
+   <input type="text" name="_gotcha" hidden aria-hidden="true" tabindex="-1" autocomplete="off">
+   <button class="btn dark" type="submit">Send</button>
+   <p class="status" role="status"></p>
+  </form>
+  <div class="thanks" tabindex="-1" hidden><h3>Thank you. It is sent.</h3><p>We have your message.</p></div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <picture><source srcset="img/wing.webp" type="image/webp"><img src="img/wing.jpg" width="2000" height="1118" loading="lazy" alt="Close-up of the SA-X front wing with the partner logos"></picture>
+ <p class="big">Greatness Engineered</p>
+ <p class="small"><span>Silver Arrows STEM Racing Team, Kuala Lumpur</span><a href="#top">Back to the start</a></p>
+</footer>
+<script src="app.js?v=2"></script>
+</body>
+</html>

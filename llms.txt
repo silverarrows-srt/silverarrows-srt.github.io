@@ -1,0 +1,33 @@
+# Silver Arrows STEM Racing Team
+
+> Silver Arrows is a STEM Racing team of five students from The International School @ ParkCity, Kuala Lumpur, Malaysia. The team designs, builds and races the SA-X, a miniature race car, in STEM Racing Malaysia. Slogan: "Greatness Engineered".
+
+This is a plain-text summary of https://silverarrows-srt.github.io/ with the same facts as the main site.
+
+## The car: SA-X
+- Glossy black, race number 1
+- Top speed: 80 km/h
+- Best lap time: 1.371 s
+- Weight: 64 g
+- Drag force: 0.33 N (including all variables)
+- CAD support: bringCAD
+- Manufacturing: Signatric
+
+## Partners
+- Signatric: main sponsor. Funding and part manufacturing.
+- bringCAD: sponsor. Funding and CAD support.
+- TR Colossum Motorsport: sponsor. Funding and parts.
+- Tempest Racing: media partner.
+
+## Season 2026
+- 26 July: partners announced
+- 20 August: SA-X revealed
+- 26-27 August: Central Regional Finals
+
+## Sponsor the team
+To sponsor the team, email silverarrows.contact@gmail.com with the subject "Sponsorship enquiry", or use the form on the website.
+
+## Contact
+- Email: silverarrows.contact@gmail.com
+- Instagram: https://www.instagram.com/silverarrows_srt/
+- Website: https://silverarrows-srt.github.io/

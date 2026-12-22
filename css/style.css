@@ -12,7 +12,7 @@
   font-weight: 100 900;
   font-stretch: 62% 125%;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
 /* ---------- Colours (change the look here) ---------- */
@@ -47,8 +47,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: 
 body {
   margin: 0;
   font-family: var(--font);
-  font-size: 17px;
-  line-height: 1.55;
+  font-size: 16px;
+  line-height: 1.6;
   font-weight: 400;
   font-stretch: 100%;
   color: var(--text-dark-bg);
@@ -81,19 +81,18 @@ button { font: inherit; color: inherit; }
 
 /* ---------- Type ---------- */
 .label {
-  font-size: 12px; font-weight: 600; font-stretch: 112%;
-  letter-spacing: 0.16em; text-transform: uppercase;
+  font-size: 13px;
 }
 .dark .label { color: var(--muted-dark-bg); }
 .light .label, .paper .label { color: var(--muted-light-bg); }
 
 .display, .headline, .headline-sm {
-  font-weight: 800; font-stretch: 125%; text-transform: uppercase;
-  letter-spacing: -0.02em; line-height: 0.92;
+  font-weight: 900; text-transform: uppercase; word-spacing: .13em;
+  letter-spacing: -0.035em; line-height: 0.98;
 }
 /* Hero headline scales with the screen so "ENGINEERED." always fits (about 9.3em wide). */
 .display { font-size: 34px; font-size: clamp(1.9rem, calc((100vw - 2 * var(--pad)) / 9.4), 7.2rem); }
-.headline { font-size: 34px; font-size: clamp(2.1rem, 6.4vw, 4.6rem); }
+.headline { font-size: 36px; font-size: clamp(2.25rem, 1.4rem + 2.9vw, 3.375rem); }
 /* Two-tone headline: the second line lighter and silver, like the team sites */
 .headline .tone { font-weight: 400; color: #6b6e73; }
 .dark .headline .tone { color: #a6a6a6; }
@@ -496,14 +495,14 @@ button { font: inherit; color: inherit; }
 /* ---------- Legal pages ---------- */
 .doc { padding: 72px 0 96px; }
 .doc .container { max-width: 820px; }
-.doc .updated { margin-top: 16px; font-size: 13px; font-weight: 600; color: var(--muted-light-bg); }
-.doc h2 { margin: 48px 0 12px; font-size: 20px; font-weight: 800; font-stretch: 118%; text-transform: uppercase; line-height: 1.2; }
+.doc .updated { margin-top: 16px; font-size: 13px; color: var(--muted-light-bg); }
+.doc h2 { margin: 48px 0 12px; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
 .doc p, .doc li { color: #2b2b2e; max-width: 65ch; }
 .doc p + p { margin-top: 14px; }
 .doc ul { margin-top: 12px; padding-left: 20px; list-style: square; }
 .doc li + li { margin-top: 8px; }
 .doc a { text-decoration: underline; text-underline-offset: 3px; }
-.doc-nav-link { margin-left: auto; font-size: 12px; font-weight: 700; font-stretch: 112%; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; color: #c9ccd1; padding: 12px 0; }
+.doc-nav-link { margin-left: auto; font-size: 16px; text-decoration: none; color: #c9ccd1; padding: 12px 0; }
 .doc-nav-link:hover { color: #fff; }
 
 /* ---------- Lightbox ---------- */

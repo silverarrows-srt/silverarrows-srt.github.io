@@ -1,0 +1,298 @@
+@font-face{font-family:Archivo;src:url(../fonts/archivo-var.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:block}
+:root{--pad:5.2vw;--head:76px;--line:#ffffff2e;--soft:#c3c6cb;--black:#070707;--silver:#ced1d7;--ink:#0b0c0e;color-scheme:dark;scroll-padding-top:var(--head)}
+*{box-sizing:border-box}
+/* Sizes: 16px, times 1.5 going up (24, 36, 54, 81), divided by 1.2 going down (13). */
+@media(min-width:1600px){html{font-size:118%}}
+body{margin:0;background:var(--black);color:#fff;font:400 1rem/1.6 Archivo,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+a{color:inherit;text-decoration:none}
+/* No grey flash on tap. The press itself shows instead. */
+a,button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+nav a:active,.logo:active,footer a:active,.contact p a:active{opacity:.6}
+button,input,textarea{font:inherit;color:inherit;background:none;border:0;border-radius:0;-webkit-appearance:none;appearance:none}
+button{padding:0;cursor:pointer}
+[hidden]{display:none!important}
+img{filter:grayscale(1)}
+:focus{outline:2px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px #111}
+:focus:not(:focus-visible){outline:none;box-shadow:none}
+#main:focus{outline:none;box-shadow:none}
+.skip{position:fixed;top:-100px;left:0;z-index:80;padding:15px;background:#fff;color:#111}
+.skip:focus{top:0}
+
+/* Type: one family, three weights, one job each.
+   900 capitals: headings and the big numbers. 700: titles, dates and buttons. 400: everything else. */
+h1,h2{margin:0;font-weight:900;text-transform:uppercase;letter-spacing:-.035em;word-spacing:.13em;line-height:.98;text-wrap:balance}
+h1{font-size:3.375rem;font-size:clamp(2.25rem,min(1rem + 5vw,11vh),5.0625rem)}
+h2{font-size:2.25rem;font-size:clamp(2.25rem,1.4rem + 2.9vw,3.375rem)}
+h3{margin:0;font-size:1.5rem;font-size:clamp(1.5rem,1rem + 1.7vw,2.25rem);font-weight:700;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
+p{margin:0;color:var(--soft);max-width:27em;text-wrap:pretty}
+
+/* Header: a bar of glass that floats over the page. The glass is its own layer behind the links. */
+header{position:fixed;top:0;left:0;right:0;z-index:10;height:var(--head);padding:0 var(--pad);display:flex;align-items:center;justify-content:space-between;color:#fff;transition:color .3s}
+header:before{content:'';position:absolute;z-index:-1;top:10px;bottom:10px;left:16px;left:calc(var(--pad) - 16px);right:16px;right:calc(var(--pad) - 16px);border-radius:18px;background:linear-gradient(100deg,#ffffff24,#fff0 30%,#fff0 72%,#ffffff17),#111214f5;box-shadow:inset 0 1px 0 #ffffff66,inset 0 -1px 0 #ffffff24,inset 0 0 0 1px #ffffff17,0 12px 30px -14px #000000b3;transition:background-color .3s,bottom .28s cubic-bezier(.2,.8,.2,1)}
+header.light{color:var(--ink)}
+header.light:before{background-color:#e9ebeef5;box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #ffffff80,inset 0 0 0 1px #ffffff73,0 12px 30px -14px #0b0c0e59}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+ header:not(.plain):before{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background-color:#11121499}
+ header.light:not(.plain):before{background-color:#e9ebeea6}
+ header.open:not(.plain):before{background-color:#111214d1}
+ header.light.open:not(.plain):before{background-color:#e9ebeed9}
+}
+/* For anyone who asks their device for less see-through. */
+@media(prefers-reduced-transparency:reduce){
+ header:not(.plain):before{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:#111214fe}
+ header.light:not(.plain):before{background-color:#e9ebeefe}
+}
+.logo{display:flex;align-items:center}
+.logo img:first-child{width:34px;margin-right:13px}
+.logo img+img{width:158px}
+.logo img{transition:filter .3s}
+.light .logo img{filter:brightness(0)}
+header .button{min-height:40px;margin-right:-8px}
+.light .button{background:var(--ink);color:#fff}
+nav{display:flex}
+nav a{position:relative;margin:0 1.4vw;padding:14px 0;font-size:1rem}
+nav a:after{content:'';position:absolute;left:0;right:0;bottom:8px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .3s cubic-bezier(.4,0,.2,1)}
+nav a.active:after{transform:scaleX(1)}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 24px;border-radius:10px;background:#f4f4f4;color:var(--ink);font-size:1rem;font-weight:700;white-space:nowrap;transition:background .2s,transform .2s}
+.button:active{transform:scale(.97)}
+#toggle{display:none}
+@media(hover:hover){
+ nav a:hover:after{transform:scaleX(1)}
+ .button:hover{background:#d2d2d2}
+ .light .button:hover{background:#33363b}
+}
+
+/* The front page and the car */
+.pin{position:relative;height:100vh;height:100svh;min-height:480px;overflow:hidden}
+.studio,.set,.film,.haze,.ground,.sky,.streaks,.paper,.shade,.studio canvas,.leads,.names{position:absolute;top:0;right:0;bottom:0;left:0}
+.studio{overflow:hidden;isolation:isolate;background:linear-gradient(175deg,#030303 2%,#101010 36%,#393939 55%,#090909 78%,#040404)}
+.haze{background:radial-gradient(ellipse 58% 28% at 76% 54%,#eaeaea,#8c8c8c88 45%,transparent 91%),linear-gradient(109deg,#000 4%,transparent 67%)}
+.ground{top:54%;background:linear-gradient(transparent,#050505a6 69%,#050505),radial-gradient(ellipse 69% 100% at 63% 0%,#dfdfdf 0%,#787878 50%,#050505 96%);-webkit-mask-image:linear-gradient(transparent,#000 9%);mask-image:linear-gradient(transparent,#000 9%)}
+.studio .streaks{top:16%;right:-7%;bottom:25%;left:4%;width:103%;height:59%;transform:skewY(-7deg);transform-origin:100% 50%}
+/* The live page paints the light, floor and streaks once, as plain pictures. */
+.lit .haze,.lit .ground,.studio:not(.lit) .sky,.studio:not(.lit) .streaks{display:none}
+.studio.lit{background:var(--black)}
+.lit .streaks{animation:rush 1.5s cubic-bezier(.19,.7,.14,1)}
+@keyframes rush{from{transform:skewY(-7deg) scaleX(.01)}}
+.paper{opacity:0}
+.sky,.streaks,.paper,.shade,#stream{will-change:opacity}
+.studio .film{display:none}
+/* Scrims fade slower and slower, so they end without a line. */
+.shade{opacity:0;pointer-events:none;background:linear-gradient(90deg,rgba(6,6,6,0.970) 23.0%,rgba(6,6,6,0.959) 25.3%,rgba(6,6,6,0.928) 27.6%,rgba(6,6,6,0.880) 29.9%,rgba(6,6,6,0.818) 32.2%,rgba(6,6,6,0.745) 34.6%,rgba(6,6,6,0.663) 36.9%,rgba(6,6,6,0.575) 39.2%,rgba(6,6,6,0.485) 41.5%,rgba(6,6,6,0.395) 43.8%,rgba(6,6,6,0.307) 46.1%,rgba(6,6,6,0.225) 48.4%,rgba(6,6,6,0.152) 50.8%,rgba(6,6,6,0.090) 53.1%,rgba(6,6,6,0.042) 55.4%,rgba(6,6,6,0.011) 57.7%,rgba(6,6,6,0.000) 60.0%),linear-gradient(rgba(6,6,6,0.900) 6.0%,rgba(6,6,6,0.861) 8.5%,rgba(6,6,6,0.759) 11.0%,rgba(6,6,6,0.615) 13.5%,rgba(6,6,6,0.450) 16.0%,rgba(6,6,6,0.285) 18.5%,rgba(6,6,6,0.141) 21.0%,rgba(6,6,6,0.039) 23.5%,rgba(6,6,6,0.000) 26.0%)}
+.studio canvas{width:100%;height:100%;pointer-events:none}
+.studio #motor{pointer-events:auto;cursor:grab;touch-action:pan-y;outline-offset:-5px}
+#motor:active{cursor:grabbing}
+#stream{opacity:0}
+/* The still picture shows only if the live car is slow to arrive. */
+.backup{position:absolute;display:block;left:61.1%;top:57.8%;width:75.64%;height:62.74%;object-fit:contain;transform:translate(-50%,-50%);pointer-events:none}
+.js .backup{animation:still .3s 1.4s backwards}
+@keyframes still{from{opacity:0}}
+.loaded .backup,.studio:not(.loaded) canvas:not(.sky):not(.streaks):not(.film){display:none}
+.intro{position:absolute;left:var(--pad);top:18%;top:max(calc(var(--head) + 48px),17%);pointer-events:none}
+.intro p{margin-top:22px;max-width:19em}
+.intro>*{animation:rise .9s cubic-bezier(.15,.75,.2,1) backwards}
+.intro p{animation-delay:.1s}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.keys{position:absolute;left:var(--pad);bottom:26px;width:calc(100% - 2*var(--pad));height:50px;opacity:0;pointer-events:none}
+.hints{position:absolute;left:var(--pad);right:var(--pad);bottom:34px;display:none;justify-content:space-between;color:var(--soft);font-size:.833rem;pointer-events:none}
+
+/* Names on the drawing */
+.leads{width:100%;height:100%;fill:none;stroke:#1a1a1a;pointer-events:none}
+.leads circle{fill:#1a1a1a;stroke:none}
+.names{margin:0;padding:0;list-style:none;pointer-events:none}
+.leads g,.names li{opacity:0}
+.names li{position:absolute;transform:translateY(-50%);color:#141414;font-size:.833rem;font-weight:700;line-height:1;white-space:nowrap}
+.names .left{left:var(--pad)}.names .right{right:var(--pad)}
+
+/* The car's numbers and the partners, as plain sections first. */
+#car,#sponsors{padding:9vw var(--pad);border-top:1px solid var(--line)}
+#car h2{margin-bottom:3vw}
+#car{display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;grid-column-gap:24px}
+#car h2{grid-column:1/-1}
+#car h3,.spots{color:var(--soft);font-size:.833rem;font-weight:400;letter-spacing:0;line-height:1.35}
+.value{color:#fff;font-size:3.2vw;font-weight:900;letter-spacing:-.035em;line-height:1.1;font-variant-numeric:tabular-nums}
+.value span{font-size:1rem;font-weight:700;letter-spacing:0}
+.value b{font-weight:inherit}
+.value .read{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.value i{display:inline-block;-webkit-clip-path:inset(0 -.1em 0 -.1em);clip-path:inset(0 -.1em 0 -.1em);font-style:normal}
+.value em{display:block;font-style:normal}
+.note{display:none}
+.live,.ruler{display:none}
+.spots{display:flex;flex-wrap:wrap;margin:18px 0 0;padding:0;list-style:none}
+.spots li{position:relative;margin-right:22px;padding-bottom:6px}
+.last{padding-top:34px}.last h3{max-width:9em}.last .button{margin-top:28px;min-height:58px;padding:0 38px}
+[data-partner]{padding:34px 0;border-bottom:1px solid var(--line)}
+#sponsors h2{margin-bottom:3vw}
+[data-partner] img{display:block;width:230px;height:92px;object-fit:contain;object-position:left bottom;margin-bottom:24px}
+[data-partner] p{margin-top:6px}
+
+/* The team and the season. */
+#about,#season{padding:9vw var(--pad)}
+#about .scene,#season .scene{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);grid-gap:5vw;align-items:center;margin-top:4vw}
+#about figure img{border-radius:20px}
+#season,.contact,footer{color:var(--ink)}
+/* Dark turns to silver over empty space, never at an edge. */
+#season{padding-top:44vh;background:linear-gradient(#070707,#0f1012 5vh,#222427 11vh,#46494d 18vh,#777a80 25vh,#a4a7ad 31vh,#c2c5cb 36vh,#ced1d7 41vh)}
+ol{list-style:none;margin:0;padding:0}
+ol li{display:flex;flex-wrap:wrap;align-items:baseline;position:relative;padding:18px 0;border-bottom:1px solid #0b0c0e38;font-size:1.5rem;font-weight:700;letter-spacing:-.02em;line-height:1.25}
+ol span{flex:1 1 9em}
+time{flex:none;width:7em;font-size:1rem;font-weight:400;letter-spacing:0}
+
+/* With motion, the car holds still and these sections pass over it. */
+@supports ((position:sticky) or (position:-webkit-sticky)){
+ @media screen and (prefers-reduced-motion:no-preference){
+  .js .ride{position:relative}
+  .js .pin{position:-webkit-sticky;position:sticky;top:0;min-height:340px}
+  .js .hints{display:flex}.js .live{display:inline}
+  .js .unfold{height:430vh}
+  .js #car,.js #sponsors,.js #about,.js #season{display:block;background:none;position:relative;padding:0 var(--pad);border:0;pointer-events:none;scroll-margin-top:0;scroll-margin-top:calc(-6vh - var(--head))}
+  .js .scene{height:195vh;padding:0;border:0}
+  .js [data-partner]{height:300vh}
+  .js [data-partner=colossum]{height:230vh}
+  .js .last{height:190vh}
+  .js .card{position:-webkit-sticky;position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-top:var(--head)}
+  .js .ride h2{position:-webkit-sticky;position:sticky;top:calc(var(--head) + 5vh);z-index:1;height:calc(95vh - var(--head));margin:0}
+  .js .ride h2+.scene{margin-top:calc(var(--head) - 95vh)}
+  .js #car .card{justify-content:flex-end;padding-bottom:5vh}
+  .js #about .scene,.js #season .scene{display:block;margin-top:0}
+  .js #about h2+.scene,.js #season h2+.scene{margin-top:calc(var(--head) - 95vh)}
+  /* The car is gone in a second, so the team comes up sooner. */
+  .js #about{margin-top:-40vh}
+  /* The film camera shows these pictures instead. */
+  .js .ride figure{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .js #about .card{max-width:27vw}.js #season .card{width:33vw}
+  .js .value{margin:2px 0 0 -.03em;font-size:11.5vw;font-size:min(11.5vw,24vh);line-height:.98}
+  .js .value span{margin-left:.4em;font-size:max(1.2rem,1.9vw)}
+  @media (min-width:900px) and (min-height:600px){
+   .js [data-partner] img{width:290px;height:116px;margin-bottom:30px}
+   .js [data-partner] p{margin-top:10px}
+   .js .spots{margin-top:26px}
+  }
+  .js .note{display:block;margin-top:10px;max-width:none;font-size:1rem}
+  .js .live{display:inline}
+  /* Words come and go in time. Digits roll up one after another, then the unit. */
+  .js .card,.js .ride h2,.js .intro,.js .hints{transition:opacity .4s cubic-bezier(.2,.7,.3,1)}
+  .js .ride .away{opacity:0;visibility:hidden;transition:opacity .18s,visibility 0s .18s}
+  /* Out of sight, but screen readers still find the page's main heading. */
+  .js .ride .intro.away{visibility:visible;transition:opacity .18s}
+  .js .value em{transition:transform .6s cubic-bezier(.16,.8,.24,1);transition-delay:calc(var(--k)*45ms)}
+  .js .away .value em{transform:translate3d(0,105%,0);transition:transform 0s .2s}
+  .js .value b>span{transition:opacity .35s;transition-delay:calc(var(--k)*45ms + 180ms)}
+  .js .away .value b>span{opacity:0;transition:opacity 0s .2s}
+  .js .ruler{display:block;width:100%;height:46px;margin-top:22px}
+  /* Glass buttons for the logo spots. The bright piece slides to the one on show. */
+  .js .spots{position:relative;flex-wrap:nowrap;padding:4px;border-radius:14px;background:linear-gradient(170deg,#ffffff2b,#ffffff12);box-shadow:inset 0 1px 0 #ffffff61,inset 0 0 0 1px #ffffff1c,0 10px 24px -14px #000}
+  .js .spots:before{content:'';position:absolute;top:4px;bottom:4px;left:0;width:var(--w,0);border-radius:10px;background:linear-gradient(170deg,#ffffff5c,#ffffff29);box-shadow:inset 0 1px 0 #ffffffa6,inset 0 0 0 1px #ffffff2e,0 4px 10px -4px #000000a6;transform:translate3d(var(--x,0),0,0);transition:transform .38s cubic-bezier(.3,.9,.3,1),width .38s cubic-bezier(.3,.9,.3,1)}
+  .js .spots li{margin:0;padding:0}
+  .js .spots button{position:relative;min-height:40px;padding:0 16px;border-radius:10px;color:#d6d9dd;white-space:nowrap;pointer-events:auto;transition:color .25s,transform .2s}
+  .js .spots button:before{content:'';position:absolute;top:-4px;bottom:-4px;left:0;right:0}
+  .js .spots button:active{transform:scale(.97)}
+  .js .spots .on button{color:#fff}
+  /* Each partner has its own link, such as /#signatric. */
+  .js [data-partner]{scroll-margin-top:0;scroll-margin-top:calc(-6vh - var(--head))}
+  .js .last .button{pointer-events:auto}
+  .js ol li{border:0;color:#0b0c0e;opacity:.74;transition:opacity .25s}
+  .js ol .on{opacity:1}
+  .js ol li:last-child{margin-bottom:-2px}
+  .js ol li:before,.js ol li:after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:#0b0c0e30}
+  .js ol li:after{background:#0b0c0e;transform:scaleX(var(--f,0));transform-origin:left}
+ }
+}
+
+/* Contact: a dark, rounded panel on brushed silver. */
+.contact{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);grid-gap:5vw;align-items:start;padding:7vw var(--pad) 6vw;--soft:#33363b;background:linear-gradient(#ced1d7,#ced1d700 30%),linear-gradient(#ced1d700 74%,#ced1d7),linear-gradient(103deg,#0b0c0e2b 0%,#ffffff6b 19%,#fff0 31%,#0b0c0e26 47%,#ffffff57 63%,#ffffff14 72%,#0b0c0e2e 100%),#ced1d7}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto}
+picture{display:block}
+form{--soft:#c3c6cb;padding:34px;border-radius:28px;background:linear-gradient(118deg,#ffffff2e,#fff0 26%,#fff0 70%,#ffffff17),linear-gradient(160deg,#202226f2,#0c0d0ff2);color:#fff;box-shadow:inset 0 1px 0 #ffffff80,inset 0 -1px 0 #ffffff2e,inset 0 0 0 1px #ffffff1f,0 2px 4px #0b0c0e33,0 14px 28px -12px #0b0c0e59,0 40px 70px -34px #0b0c0e99}
+.contact h2{margin-bottom:32px}
+.contact p{margin-top:4px;overflow-wrap:break-word;word-wrap:break-word}
+.contact p a,footer a+a{text-decoration:underline;text-underline-offset:4px}
+label{display:block;margin-bottom:22px;color:var(--soft);font-size:.833rem}
+input,textarea{display:block;width:100%;margin-top:8px;padding:14px 16px;background:#292b2f;border:1px solid #ffffff2b;border-radius:12px;color:#fff;font-size:1rem;line-height:1.5;resize:vertical;transition:background .2s,border-color .2s}
+input:focus,textarea:focus{background:#303338;border-color:#fff}
+form .button{min-width:190px;min-height:54px;overflow:hidden}
+.button span{display:block}
+@keyframes shake{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-3px)}}
+@keyframes swap{from{opacity:0;transform:translateY(90%)}}
+form .button:disabled{opacity:.6;cursor:progress}
+#status{display:block;margin-top:13px;font-size:.833rem}
+footer{background:var(--silver);display:flex;flex-wrap:wrap;align-items:center;padding:34px var(--pad);font-size:.833rem}
+footer a{padding:10px 0;margin-left:26px}
+footer a:first-child{margin:0 auto 0 0}
+/* The drawing has a little air on its left. Pull it onto the margin. */
+footer img{filter:brightness(0);display:block;width:150px;margin-left:-1.5px}
+
+@media(max-width:1000px){
+ nav a{margin:0 1.1vw;font-size:.833rem}
+ .logo img+img{width:132px}
+ #car{grid-template-columns:repeat(3,auto);grid-row-gap:20px}
+ .value{font-size:2.3rem}
+}
+@media(max-width:760px){
+ :root{--pad:6vw;--head:66px}
+ header:before{top:7px;bottom:7px;left:9px;right:9px}
+ header .button{margin-left:auto;margin-right:10px;min-height:40px;padding:0 15px;font-size:.833rem}
+ .logo img:first-child{width:28px;margin-right:9px}.logo img+img{width:118px}
+ #toggle{display:block;width:44px;height:44px;margin-right:-10px;padding:0 10px}
+ #toggle i{display:block;width:24px;height:2px;margin:6px 0;background:currentColor;transition:transform .22s}
+ .open #toggle i:first-child{transform:translateY(4px) rotate(45deg)}.open #toggle i:last-child{transform:translateY(-4px) rotate(-45deg)}
+ nav{position:absolute;top:100%;left:0;right:0;display:none;margin-top:-7px;padding:0 var(--pad) 12px}
+ .open nav{display:block;animation:swap .3s .06s cubic-bezier(.2,.8,.2,1) backwards}
+ .open:before{bottom:calc(7px - var(--menu,0px))}
+ nav a{display:block;margin:0;padding:15px 0;border-top:1px solid var(--line);font-size:1.5rem;font-weight:700;letter-spacing:-.02em}
+ .light nav a{border-color:#0b0c0e2e}
+ nav a:after{display:none}
+ h1{font-size:2.25rem;font-size:clamp(2.25rem,1rem + 5vw,5.0625rem)}
+ .intro{top:calc(var(--head) + 34px)}.intro p{margin-top:16px}
+ .hints{bottom:26px}
+ .keys{bottom:16px;height:42px}
+ .haze{background:radial-gradient(ellipse 86% 22% at 65% 56%,#d2d2d2,#737373 36%,transparent 90%),linear-gradient(165deg,#000,transparent)}
+ .ground{top:57%}.studio .streaks{top:36%;bottom:26%;left:-38%;width:145%;height:38%}
+ .backup{left:50%;top:59.4%;width:99.47%;height:47.25%}
+ #car{grid-template-columns:repeat(2,minmax(0,1fr));grid-row-gap:14px}
+ .value{font-size:2rem}
+ .contact{display:block;padding:16vw var(--pad) 12vw}
+ #about .scene,#season .scene{display:block;margin-top:26px}#about figure,#season figure{margin-top:24px}
+ ol li{padding:15px 0;font-size:1rem;letter-spacing:0}time{width:6em}
+ .js .spots button{padding:0 13px}
+ form{margin:34px -2vw 0;padding:22px;border-radius:24px}form .button{width:100%}
+ footer a{margin:0 22px 0 0}footer a:first-child{width:100%;margin:0 0 6px}
+}
+@media(max-width:370px){.logo img+img{width:92px}header .button{padding:0 11px;margin-right:8px}}
+/* Upright screens: the car goes above, the words below. */
+@media(orientation:portrait){
+ .backup{left:50%;top:59.4%;width:99.47%;height:47.25%}
+ .shade{background:linear-gradient(rgba(6,6,6,0.960) 15.0%,rgba(6,6,6,0.919) 17.0%,rgba(6,6,6,0.810) 19.0%,rgba(6,6,6,0.656) 21.0%,rgba(6,6,6,0.480) 23.0%,rgba(6,6,6,0.304) 25.0%,rgba(6,6,6,0.150) 27.0%,rgba(6,6,6,0.041) 29.0%,rgba(6,6,6,0.000) 31.0%,rgba(6,6,6,0.000) 51.0%,rgba(6,6,6,0.042) 53.4%,rgba(6,6,6,0.152) 55.8%,rgba(6,6,6,0.307) 58.1%,rgba(6,6,6,0.485) 60.5%,rgba(6,6,6,0.663) 62.9%,rgba(6,6,6,0.818) 65.2%,rgba(6,6,6,0.928) 67.6%,rgba(6,6,6,0.970) 70.0%)}
+ @media(min-width:600px){[data-partner] img{width:310px;height:120px}}
+ @media screen and (prefers-reduced-motion:no-preference){
+  .js [data-partner] .card,.js .last .card,.js #about .card,.js #season .card{justify-content:flex-end;padding-bottom:7vh}
+  .js #about .card{max-width:none}.js #season .card{width:auto}.js #season ol{width:100%}
+  .js .value{font-size:27vw;font-size:min(27vw,21vh)}
+  .js .ruler{height:38px;margin-top:16px}
+ }
+}
+/* Phones held sideways. */
+@media(max-height:560px) and (orientation:landscape) and (min-width:761px){header .button{margin-right:-12px}}
+@media(max-height:560px) and (orientation:landscape){
+ :root{--head:58px}
+ .intro{top:calc(var(--head) + 18px)}.intro p{margin-top:12px}
+ h1,h2{font-size:2.25rem}
+ .hints{bottom:14px}.keys{display:none}
+ .js .value{font-size:9vw;font-size:min(9vw,21vh)}.js .note{max-width:21em;margin-top:6px;font-size:.833rem;line-height:1.4}.js .ruler{height:30px;margin-top:10px}.js #car .card{padding-bottom:16px}
+ .spots{margin-top:10px}
+ [data-partner] img{height:60px;width:160px;margin-bottom:12px}
+ ol li{padding:9px 0;font-size:1rem}
+ h3{font-size:1.5rem}
+ .js #about .card{max-width:28vw;padding-top:40px}
+ header:before{top:5px;bottom:5px;border-radius:15px}
+}
+@media(prefers-reduced-motion:reduce){
+ *{animation:none!important;transition:none!important}
+ .studio .backup,.studio .haze,.studio .ground{display:block}.studio canvas,.keys{display:none}
+}
+@media print{
+ .studio canvas,.leads,.names,.paper,.shade,.keys,.ruler{display:none!important}.studio .haze,.studio .ground{display:block!important}
+ .studio .backup{display:block!important;animation:none}
+ .intro,.card,.ride h2{opacity:1!important;visibility:visible!important}
+}
