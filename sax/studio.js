@@ -1,8 +1,8 @@
-import {V,F,T,PART,SHEET,PARTS,makeCar} from './model.js?v=44'
-import {makeGPU} from './gpu.js?v=44'
-import {shift,open,loose,paper,shot,labels,ease,rows,focus,count,firstLogo} from './unfold.js?v=44'
-import {ruler,timeline,studio} from './charts.js?v=44'
-import {film} from './film.js?v=44'
+import {V,F,T,PART,SHEET,PARTS,makeCar} from './model.js?v=45'
+import {makeGPU} from './gpu.js?v=45'
+import {shift,open,loose,paper,shot,labels,ease,rows,focus,count,firstLogo} from './unfold.js?v=45'
+import {ruler,timeline,studio} from './charts.js?v=45'
+import {film} from './film.js?v=45'
 const {cos,sin,abs,min,max,exp,sqrt,hypot,PI,ceil,floor}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),mix=(a,b,t)=>a+(b-a)*t,sq=x=>x*x
 const stage=document.querySelector('.studio'),canvas=document.querySelector('#motor'),ctx=canvas.getContext('2d')
@@ -53,7 +53,7 @@ function project(){
  const land=stage.clientHeight<590&&!small
  // The front page: the car sits clear of the headline.
  const hero=[small?.935:.711,small?.397:land?.46:.527,small?.5:land?.64:.611,small?.594:land?.57:.578]
- const c=shot(t,[pos[0]+leanX,clamp(pos[1]+leanY,.025,PI/2),...pos.slice(2)],hero,header.offsetHeight/stage.clientHeight,tall)
+ const c=shot(t,[pos[0]+leanX,clamp(pos[1]+leanY,.025,PI/2),...pos.slice(2)],hero,header.offsetHeight/stage.clientHeight,tall,reel.gone)
  eye=c.eye;roll=[cos(c.roll),sin(c.roll)]
  open(t)
  const yaw=eye[0],elev=eye[1]
@@ -300,9 +300,9 @@ function trace(now){
   spark.fillRect(x+off*unit*34*(n+.5),y+off*n*unit*37,unit*(1+off*6),unit*(1.18-.4*a))
  }
 }
-// The team part, on real pictures. It covers the car and pushes it aside.
+// The team part, on real pictures. The car drives off and the lights come up on them.
 const set=stage.querySelector('.set')
-let leap=false,pushed=0,shown=-1
+let leap=false,shown=-1,parked=true
 // Words over a picture wait until the camera has landed on it.
 const landed=i=>i<0||reel.shot===i
 const reel=film(stage,2+count*2)
@@ -382,7 +382,7 @@ function dress(){
  cards.forEach((el,i)=>{
   // Words come up as the camera arrives and are gone before it leaves, so they
   // never pass over the logos on the car.
-  const came=t-2-i*2,seen=!on||came>-.07&&(came<.9||i===cards.length-1)&&landed(i-count)
+  const came=t-2-i*2,seen=!on||came>-.07&&(came<.9||i===cards.length-1)&&landed(i-count)&&(i!==count-1||parked)
   show(el,seen)
   if(!seen)return
   if(rulers[i]){
@@ -404,7 +404,7 @@ function dress(){
  })
  const logos=2+firstLogo*2,last=2+(count-1)*2
  show(headings[0],!on||t>1.86&&t<logos-1.09)
- show(headings[1],!on||t>logos-.14&&t<last+.9)
+ show(headings[1],!on||t>logos-.14&&t<last+.9&&parked)
  show(headings[2],!on||t>last+1.86&&t<last+4.9&&(landed(0)||landed(1)||t>last+3&&reel.share===1&&t<last+4))
  show(headings[3],!on||t>last+5.86&&landed(2))
  fade(sheetOfPaper,sheetUp())
@@ -427,10 +427,10 @@ function step(now){
  if(!ready||!visible())return
  const told=follow(now)|develop(now)
  const covered=reel.covers,cut=tells()&&reel.step(t,now,leap,weak);leap=false
- if(shown!==reel.shot){shown=reel.shot;dress()}
+ // The words about the car wait until it has driven back in.
+ const back=reel.share<.3
+ if(shown!==reel.shot||parked!==back){shown=reel.shot;parked=back;dress()}
  if(covered!==reel.covers){set.style.visibility=reel.covers?'hidden':'';dirty=true}
- const push=reel.covers?0:reel.share
- if(push!==pushed){pushed=push;set.style.transform=push?'translate3d('+(-100*ease(push,0,1)).toFixed(2)+'%,0,0)':''}
  if(move){
   const k=clamp((now-move.start)/move.time),s=k*k*(3-2*k)
   pos=move.from.map((v,i)=>mix(v,move.to[i],s))

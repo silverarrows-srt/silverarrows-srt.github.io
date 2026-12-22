@@ -3,7 +3,7 @@
 Claude reads this file at the start of every session. Keep it short and up to date.
 When something changes (a decision, a status, a filled-in detail), update this file in the same commit.
 
-## TRIAL 2 (22 Dec 2026): a separate design in `trial/`. Waiting for the user to say what they like
+## TRIAL 2 (22 Dec 2026): a separate design in `trial/`. PARKED: the user chose the silver and black site (v45 below)
 - Trial 1 (silver, black and green, "the page is the 20 m track") was turned down: "remove the colour scheme and all, make it look good, design it how you would design it". It is in git history at `7597f85`.
 - It does NOT replace the site above (v44), and earlier design tastes do not bind it. Facts and hard rules still do.
 - Idea: a racing poster that moves. One hot red `#f4431c` lit like a studio, the team's real black car seen from above and very big, giant white condensed type, warm black `#160805`. No silver, no grey, no second accent.
@@ -52,12 +52,17 @@ When something changes (a decision, a status, a filled-in detail), update this f
     - Rounded corners are IN (user asked): 10px buttons, 12px fields, 20px pictures, 28px contact panel. Not pills. This replaces every "sharp corners" note in this file.
     - Pictures: `images/film-*`, made by `.claude/tools/film.py` from the team's real photo and renders (grey tone and crop only, logos untouched).
     - Still skipped, with the reason given to the user: carousels (hide partners), dashboards (no live data), limited-time offers (no real deadline, a pressure trick).
+  - Sixth round (22 Dec, v45, user chose the silver and black site over trial 2 and said "otherwise, everything's good", only the change from the car to the team was wrong). Touch nothing else without asking:
+    - Was: the car crept off with the scroll, got cut in half, and two pictures slid past each other with an edge between them.
+    - Now, in 1.15 s and in time, not tied to the scroll: the words go, the car drives off with motion blur, its light goes out behind it, and the lights come up on the team mat with the whole car in view (`LIGHTS`, `EARLY`, `dawn` in film.js, `reel.gone` in studio.js). Scrolling back plays it in reverse, and the words wait for the car (`parked`).
+    - `#about` overlaps the section above by 40vh, so there is less empty scrolling before the team words. The other whips (team to front wing, front wing to season) are unchanged.
+    - Seen in the user's recording but NOT confirmed by them, so not touched: the season camera crops the car on the last date and moves again on every scroll back; black space under the team pictures on phones.
   - The line drawing is a second pass in `gpu.js`. Parts and sheets are tagged in `model.js`. Without WebGL the car stays solid but still opens up. Reduced motion, no JS and print: a normal page with the still car.
   - No gears: the real car has none. The inside is the gas cartridge, axles and body. The cartridge's hidden half is a plain cylinder.
   - Removed as too much: full view, zoom, the 5 view buttons, the airflow button (it now runs by itself with the numbers), partner pop-ups and "View on car" buttons, the nose render, the old flat exploded drawing.
   - Keep the solid header at `#090909fe`, never fully solid: Chrome then drops the bottom strip of the 3D car (seen here in headless Chromium; Safari's engine is fine). `site.js` checks it.
 - Test: `.claude/tests/site.js <chromium|webkit|firefox>` (needs a local server on port 8790; run one browser at a time, or slow frames look like failures).
-- Bump `?v=44` everywhere (index.html, app.js, studio.js, unfold.js, film.js) on every change.
+- Bump `?v=45` everywhere (index.html, app.js, studio.js, unfold.js, film.js) on every change.
 
 ## What this is
 - The website is for a friend's team, **Silver Arrows STEM Racing Team** (Instagram @silverarrows_srt).

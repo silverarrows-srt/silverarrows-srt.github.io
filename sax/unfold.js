@@ -2,7 +2,7 @@
 //  0 to 1  the car opens up, turns into a drawing, names its parts, closes again
 //  then every scene takes two steps: it arrives at 2, 4, 6 and holds until 3, 5, 7
 //  the last step is the car leaving as the page moves on
-import {PARTS} from './model.js?v=44'
+import {PARTS} from './model.js?v=45'
 const {max,min,abs,sign}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),mix=(a,b,t)=>a+(b-a)*t
 export const ease=(p,a,b)=>{const x=clamp((p-a)/(b-a));return x*x*(3-2*x)}
@@ -87,7 +87,8 @@ function travel(a,b,k,near){
  eye[2]*=1-far*4*k*(1-k)
  return eye
 }
-export function shot(t,from,hero,top,tall){
+// off: how far the car has driven away at the very end. It runs in time, not with the scroll.
+export function shot(t,from,hero,top,tall,off=0){
  const open=[tall?.9:.7,(1-top)*(tall?.61:top>.12?.68:.76),.5,(1+top)/2-(tall?.02:.015)],shut=whole(-.42,.2)
  if(t<=1){
   // A slow turn that never stops half way.
@@ -97,12 +98,12 @@ export function shot(t,from,hero,top,tall){
  const f=frames(tall,top>.12),near=tall?1.25:1
  if(t<2){const to=pose(0,0,f,near),k=ease(t,1,2);return {eye:travel(shut,to.eye.map((v,i)=>i===2?v/near:v),k,near),roll:0,frame:blend(open,to.frame,k)}}
  const {n,held}=place(t),now=pose(n,held,f,near),gone=clamp(t-3-n*2)
- if(!gone)return {...now,roll:0}
  if(n===count-1){
   // The last word: the car drives off, nose first.
-  now.frame=now.frame.slice();now.frame[2]-=1.5*gone*gone
+  now.frame=now.frame.slice();now.frame[2]-=1.6*off
   return {...now,roll:0}
  }
+ if(!gone)return {...now,roll:0}
  const to=pose(n+1,0,f,near),k=ease(gone,.04,.96)
  return {eye:travel(now.eye.map((v,i)=>i===2&&now.eye[6]?v/near:v),to.eye.map((v,i)=>i===2&&to.eye[6]?v/near:v),k,near),roll:0,frame:blend(now.frame,to.frame,k)}
 }
