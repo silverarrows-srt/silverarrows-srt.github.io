@@ -57,15 +57,8 @@ document.addEventListener('focusin',e=>{if(!header.contains(e.target))menu(false
 const links=Array.from(document.querySelectorAll('nav a'))
 let tracking=false
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-const grow=Array.from(document.querySelectorAll('figure img')),rows=Array.from(document.querySelectorAll('ol li'))
 function track(){
  tracking=false
- // Pictures open up as they come into view. Lines draw themselves once.
- rows.forEach(el=>{if(el.getBoundingClientRect().top<innerHeight*.92)el.classList.add('in')})
- if(!reduced.matches)grow.forEach(el=>{
-  const box=el.getBoundingClientRect()
-  el.style.setProperty('--p',Math.max(0,Math.min(1,(innerHeight*.98-box.top)/(innerHeight*.55))).toFixed(3))
- })
  const active=links.filter(a=>$(a.hash).getBoundingClientRect().top<innerHeight*.4).pop()
  header.classList.toggle('solid',scrollY>30)
  links.forEach(a=>a.classList.toggle('active',a===active))
@@ -79,7 +72,7 @@ let started=false
 function loadModule(file){
  const script=document.createElement('script')
  script.type='module'
- script.src='sax/'+file+'.js?v=43'
+ script.src='sax/'+file+'.js?v=44'
  document.head.appendChild(script)
 }
 function start(){

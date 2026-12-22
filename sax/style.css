@@ -1,5 +1,5 @@
 @font-face{font-family:Archivo;src:url(../fonts/archivo-var.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
-:root{--pad:5.2vw;--head:76px;--line:#ffffff2e;--soft:#c3c6cb;--black:#070707;color-scheme:dark;scroll-padding-top:var(--head)}
+:root{--pad:5.2vw;--head:76px;--line:#ffffff2e;--soft:#c3c6cb;--black:#070707;--silver:#ced1d7;--ink:#0b0c0e;color-scheme:dark;scroll-padding-top:var(--head)}
 *{box-sizing:border-box}
 /* Sizes: 16px, times 1.5 going up (24, 36, 54, 81), divided by 1.2 going down (13). */
 @media(min-width:1600px){html{font-size:118%}}
@@ -36,7 +36,7 @@ nav{display:flex}
 nav a{position:relative;margin:0 1.4vw;padding:14px 0;font-size:1rem;font-weight:500}
 nav a:after{content:'';position:absolute;left:0;right:0;bottom:8px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .3s cubic-bezier(.4,0,.2,1)}
 nav a.active:after{transform:scaleX(1)}
-.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 24px;background:#f4f4f4;color:#0a0a0a;font-size:1rem;font-weight:700;letter-spacing:-.01em;white-space:nowrap;transition:background .2s,transform .2s}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 24px;border-radius:10px;background:#f4f4f4;color:#0a0a0a;font-size:1rem;font-weight:700;letter-spacing:-.01em;white-space:nowrap;transition:background .2s,transform .2s}
 .button:active{transform:scale(.97)}
 #toggle{display:none}
 @media(hover:hover){
@@ -46,7 +46,7 @@ nav a.active:after{transform:scaleX(1)}
 
 /* The front page and the car */
 .pin{position:relative;height:100vh;height:100svh;min-height:480px;overflow:hidden}
-.studio,.haze,.ground,.sky,.streaks,.paper,.shade,.studio canvas,.leads,.names{position:absolute;top:0;right:0;bottom:0;left:0}
+.studio,.set,.film,.haze,.ground,.sky,.streaks,.paper,.shade,.studio canvas,.leads,.names{position:absolute;top:0;right:0;bottom:0;left:0}
 .studio{overflow:hidden;isolation:isolate;background:linear-gradient(175deg,#030303 2%,#101010 36%,#393939 55%,#090909 78%,#040404)}
 .haze{background:radial-gradient(ellipse 58% 28% at 76% 54%,#eaeaea,#8c8c8c88 45%,transparent 91%),linear-gradient(109deg,#000 4%,transparent 67%)}
 .ground{top:54%;background:linear-gradient(transparent,#050505a6 69%,#050505),radial-gradient(ellipse 69% 100% at 63% 0%,#dfdfdf 0%,#787878 50%,#050505 96%);-webkit-mask-image:linear-gradient(transparent,#000 9%);mask-image:linear-gradient(transparent,#000 9%)}
@@ -57,6 +57,7 @@ nav a.active:after{transform:scaleX(1)}
 @keyframes rush{from{transform:skewY(-7deg) scaleX(.01)}}
 .paper{opacity:0}
 .sky,.streaks,.paper,.shade,#stream{will-change:opacity}
+.studio .film{display:none}
 /* Scrims fade slower and slower, so they end without a line. */
 .shade{opacity:0;pointer-events:none;background:linear-gradient(90deg,rgba(6,6,6,0.970) 23.0%,rgba(6,6,6,0.959) 25.3%,rgba(6,6,6,0.928) 27.6%,rgba(6,6,6,0.880) 29.9%,rgba(6,6,6,0.818) 32.2%,rgba(6,6,6,0.745) 34.6%,rgba(6,6,6,0.663) 36.9%,rgba(6,6,6,0.575) 39.2%,rgba(6,6,6,0.485) 41.5%,rgba(6,6,6,0.395) 43.8%,rgba(6,6,6,0.307) 46.1%,rgba(6,6,6,0.225) 48.4%,rgba(6,6,6,0.152) 50.8%,rgba(6,6,6,0.090) 53.1%,rgba(6,6,6,0.042) 55.4%,rgba(6,6,6,0.011) 57.7%,rgba(6,6,6,0.000) 60.0%),linear-gradient(rgba(6,6,6,0.900) 6.0%,rgba(6,6,6,0.861) 8.5%,rgba(6,6,6,0.759) 11.0%,rgba(6,6,6,0.615) 13.5%,rgba(6,6,6,0.450) 16.0%,rgba(6,6,6,0.285) 18.5%,rgba(6,6,6,0.141) 21.0%,rgba(6,6,6,0.039) 23.5%,rgba(6,6,6,0.000) 26.0%)}
 .studio canvas{width:100%;height:100%;pointer-events:none}
@@ -67,7 +68,7 @@ nav a.active:after{transform:scaleX(1)}
 .backup{position:absolute;display:block;left:61.1%;top:57.8%;width:75.64%;height:62.74%;object-fit:contain;transform:translate(-50%,-50%);pointer-events:none}
 .js .backup{animation:still .3s 1.4s backwards}
 @keyframes still{from{opacity:0}}
-.loaded .backup,.studio:not(.loaded) canvas:not(.sky):not(.streaks){display:none}
+.loaded .backup,.studio:not(.loaded) canvas:not(.sky):not(.streaks):not(.film){display:none}
 .intro{position:absolute;left:var(--pad);top:18%;top:max(calc(var(--head) + 48px),17%);pointer-events:none}
 .intro p{margin-top:22px;max-width:19em}
 .intro>*{animation:rise .9s cubic-bezier(.15,.75,.2,1) backwards}
@@ -107,6 +108,19 @@ nav a.active:after{transform:scaleX(1)}
 [data-partner] img{display:block;width:230px;height:92px;object-fit:contain;object-position:left bottom;margin-bottom:24px}
 [data-partner] p{margin-top:6px}
 
+/* The team and the season. */
+#about,#season{padding:9vw var(--pad)}
+#about .scene,#season .scene{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);grid-gap:5vw;align-items:center;margin-top:4vw}
+#about h3{font-size:1.5rem;font-size:clamp(1.5rem,1rem + 1.7vw,2.25rem);line-height:1.12;text-wrap:balance}
+#about figure img{border-radius:20px}
+#season,.contact,footer{color:var(--ink)}
+/* Dark turns to silver over empty space, never at an edge. */
+#season{padding-top:44vh;background:linear-gradient(#070707,#0f1012 5vh,#222427 11vh,#46494d 18vh,#777a80 25vh,#a4a7ad 31vh,#c2c5cb 36vh,#ced1d7 41vh)}
+ol{list-style:none;margin:0;padding:0}
+ol li{display:flex;flex-wrap:wrap;align-items:baseline;position:relative;padding:18px 0;border-bottom:1px solid #0b0c0e38;font-size:1.5rem;font-weight:700;letter-spacing:-.02em;line-height:1.25}
+ol span{flex:1 1 9em}
+time{flex:none;width:7em;font-size:1rem;font-weight:400;letter-spacing:0}
+
 /* With motion, the car holds still and these sections pass over it. */
 @supports ((position:sticky) or (position:-webkit-sticky)){
  @media screen and (prefers-reduced-motion:no-preference){
@@ -114,7 +128,7 @@ nav a.active:after{transform:scaleX(1)}
   .js .pin{position:-webkit-sticky;position:sticky;top:0;min-height:340px}
   .js .hints{display:flex}.js .live{display:inline}
   .js .unfold{height:430vh}
-  .js #car,.js #sponsors{display:block;position:relative;padding:0 var(--pad);border:0;pointer-events:none;scroll-margin-top:0;scroll-margin-top:calc(-6vh - var(--head))}
+  .js #car,.js #sponsors,.js #about,.js #season{display:block;background:none;position:relative;padding:0 var(--pad);border:0;pointer-events:none;scroll-margin-top:0;scroll-margin-top:calc(-6vh - var(--head))}
   .js .scene{height:195vh;padding:0;border:0}
   .js [data-partner]{height:300vh}
   .js [data-partner=colossum]{height:230vh}
@@ -123,6 +137,11 @@ nav a.active:after{transform:scaleX(1)}
   .js .ride h2{position:-webkit-sticky;position:sticky;top:calc(var(--head) + 5vh);z-index:1;height:calc(95vh - var(--head));margin:0}
   .js .ride h2+.scene{margin-top:calc(var(--head) - 95vh)}
   .js #car .card{justify-content:flex-end;padding-bottom:5vh}
+  .js #about .scene,.js #season .scene{display:block;margin-top:0}
+  .js #about h2+.scene,.js #season h2+.scene{margin-top:calc(var(--head) - 95vh)}
+  /* The film camera shows these pictures instead. */
+  .js .ride figure{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .js #about .card{max-width:36vw}.js #season .card{width:33vw}
   .js .value{margin:2px 0 0 -.03em;font-size:11.5vw;font-size:min(11.5vw,24vh);line-height:.98}
   .js .value span{margin-left:.4em;font-size:max(1.2rem,1.9vw)}
   @media (min-width:900px) and (min-height:600px){
@@ -136,6 +155,8 @@ nav a.active:after{transform:scaleX(1)}
   /* Words come and go in time. Digits roll up one after another, then the unit. */
   .js .card,.js .ride h2,.js .intro,.js .hints{transition:opacity .4s cubic-bezier(.2,.7,.3,1)}
   .js .ride .away{opacity:0;visibility:hidden;transition:opacity .18s,visibility 0s .18s}
+  /* Out of sight, but screen readers still find the page's main heading. */
+  .js .ride .intro.away{visibility:visible;transition:opacity .18s}
   .js .value em{transition:transform .6s cubic-bezier(.16,.8,.24,1);transition-delay:calc(var(--k)*45ms)}
   .js .away .value em{transform:translate3d(0,105%,0);transition:transform 0s .2s}
   .js .value b>span{transition:opacity .35s;transition-delay:calc(var(--k)*45ms + 180ms)}
@@ -148,47 +169,36 @@ nav a.active:after{transform:scaleX(1)}
   /* Each partner has its own link, such as /#signatric. */
   .js [data-partner]{scroll-margin-top:0;scroll-margin-top:calc(-6vh - var(--head))}
   .js .last .button{pointer-events:auto}
-  .js ol,.js ol li{border-color:transparent}
-  .js ol li{position:relative}
-  .js ol li:before{content:'';position:absolute;top:-1px;left:0;right:0;height:1px;background:#ffffff59;transform:scaleX(0);transform-origin:left;transition:transform .9s cubic-bezier(.3,.7,.2,1)}
-  .js ol .in:before{transform:none}.js ol li+li:before{transition-delay:.09s}.js ol li+li+li:before{transition-delay:.18s}
-  .js picture{overflow:hidden}
-  .js figure img{transform:scale(calc(1.12 - .12*var(--p,1)))}
+  .js ol li{border:0;color:#0b0c0e;opacity:.66;transition:opacity .25s}
+  .js ol .on{opacity:1}
+  .js ol li:before,.js ol li:after{content:'';position:absolute;left:0;right:0;bottom:0;height:2px;background:#0b0c0e30}
+  .js ol li:after{background:#0b0c0e;transform:scaleX(var(--f,0));transform-origin:left}
  }
 }
 
-/* The rest of the page */
-.page{padding:9vw var(--pad)}
-.page+.page{padding-top:0;scroll-margin-top:44px}
-/* Team, season and contact share one second column. */
-.team,.gallery,.contact,ol li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);grid-gap:5vw}
-.team p{margin-top:24px}
+/* Contact: a dark, rounded panel on brushed silver. */
+.contact{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);grid-gap:5vw;align-items:start;padding:7vw var(--pad) 6vw;--soft:#33363b;background:linear-gradient(#ced1d7,#ced1d700 34%),linear-gradient(#ced1d700 70%,#ced1d7),linear-gradient(97deg,#fff0 0%,#ffffff57 24%,#fff0 41%,#0b0c0e12 58%,#ffffff47 77%,#fff0 100%),#ced1d7}
 figure{margin:0}
 figure img{display:block;width:100%;height:auto}
-.photo img{filter:none}
 picture{display:block}
-figcaption{padding-top:10px;color:var(--soft);font-size:.833rem}
-.gallery{align-items:end;margin-top:5vw}
-ol{list-style:none;margin:3.4vw 0 0;padding:0;border-bottom:1px solid var(--line)}
-ol li{align-items:baseline;padding:24px 0;border-top:1px solid var(--line);font-size:1.5rem;font-weight:700;letter-spacing:-.02em;line-height:1.25}
-time{color:var(--soft);font-size:1rem;font-weight:400;letter-spacing:0}
+form{--soft:#c3c6cb;padding:34px;border-radius:28px;background:linear-gradient(160deg,#1d1f22,#0d0e10);color:#fff;box-shadow:0 1px 0 #ffffff40 inset,0 30px 60px -30px #0b0c0e8c}
 .contact h2{margin-bottom:32px}
 .contact p{margin-top:4px;overflow-wrap:break-word;word-wrap:break-word}
 .contact p a,footer a+a{text-decoration:underline;text-underline-offset:4px}
 label{display:block;margin-bottom:22px;color:var(--soft);font-size:.833rem}
-input,textarea{display:block;width:100%;margin-top:8px;padding:14px 16px;background:#161718;border-bottom:1px solid #ffffff70;color:#fff;font-size:1rem;line-height:1.5;resize:vertical;transition:background .2s,border-color .2s}
-input:focus,textarea:focus{background:#1f2022;border-color:#fff}
+input,textarea{display:block;width:100%;margin-top:8px;padding:14px 16px;background:#292b2f;border:1px solid #ffffff2b;border-radius:12px;color:#fff;font-size:1rem;line-height:1.5;resize:vertical;transition:background .2s,border-color .2s}
+input:focus,textarea:focus{background:#303338;border-color:#fff}
 form .button{min-width:190px;min-height:54px;overflow:hidden}
 .button span{display:block}
 @keyframes shake{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-3px)}}
 @keyframes swap{from{opacity:0;transform:translateY(90%)}}
 form .button:disabled{opacity:.6;cursor:progress}
 #status{display:block;margin-top:13px;font-size:.833rem}
-footer{display:flex;flex-wrap:wrap;align-items:center;padding:34px var(--pad);font-size:.833rem}
+footer{background:var(--silver);display:flex;flex-wrap:wrap;align-items:center;padding:34px var(--pad);font-size:.833rem}
 footer a{padding:10px 0;margin-left:26px}
 footer a:first-child{margin:0 auto 0 0}
 /* The drawing has a little air on its left. Pull it onto the margin. */
-footer img{display:block;width:150px;margin-left:-1.5px}
+footer img{filter:brightness(0);display:block;width:150px;margin-left:-1.5px}
 
 @media(max-width:1000px){
  nav a{margin:0 1.1vw;font-size:.833rem}
@@ -203,7 +213,7 @@ footer img{display:block;width:150px;margin-left:-1.5px}
  #toggle{display:block;width:44px;height:44px;margin-right:-10px;padding:0 10px}
  #toggle i{display:block;width:24px;height:2px;margin:6px 0;background:#fff;transition:transform .22s}
  .open #toggle i:first-child{transform:translateY(4px) rotate(45deg)}.open #toggle i:last-child{transform:translateY(-4px) rotate(-45deg)}
- nav{position:absolute;top:100%;left:0;right:0;display:none;padding:6px var(--pad) 20px;background:#090909fe}
+ nav{position:absolute;top:100%;left:0;right:0;display:none;padding:6px var(--pad) 20px;background:#090909fe;border-radius:0 0 20px 20px}
  .open nav{display:block}
  nav a{display:block;margin:0;padding:15px 0;border-bottom:1px solid var(--line);font-size:1.5rem}
  nav a:after{display:none}
@@ -216,12 +226,10 @@ footer img{display:block;width:150px;margin-left:-1.5px}
  .backup{left:50%;top:59.4%;width:99.47%;height:47.25%}
  #car{grid-template-columns:repeat(2,minmax(0,1fr));grid-row-gap:14px}
  .value{font-size:2rem}
- .page{padding:18vw var(--pad)}.page+.page{padding-top:0}
- .team,.contact{display:block}
- .team figure{margin-top:34px}
- .gallery{grid-template-columns:1fr;margin-top:26px}
- ol{margin-top:26px}ol li{grid-template-columns:32% 1fr;grid-gap:0;padding:19px 0;font-size:1rem}
- form{margin-top:42px}form .button{width:100%}
+ .contact{display:block;padding:16vw var(--pad) 12vw}
+ #about .scene,#season .scene{display:block;margin-top:26px}#about figure,#season figure{margin-top:24px}
+ ol li{padding:15px 0;font-size:1.125rem}time{width:6em}
+ form{margin:34px -2vw 0;padding:22px;border-radius:24px}form .button{width:100%}
  footer a{margin:0 22px 0 0}footer a:first-child{width:100%;margin:0 0 6px}
 }
 @media(max-width:370px){.logo img+img{width:92px}header .button{padding:0 11px;margin-right:8px}}
@@ -231,7 +239,8 @@ footer img{display:block;width:150px;margin-left:-1.5px}
  .shade{background:linear-gradient(rgba(6,6,6,0.960) 15.0%,rgba(6,6,6,0.919) 17.0%,rgba(6,6,6,0.810) 19.0%,rgba(6,6,6,0.656) 21.0%,rgba(6,6,6,0.480) 23.0%,rgba(6,6,6,0.304) 25.0%,rgba(6,6,6,0.150) 27.0%,rgba(6,6,6,0.041) 29.0%,rgba(6,6,6,0.000) 31.0%,rgba(6,6,6,0.000) 51.0%,rgba(6,6,6,0.042) 53.4%,rgba(6,6,6,0.152) 55.8%,rgba(6,6,6,0.307) 58.1%,rgba(6,6,6,0.485) 60.5%,rgba(6,6,6,0.663) 62.9%,rgba(6,6,6,0.818) 65.2%,rgba(6,6,6,0.928) 67.6%,rgba(6,6,6,0.970) 70.0%)}
  @media(min-width:600px){[data-partner] img{width:310px;height:120px}}
  @media screen and (prefers-reduced-motion:no-preference){
-  .js [data-partner] .card,.js .last .card{justify-content:flex-end;padding-bottom:7vh}
+  .js [data-partner] .card,.js .last .card,.js #about .card,.js #season .card{justify-content:flex-end;padding-bottom:7vh}
+  .js #about .card{max-width:none}.js #season .card{width:auto}.js #season ol{width:100%}
   .js .value{font-size:27vw;font-size:min(27vw,21vh)}
   .js .ruler{height:38px;margin-top:16px}
  }
@@ -245,6 +254,7 @@ footer img{display:block;width:150px;margin-left:-1.5px}
  .js .value{font-size:9vw;font-size:min(9vw,21vh)}.js .note{max-width:21em;margin-top:6px;font-size:.833rem;line-height:1.4}.js .ruler{height:30px;margin-top:10px}.js #car .card{padding-bottom:16px}
  .spots{margin-top:10px}
  [data-partner] img{height:60px;width:160px;margin-bottom:12px}
+ ol li{padding:9px 0;font-size:1rem}
 }
 @media(prefers-reduced-motion:reduce){
  *{animation:none!important;transition:none!important}
@@ -253,5 +263,5 @@ footer img{display:block;width:150px;margin-left:-1.5px}
 @media print{
  .studio canvas,.leads,.names,.paper,.shade,.keys,.ruler{display:none!important}.studio .haze,.studio .ground{display:block!important}
  .studio .backup{display:block!important;animation:none}
- .intro,.card,#car h2,#sponsors h2{opacity:1!important;visibility:visible!important}
+ .intro,.card,.ride h2{opacity:1!important;visibility:visible!important}
 }

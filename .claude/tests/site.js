@@ -21,15 +21,17 @@ const css=(q,k)=>p.evaluate(([q,k])=>getComputedStyle(document.querySelector(q))
 const crowd=(q,name)=>p.evaluate(q=>{const top=document.querySelector('header').getBoundingClientRect().bottom,r=[...document.querySelectorAll(q)].filter(l=>l.getClientRects().length&&getComputedStyle(l).visibility==='visible').map(l=>{const g=document.createRange();g.selectNodeContents(l);return [l.textContent||l.alt,l.tagName==='IMG'||l.className==='value'?l.getBoundingClientRect():g.getBoundingClientRect()]}),out=[];if(!r.length)out.push('nothing shown');
 r.forEach(([n,a],i)=>{if(a.top<top-1||a.bottom>innerHeight||a.left<0||a.right>innerWidth)out.push(n+' off page');r.slice(i+1).forEach(([m,b])=>{if(a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)out.push(n+' on '+m)})});return out},q).then(l=>l.forEach(x=>no(t,name,x)));
 await go(.67);await p.waitForFunction(()=>document.querySelector('.paper').style.opacity==='1'&&[...document.querySelectorAll('.names li:not([hidden])')].every(l=>+l.style.opacity===1)).catch(()=>no(t,'drawing'));
-if(await css('.intro','visibility')!=='hidden')no(t,'intro still shown');
+if(+await css('.intro','opacity'))no(t,'intro still shown');
 await crowd('.names li:not([hidden])','names');
 const n=await p.evaluate(()=>[...document.querySelectorAll('.leads path')].filter(x=>/NaN|Infinity/.test(x.getAttribute('d'))).length);if(n)no(t,'bad lines');
-const total=await p.evaluate(()=>document.querySelectorAll('.scene').length);if(total!==10)no(t,'scenes',total);
+const total=await p.evaluate(()=>document.querySelectorAll('.scene').length);if(total!==13)no(t,'scenes',total);
 for(let k=0;k<total;k++){for(const held of k>4&&k<9?[.06,.45,.84]:[.8]){await go(2+k*2+held);
 await p.waitForFunction(k=>[...document.querySelectorAll('.card')].every((c,i)=>+getComputedStyle(c).opacity===(i===k?1:0)),k).catch(()=>no(t,'scene',k,held));
 if(k>4&&k<9){const want=await p.waitForFunction(([k,h])=>{const l=[...document.querySelectorAll('.card')[k].querySelectorAll('.spots li')];return l.findIndex(x=>x.classList.contains('on'))===Math.round(h*(l.length-1))},[k,held],{timeout:8000}).catch(()=>0);if(!want)no(t,'logo label',k,held)}}
-const box='.scene:nth-of-type('+(k<5?k+1:k-4)+') .card';
-await crowd(k<5?'#car h2,#car '+box+'>*:not(canvas)':'#sponsors h2,#sponsors '+box+'>*','scene '+k);
+const [id,from]=k<5?['#car',0]:k<10?['#sponsors',5]:k<12?['#about',10]:['#season',12],box=id+' .scene:nth-of-type('+(k-from+1)+') .card';
+await crowd(id+' h2,'+box+(k===12?' li':'>*:not(canvas)'),'scene '+k);
+if((k>9)!==(await css('.film','display')==='block'))no(t,'film',k);
+if(k>9){const lit=await p.waitForFunction(k=>{const c=document.querySelector('.film'),o=document.createElement('canvas');o.width=o.height=16;return new Promise(r=>requestAnimationFrame(()=>{window.dispatchEvent(new Event('scroll'));const x=o.getContext('2d');requestAnimationFrame(()=>{r(getComputedStyle(document.querySelector('.set')).visibility==='hidden'&&c.width>100)})}))},k,{timeout:8000}).catch(()=>0);if(!lit)no(t,'film did not land',k)}
 if(k===2&&await css('#stream','opacity')==='0')no(t,'airflow');
 if(k>0&&k<5&&await p.evaluate(k=>{const c=document.querySelectorAll('.card')[k].querySelector('.ruler');return !c.getContext('2d').getImageData(1,c.height-2,c.width-2,1).data.some(x=>x>200)},k))no(t,'ruler empty',k);
 if(k===5&&!/rgba/.test(await css('header','backgroundColor')))no(t,'solid header cuts the car in Chrome')}
@@ -37,9 +39,9 @@ if(k===5&&!/rgba/.test(await css('header','backgroundColor')))no(t,'solid header
 const read=await p.evaluate(()=>[...document.querySelectorAll('.value .read')].map(x=>x.textContent.trim()).join('|'));if(read!=='1|64 g|0.33 N|80 km/h|1.371 s')no(t,'numbers',read);
 if(+await css('.paper','opacity'))no(t,'paper left on');
 // menu links land on the words, not between them
-for(const [id,q] of [['car','#car .card'],['sponsors','[data-partner=signatric] .card'],['bringcad','#bringcad .card'],['colossum','#colossum .card'],['tempest','#tempest .card']]){await p.evaluate(id=>{location.hash='';location.hash=id},id);await p.waitForFunction(q=>+getComputedStyle(document.querySelector(q)).opacity===1,q).catch(()=>no(t,'link',id))}
+for(const [id,q] of [['car','#car .card'],['sponsors','[data-partner=signatric] .card'],['bringcad','#bringcad .card'],['colossum','#colossum .card'],['tempest','#tempest .card'],['about','#about .card'],['season','#season .card']]){await p.evaluate(id=>{location.hash='';location.hash=id},id);await p.waitForFunction(q=>+getComputedStyle(document.querySelector(q)).opacity===1,q).catch(()=>no(t,'link',id))}
 await p.evaluate(()=>{location.hash='about'});await p.waitForTimeout(300);if(await p.evaluate(()=>document.querySelector('#sponsors h2').getBoundingClientRect().bottom>document.querySelector('#about').getBoundingClientRect().top+2))no(t,'heading over team');
-for(const id of ['season','contact']){await p.evaluate(id=>{location.hash=id},id);await p.waitForTimeout(150);const d=await p.evaluate(id=>[document.querySelector('#'+id+' h2').getBoundingClientRect().top-document.querySelector('header').getBoundingClientRect().bottom,innerHeight+scrollY>=document.documentElement.scrollHeight-2],id);if(d[0]<24&&!d[1])no(t,'heading under header',id,d[0])}
+for(const id of ['contact']){await p.evaluate(id=>{location.hash=id},id);await p.waitForTimeout(150);const d=await p.evaluate(id=>[document.querySelector('#'+id+' h2').getBoundingClientRect().top-document.querySelector('header').getBoundingClientRect().bottom,innerHeight+scrollY>=document.documentElement.scrollHeight-2],id);if(d[0]<24&&!d[1])no(t,'heading under header',id,d[0])}
 await go(0);await p.waitForFunction(()=>getComputedStyle(document.querySelector('.intro')).opacity==='1'&&+document.querySelector('.paper').style.opacity===0).catch(()=>no(t,'story back'));
 }else if(await p.evaluate(()=>document.querySelector('.pin').getBoundingClientRect().bottom+4<document.querySelector('#car').getBoundingClientRect().top||getComputedStyle(document.querySelector('.card')).opacity!=='1'))no(t,'story runs without motion');
 await p.fill('[name=name]','Test');await p.fill('[name=email]','a@b.co');await p.fill('[name=message]','Hi');await p.click('form button');await p.waitForTimeout(350);if(await p.textContent('form button')!=='Sent')no(t,'sent',await p.textContent('form button'));await p.waitForTimeout(1000);if(await p.textContent('form button')!=='Send message')no(t,'reset');

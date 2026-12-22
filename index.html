@@ -17,9 +17,9 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="sax/style.css?v=43">
+  <link rel="stylesheet" href="sax/style.css?v=44">
   <script>document.documentElement.className="js"</script>
-  <script defer src="sax/app.js?v=43"></script>
+  <script defer src="sax/app.js?v=44"></script>
 </head>
 <body id="top">
 <a href="#main" class="skip">Skip to content</a>
@@ -29,10 +29,11 @@
  <a class="button" href="#contact">Sponsor us</a><button id="toggle" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false"><i></i><i></i></button>
 </header>
 <main id="main" tabindex="-1">
-<!-- The car stays on screen for all of .ride. The sections in it scroll over the car. -->
+<!-- The car stays on screen for all of .ride. The sections in it scroll over it. -->
 <div class="ride">
 <section class="pin" aria-labelledby="title">
  <div class="studio">
+  <div class="set">
   <div class="haze"></div><div class="ground"></div>
   <canvas class="sky" aria-hidden="true"></canvas><canvas class="streaks" aria-hidden="true"></canvas>
   <canvas class="paper" aria-hidden="true"></canvas>
@@ -40,6 +41,7 @@
   <canvas aria-hidden="true" id="traces" width="1" height="1"></canvas><canvas aria-hidden="true" id="stream"></canvas>
   <div class="shade" aria-hidden="true"></div>
   <img class="backup" src="sax/sa-x.png" alt="Glossy black Silver Arrows SA-X, race number 1, front three-quarter view">
+  </div>
  </div>
  <div class="intro">
   <h1 id="title">Greatness<br>Engineered.</h1>
@@ -108,25 +110,29 @@
   <a class="button" href="#contact">Sponsor us</a>
  </div></article>
 </section>
-</div>
-<section id="about" class="page">
- <div class="team">
-  <div><h2>Five students</h2><p>The International School @ ParkCity, Kuala Lumpur. We race in STEM Racing Malaysia.</p></div>
-  <figure class="photo"><picture><source srcset="images/sa-x-mat.webp?v=43" type="image/webp"><img src="images/sa-x-mat.jpg?v=43" width="1138" height="640" loading="lazy" alt="Top view of the black SA-X on the team mat with the Silver Arrows logo"></picture><figcaption>The SA-X on the team mat</figcaption></figure>
+<section id="about">
+ <h2>Five students</h2>
+ <article class="scene"><div class="card">
+  <h3>The International School @ ParkCity, Kuala Lumpur.</h3>
  </div>
- <div class="gallery">
-  <figure><picture><source srcset="images/sa-x-rear-studio.webp?v=43" type="image/webp"><img src="images/sa-x-rear-studio.jpg?v=43" width="720" height="405" loading="lazy" alt="Rear three-quarter view of the SA-X and silver nozzle"></picture><figcaption>Rear</figcaption></figure>
-  <figure><picture><source srcset="images/sa-x-wing.webp?v=43" type="image/webp"><img src="images/sa-x-wing.jpg?v=43" width="2576" height="1449" loading="lazy" alt="SA-X front wing with partner logos"></picture><figcaption>Front wing</figcaption></figure>
+ <figure data-shot="mat"><picture><source srcset="images/film-mat.webp?v=44" type="image/webp"><img src="images/film-mat.jpg?v=44" width="2048" height="1152" loading="lazy" alt="Top view of the black SA-X on the team mat with the Silver Arrows logo"></picture></figure></article>
+ <article class="scene"><div class="card">
+  <h3>We race in STEM Racing Malaysia.</h3>
  </div>
+ <figure data-shot="wing"><picture><source srcset="images/film-wing.webp?v=44" type="image/webp"><img src="images/film-wing.jpg?v=44" width="2048" height="1152" loading="lazy" alt="SA-X front wing with partner logos"></picture></figure></article>
 </section>
-<section id="season" class="page">
+<section id="season">
  <h2>Season 2026</h2>
- <ol>
-  <li><time datetime="2026-07-26">26 Jul</time>Partners announced</li>
-  <li><time datetime="2026-08-20">20 Aug</time>SA-X revealed</li>
-  <li><time datetime="2026-08-26">26–27 Aug</time>Central Regional Finals</li>
- </ol>
+ <article class="scene"><div class="card">
+  <ol>
+   <li><time datetime="2026-07-26">26 Jul</time><span>Partners announced</span></li>
+   <li><time datetime="2026-08-20">20 Aug</time><span>SA-X revealed</span></li>
+   <li><time datetime="2026-08-26">26–27 Aug</time><span>Central Regional Finals</span></li>
+  </ol>
+ </div>
+ <figure data-shot="top"><picture><source srcset="images/film-top.webp?v=44" type="image/webp"><img src="images/film-top.jpg?v=44" width="1500" height="1500" loading="lazy" alt="The front of the SA-X from above, race number 1"></picture></figure></article>
 </section>
+</div>
 <section id="contact" class="page contact">
  <div><h2>Sponsor us</h2>
  <p><a href="mailto:silverarrows.contact@gmail.com?subject=Sponsorship%20enquiry">silverarrows.contact@gmail.com</a></p>

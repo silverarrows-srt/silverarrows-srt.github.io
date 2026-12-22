@@ -2,7 +2,7 @@
 //  0 to 1  the car opens up, turns into a drawing, names its parts, closes again
 //  then every scene takes two steps: it arrives at 2, 4, 6 and holds until 3, 5, 7
 //  the last step is the car leaving as the page moves on
-import {PARTS} from './model.js?v=43'
+import {PARTS} from './model.js?v=44'
 const {max,min,abs,sign}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),mix=(a,b,t)=>a+(b-a)*t
 export const ease=(p,a,b)=>{const x=clamp((p-a)/(b-a));return x*x*(3-2*x)}

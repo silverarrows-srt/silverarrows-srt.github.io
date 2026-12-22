@@ -1,7 +1,8 @@
-import {V,F,T,PART,SHEET,PARTS,makeCar} from './model.js?v=43'
-import {makeGPU} from './gpu.js?v=43'
-import {shift,open,loose,paper,shot,labels,ease,rows,focus,count,firstLogo} from './unfold.js?v=43'
-import {ruler,timeline,studio} from './charts.js?v=43'
+import {V,F,T,PART,SHEET,PARTS,makeCar} from './model.js?v=44'
+import {makeGPU} from './gpu.js?v=44'
+import {shift,open,loose,paper,shot,labels,ease,rows,focus,count,firstLogo} from './unfold.js?v=44'
+import {ruler,timeline,studio} from './charts.js?v=44'
+import {film} from './film.js?v=44'
 const {cos,sin,abs,min,max,exp,sqrt,hypot,PI,ceil,floor}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),mix=(a,b,t)=>a+(b-a)*t,sq=x=>x*x
 const stage=document.querySelector('.studio'),canvas=document.querySelector('#motor'),ctx=canvas.getContext('2d')
@@ -299,6 +300,13 @@ function trace(now){
   spark.fillRect(x+off*unit*34*(n+.5),y+off*n*unit*37,unit*(1+off*6),unit*(1.18-.4*a))
  }
 }
+// The team part, on real pictures. It covers the car and pushes it aside.
+const set=stage.querySelector('.set')
+let leap=false,pushed=0,shown=-1
+// Words over a picture wait until the camera has landed on it.
+const landed=i=>i<0||reel.shot===i
+const reel=film(stage,2+count*2)
+reel.wake=()=>schedule()
 // Where the page is, from the real positions of the sections on it.
 const tells=()=>!reduced.matches&&ride.offsetHeight>stage.clientHeight*1.5
 function target(){
@@ -317,7 +325,7 @@ function follow(now){
  const want=target()
  if(want===t)return false
  const dt=lastFold?min(64,now-lastFold):16,jump=abs(want-t)>2.6,next=jump?want:mix(t,want,1-exp(-dt/75))
- if(jump){before=null;snap=true}
+ if(jump){before=null;snap=leap=true}
  lastFold=now
  if(!t){move=null;drag=null;arrival=0;sparks.style.display='none'}
  t=abs(next-want)<.0005?want:next
@@ -365,7 +373,7 @@ cards.forEach(card=>{
  if(unit){unit.style.setProperty('--k',out.length);show.appendChild(unit)}
  value.textContent='';value.appendChild(read);value.appendChild(show)
 })
-const rulers=cards.map(card=>card.querySelector('.ruler')),spots=cards.map(card=>[...card.querySelectorAll('.spots li')])
+const rulers=cards.map(card=>card.querySelector('.ruler')),spots=cards.map(card=>[...card.querySelectorAll('.spots li,ol li')])
 const drawn=new Map()
 // Text, light and small charts for this point on the page.
 function dress(){
@@ -374,7 +382,7 @@ function dress(){
  cards.forEach((el,i)=>{
   // Words come up as the camera arrives and are gone before it leaves, so they
   // never pass over the logos on the car.
-  const came=t-2-i*2,seen=!on||came>-.07&&(came<.9||i===count-1)
+  const came=t-2-i*2,seen=!on||came>-.07&&(came<.9||i===cards.length-1)&&landed(i-count)
   show(el,seen)
   if(!seen)return
   if(rulers[i]){
@@ -396,7 +404,9 @@ function dress(){
  })
  const logos=2+firstLogo*2,last=2+(count-1)*2
  show(headings[0],!on||t>1.86&&t<logos-1.09)
- show(headings[1],!on||t>logos-.14)
+ show(headings[1],!on||t>logos-.14&&t<last+.9)
+ show(headings[2],!on||t>last+1.86&&t<last+4.9&&(landed(0)||landed(1)||t>last+3&&reel.share===1&&t<last+4))
+ show(headings[3],!on||t>last+5.86&&landed(2))
  fade(sheetOfPaper,sheetUp())
  fade(shade,on?(upright?ease(t,1.35,1.8):ease(t,1.4,1.9)*(1-ease(t,3,3.4))+ease(t,logos-.7,logos-.2)*(1-ease(t,last-.8,last-.3))):0)
  // The streaks run hard when the car is at speed, and rest behind the logos.
@@ -416,6 +426,11 @@ function step(now){
  scheduled=0
  if(!ready||!visible())return
  const told=follow(now)|develop(now)
+ const covered=reel.covers,cut=tells()&&reel.step(t,now,leap,weak);leap=false
+ if(shown!==reel.shot){shown=reel.shot;dress()}
+ if(covered!==reel.covers){set.style.visibility=reel.covers?'hidden':'';dirty=true}
+ const push=reel.covers?0:reel.share
+ if(push!==pushed){pushed=push;set.style.transform=push?'translate3d('+(-100*ease(push,0,1)).toFixed(2)+'%,0,0)':''}
  if(move){
   const k=clamp((now-move.start)/move.time),s=k*k*(3-2*k)
   pos=move.from.map((v,i)=>mix(v,move.to[i],s))
@@ -427,18 +442,22 @@ function step(now){
   const k=1-exp(-(lastLean?min(64,now-lastLean):16)/160)
   leanX=mix(leanX,aimX,k);leanY=mix(leanY,aimY,k);lastLean=now;leaning=true
  }else lastLean=0
- const moving=!!(move||drag||told||leaning)
- pace(now,moving)
+ const moving=!!(move||drag||told||leaning||cut)
+ if(!reel.covers)pace(now,moving)
  if(moving)rested=now+350
  const resting=!moving&&rested&&now>=rested
- if(dirty||moving||resting){
+ if(reel.covers){
+  // The film hides the car, so the car can rest.
+  if(resting){rested=0;reel.dirty=true;reel.step(t,now,false,weak)}
+  dirty=false
+ }else if(dirty||moving||resting){
   if(resting)rested=0
   paint(!!rested,now);trace(now);dirty=false
   story.draw(t,(part,at)=>{const [x,y]=point(at[0],at[1],at[2],part),k=stage.clientWidth/W;return [(mx+scale*x)*k,(my-scale*y)*k]})
   stage.classList.add('loaded')
  }
  running=moving
- if(move||told||rested||leaning)schedule()
+ if(move||told||rested||leaning||cut)schedule()
 }
 // Drag to turn, on the front page only. Up and down still scrolls the page.
 function press(id,x,y){if(!t&&!drag){move=null;drag={id,x,y,a:pos[0],e:pos[1],moved:false}}}
@@ -551,7 +570,7 @@ light()
 function resize(){
  const width=stage.clientWidth,height=stage.clientHeight
  if(width!==lastW||height!==lastH){
-  lastW=width;lastH=height;dirty=true;light();story.size(width,height,header.offsetHeight);drawn.clear();if(ready)dress()
+  lastW=width;lastH=height;dirty=reel.dirty=true;light();story.size(width,height,header.offsetHeight);drawn.clear();if(ready)dress()
  }
  refresh()
 }
