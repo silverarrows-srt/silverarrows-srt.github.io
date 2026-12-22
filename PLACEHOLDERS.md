@@ -9,6 +9,7 @@ Ask the team captain these questions, then send the answers to Claude.
 3. **Central Regional Finals (26–27 Aug 2026).** What was the final placing? Did the team win any awards, or qualify for the next round?
 
 ## Nice to have
+- **Next season (22 Dec).** Is the team racing again, and when? The last date on the site is August, so it can look as if the team has stopped.
 4. A WhatsApp or phone number for sponsors (optional).
 5. The next event and its date, if there is one.
 6. The original logo files (SVG) and bigger car renders (3000 px wide or more, the 3/4 front view on a transparent background), or a real photo of the SA-X (for example in someone's hand, to show its size). The hero car can only get bigger once this exists. The current renders show race number 7 on the nose (the hero car too); the real number is 1, so new renders with 1 are needed. Also, if possible: the side view and top view exported from the team's CAD as line drawings (SVG, DXF or PDF), so the car drawing on the site uses the real geometry.

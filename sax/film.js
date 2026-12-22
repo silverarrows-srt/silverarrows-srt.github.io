@@ -1,18 +1,20 @@
 // The team part of the ride: the same camera, now flying over the team's real
 // pictures. The car drives off, its light goes out behind it, and the lights come up
 // on the first picture. It glides over each one, and whips from one to the next.
-// The words sit on a plate of glass that is drawn here too, so it really bends the
-// picture under it, in every browser.
-import {ease} from './unfold.js?v=46'
+// The season dates sit on a plate of glass that is drawn here too, so it really bends
+// the picture under it, in every browser. The team's words have no plate: the picture
+// just gets darker behind them.
+import {ease} from './unfold.js?v=47'
 const {max,min,round,floor,sqrt}=Math
 const kind=i=>shots[i].silver?1:shots[i].busy?.25:0
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),mix=(a,b,k)=>a+(b-a)*k
 // Every shot: the points it moves through on its picture, as [x, y, height of
 // the view in picture pixels] for wide screens, then [x, y, width] for upright ones.
+// The wing keeps Colossum and Tempest whole from its first frame to its last.
 // busy: there are logos where the words go, so the picture steps back further there.
 const shots=[
  {name:'mat',wide:[[1140,590,1080],[1115,600,1010]],tall:[[1010,590,1330],[1010,600,1100]]},
- {name:'wing',busy:1,wide:[[560,560,640],[1130,640,1130]],tall:[[520,520,760],[1140,600,1560]]},
+ {name:'wing',busy:1,wide:[[1010,600,860],[1130,640,1130]],tall:[[1033,610,1110],[1113,600,1270]]},
  {name:'top',silver:1,wide:[[735,1130,960],[750,800,1560],[725,800,980]],tall:[[750,1130,1080],[750,960,1500],[750,800,960]]}
 ]
 const WHIP=640,LIGHTS=1150,EARLY=1.1
@@ -58,7 +60,7 @@ vec4 shot(sampler2D pic,sampler2D soft,vec4 was,vec4 now,float back,float metal,
  vec2 edge=min(u,1.-u);
  if(tall>.5)c=mix(texture2D(soft,fold).rgb*1.15,c,s(0.,.12,edge.y));
  c*=.74+.7*glow;
- float cover=1.-(1.-words*mix(mix(.5,.95,metal*4.),.3,tall))*(1.-head*mix(.8,.92,tall));
+ float cover=1.-(1.-words*mix(mix(.8,.95,metal*4.),mix(.5,.4,metal*4.),tall))*(1.-head*mix(.8,.92,tall));
  return vec4(mix(c,vec3(.024),cover),1.);
 }
 float grain(vec2 q){return fract(sin(dot(q,vec2(12.9898,78.233)))*43758.5453);}

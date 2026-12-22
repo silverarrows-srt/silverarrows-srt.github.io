@@ -1,8 +1,8 @@
-import {V,F,T,PART,SHEET,PARTS,makeCar} from './model.js?v=46'
-import {makeGPU} from './gpu.js?v=46'
-import {shift,open,loose,paper,shot,labels,ease,rows,focus,mood,lamp,count,firstLogo} from './unfold.js?v=46'
-import {ruler,timeline,studio} from './charts.js?v=46'
-import {film} from './film.js?v=46'
+import {V,F,T,PART,SHEET,PARTS,makeCar} from './model.js?v=47'
+import {makeGPU} from './gpu.js?v=47'
+import {shift,open,loose,paper,shot,labels,ease,rows,focus,mood,lamp,count,firstLogo} from './unfold.js?v=47'
+import {ruler,timeline,studio} from './charts.js?v=47'
+import {film} from './film.js?v=47'
 const {cos,sin,abs,min,max,exp,sqrt,hypot,PI,ceil,floor}=Math
 const clamp=(x,l=0,h=1)=>max(l,min(h,x)),mix=(a,b,t)=>a+(b-a)*t,sq=x=>x*x
 const stage=document.querySelector('.studio'),canvas=document.querySelector('#motor'),ctx=canvas.getContext('2d')
@@ -429,9 +429,8 @@ function dress(){
   }
  })
  const logos=2+firstLogo*2,last=2+(count-1)*2
- // The words over the team's pictures lie on glass.
- const over=on?cards.findIndex((el,i)=>i>=count&&wrote.get(el)):-1
- const lies=over<0?null:cards[over].firstElementChild
+ // The season dates lie on glass. The team's words sit straight on the picture.
+ const dates=cards[cards.length-1],lies=on&&wrote.get(dates)?dates.firstElementChild:null
  // Gone again before it slides under the bar: no glass on glass.
  reel.hold(lies&&lies.getBoundingClientRect().bottom>header.offsetHeight+40?lies:null)
  // A different light for every scene, so the studio never looks the same twice.
